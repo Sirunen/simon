@@ -32,11 +32,11 @@ textarea{width:100%;min-height:112px;padding:14px;font:inherit;font-size:18px;co
 .vihje{background:#fff;border:2px solid var(--reuna);border-radius:16px;padding:14px;margin-bottom:16px;font-size:16px}
 .vihje p:last-child{margin:0}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:8px;align-items:flex-start;background:var(--kortti);border:1px solid var(--reuna);border-radius:14px;padding:10px 6px 10px 14px;margin-bottom:8px}
-.sisalto{flex:1;min-width:0;padding-top:2px}
-.sisalto time{display:block;font-size:14px;color:var(--toissijainen)}
-.sisalto div{white-space:pre-wrap;overflow-wrap:anywhere}
-.poista{border:0;background:none;color:var(--toissijainen);font-size:15px;padding:0 10px}
+li{background:var(--kortti);border:1px solid var(--reuna);border-radius:14px;margin-bottom:8px}
+.sisalto{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:14px;padding:10px 14px;-webkit-user-select:text;user-select:text}
+.sisalto .aika{display:block;font-size:14px;color:var(--toissijainen)}
+.sisalto .kirjaus{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.poista{margin:0 14px 12px;border:2px solid var(--reuna);border-radius:12px;background:none;font-size:16px;font-weight:700;padding:0 18px}
 .tyhja{margin-top:20px;color:var(--toissijainen)}
 details{margin-top:28px;border-top:2px solid var(--reuna);padding-top:8px}
 summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:700;cursor:pointer}
@@ -74,7 +74,7 @@ summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:70
     <input type="file" id="tiedosto" accept=".json,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla.</p>
-    <p class="pieni">Versio 0.2.0</p>
+    <p class="pieni">Versio 0.2.1</p>
   </details>
 </main>
 
@@ -158,8 +158,18 @@ async function piirra(){
   for (const r of rivit){
     const d = new Date(r.luotu), nimi = paivanNimi(d);
     if (nimi !== paiva){ paiva = nimi; uusi.append(el('h2', nimi), ul = el('ul')); }
-    const li = el('li'), s = el('div', '', 'sisalto'), poista = el('button', 'Poista', 'poista');
-    s.append(el('time', kelloMuoto.format(d)), el('div', r.teksti));
+    const li = el('li'), s = el('button', '', 'sisalto'), poista = el('button', 'Poista', 'poista');
+    s.append(el('span', kelloMuoto.format(d), 'aika'), el('span', r.teksti, 'kirjaus'));
+    s.type = 'button';
+    s.setAttribute('aria-expanded', 'false');
+    poista.hidden = true;
+    s.onclick = () => {
+      if (String(getSelection())) return; // tekstiä valitaan kopiointia varten
+      const auki = poista.hidden;
+      for (const b of document.querySelectorAll('.poista')){ b.hidden = true; b.previousElementSibling.setAttribute('aria-expanded', 'false'); }
+      poista.hidden = !auki;
+      s.setAttribute('aria-expanded', String(auki));
+    };
     poista.type = 'button';
     poista.setAttribute('aria-label', 'Poista: ' + r.teksti.slice(0, 40));
     poista.onclick = () => poistaRivi(r);
