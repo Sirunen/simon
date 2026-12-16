@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simon</title>
+<meta name="theme-color" content="#F4ECDF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--pohja:#F4ECDF;--kortti:#fff;--reuna:#E8DCC6;--teksti:#2B2420;--toissijainen:#5A4D44;--toiminto:#E2622B;--toiminto-reuna:#A9431A;
+--otsikko:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--pohja)}
+body{margin:0 auto;max-width:560px;min-height:100vh;background:var(--pohja);color:var(--teksti);font:17px/1.45 system-ui,sans-serif;
+padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2,button{font-family:var(--otsikko)}
+h1{font-size:30px;margin:0 0 12px}
+h2{font-size:17px;margin:24px 0 8px;color:var(--toissijainen)}
+p{margin:0 0 12px}
+button{min-height:44px;cursor:pointer;touch-action:manipulation;color:inherit}
+:focus-visible{outline:3px solid #22324F;outline-offset:2px}
+[hidden]{display:none!important}
+label{display:block;font-weight:600;margin-bottom:8px}
+textarea{width:100%;min-height:112px;padding:14px;font:inherit;font-size:18px;color:inherit;background:var(--kortti);border:2px solid var(--reuna);border-radius:16px;resize:vertical}
+#tallenna{width:100%;min-height:60px;margin-top:12px;font-size:22px;font-weight:700;color:#fff;background:var(--toiminto);border:0;border-bottom:5px solid var(--toiminto-reuna);border-radius:18px}
+#tallenna:active{transform:translateY(2px);border-bottom-width:3px;margin-bottom:2px}
+.vihje{background:#fff;border:2px solid var(--reuna);border-radius:16px;padding:14px;margin-bottom:16px;font-size:16px}
+.vihje p:last-child{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:flex-start;background:var(--kortti);border:1px solid var(--reuna);border-radius:14px;padding:10px 6px 10px 14px;margin-bottom:8px}
+.sisalto{flex:1;min-width:0;padding-top:2px}
+.sisalto time{display:block;font-size:14px;color:var(--toissijainen)}
+.sisalto div{white-space:pre-wrap;overflow-wrap:anywhere}
+.poista{border:0;background:none;color:var(--toissijainen);font-size:15px;padding:0 10px}
+.tyhja{margin-top:20px;color:var(--toissijainen)}
+details{margin-top:28px;border-top:2px solid var(--reuna);padding-top:8px}
+summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:700;cursor:pointer}
+.rivi{display:flex;gap:10px;margin-bottom:12px}
+.rivi button{flex:1;font-size:17px;font-weight:700;background:#fff;border:2px solid var(--reuna);border-radius:14px}
+.pieni{font-size:15px;color:var(--toissijainen)}
+#ilmoitus{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--teksti);color:#fff;border-radius:16px;padding:8px 8px 8px 18px;min-height:56px}
+#ilmoitus span{flex:1}
+#kumoa{border:0;border-radius:12px;background:#F2C14E;color:var(--teksti);font-size:16px;font-weight:700;padding:0 18px}
+</style>
+</head>
+<body>
+<h1>Simon</h1>
+
+<div class="vihje" id="asennus" hidden>
+  <p><strong>Lisää Simon ensin kotinäytölle.</strong></p>
+  <p id="asennusohje"></p>
+</div>
+
+<main>
+  <form id="lomake">
+    <label for="teksti">Mihin jäit? Mikä on seuraava askel?</label>
+    <textarea id="teksti" autocomplete="off"></textarea>
+    <button id="tallenna" type="submit">Tallenna 🛟</button>
+  </form>
+  <section id="lista" aria-label="Omat kirjaukset"></section>
+
+  <details>
+    <summary>Varmuuskopio</summary>
+    <p>Kirjaukset ovat vain tässä puhelimessa. Jos poistat Simonin kotinäytöltä, ne yleensä katoavat. Vie kopio talteen esimerkiksi Tiedostoihin.</p>
+    <div class="rivi">
+      <button type="button" id="vie">Vie</button>
+      <button type="button" id="tuo">Tuo</button>
+    </div>
+    <input type="file" id="tiedosto" accept=".json,application/json" hidden>
+    <p class="pieni" id="edellinen"></p>
+    <p class="pieni">Tuo lisää kirjaukset nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla.</p>
+    <p class="pieni">Versio 0.2.0</p>
+  </details>
+</main>
+
+<div id="ilmoitus" hidden><span id="viesti" role="status"></span><button type="button" id="kumoa">Kumoa</button></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MUOTO = 1; // varmuuskopion versionumero
+
+/* Pienet muistettavat (luonnos, edellinen vienti). Saa puuttua. */
+const muisti = {
+  lue(k){ try { return localStorage.getItem('simon.' + k); } catch { return null; } },
+  kirjoita(k, v){ try { localStorage.setItem('simon.' + k, v); } catch {} }
+};
+
+/* Tietokanta: yksi loki */
+let yhteys;
+function kanta(){
+  return yhteys ||= new Promise((ok, virhe) => {
+    const p = indexedDB.open('simon', 1);
+    p.onupgradeneeded = () => p.result.createObjectStore('loki', { keyPath: 'id' });
+    p.onsuccess = () => ok(p.result);
+    p.onerror = () => { yhteys = null; virhe(p.error); };
+  });
+}
+async function kaikki(){
+  const db = await kanta();
+  return new Promise((ok, virhe) => {
+    const p = db.transaction('loki').objectStore('loki').getAll();
+    p.onsuccess = () => ok(p.result);
+    p.onerror = () => virhe(p.error);
+  });
+}
+async function talleta(rivit){
+  const db = await kanta();
+  return new Promise((ok, virhe) => {
+    const t = db.transaction('loki', 'readwrite');
+    for (const r of rivit) t.objectStore('loki').put(r);
+    t.oncomplete = () => ok();
+    t.onerror = t.onabort = () => virhe(t.error);
+  });
+}
+
+/* Ilmoitus ja kumoaminen */
+let ajastin, kumoaja;
+function ilmoita(viesti, kumoa){
+  clearTimeout(ajastin);
+  kumoaja = kumoa;
+  $('viesti').textContent = viesti;
+  $('kumoa').hidden = !kumoa;
+  $('ilmoitus').hidden = false;
+  ajastin = setTimeout(() => { $('ilmoitus').hidden = true; }, kumoa ? 10000 : 4000);
+}
+$('kumoa').onclick = async () => {
+  const f = kumoaja;
+  $('ilmoitus').hidden = true;
+  if (f) try { await f(); } catch { ilmoita('Kumoaminen ei onnistunut. Kokeile uudestaan.', f); }
+};
+
+/* Lista */
+const paivaMuoto = new Intl.DateTimeFormat('fi-FI', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+const kelloMuoto = new Intl.DateTimeFormat('fi-FI', { hour: '2-digit', minute: '2-digit' });
+function paivanNimi(d){
+  const nyt = new Date(), eilen = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate() - 1);
+  if (d.toDateString() === nyt.toDateString()) return 'Tänään';
+  if (d.toDateString() === eilen.toDateString()) return 'Eilen';
+  const s = paivaMuoto.format(d);
+  return s[0].toUpperCase() + s.slice(1);
+}
+function el(nimi, teksti, luokka){
+  const e = document.createElement(nimi);
+  if (teksti) e.textContent = teksti;
+  if (luokka) e.className = luokka;
+  return e;
+}
+async function piirra(){
+  const rivit = (await kaikki()).filter(r => !r.poistettu).sort((a, b) => b.luotu.localeCompare(a.luotu));
+  const uusi = document.createDocumentFragment();
+  let paiva, ul;
+  for (const r of rivit){
+    const d = new Date(r.luotu), nimi = paivanNimi(d);
+    if (nimi !== paiva){ paiva = nimi; uusi.append(el('h2', nimi), ul = el('ul')); }
+    const li = el('li'), s = el('div', '', 'sisalto'), poista = el('button', 'Poista', 'poista');
+    s.append(el('time', kelloMuoto.format(d)), el('div', r.teksti));
+    poista.type = 'button';
+    poista.setAttribute('aria-label', 'Poista: ' + r.teksti.slice(0, 40));
+    poista.onclick = () => poistaRivi(r);
+    li.append(s, poista);
+    ul.append(li);
+  }
+  if (!rivit.length) uusi.append(el('p', 'Tänne kertyvät kirjauksesi. Yksi sana riittää.', 'tyhja'));
+  $('lista').replaceChildren(uusi);
+}
+async function poistaRivi(r){
+  const muuta = async poistettu => { await talleta([{ ...r, poistettu, muokattu: new Date().toISOString() }]); await piirra(); };
+  try { await muuta(true); ilmoita('Poistettu', () => muuta(false)); }
+  catch { ilmoita('Poisto ei onnistunut. Kirjaus on tallessa.'); }
+}
+
+/* Kirjaaminen. Luonnos säilyy, vaikka sovellus suljettaisiin kesken. */
+$('teksti').value = muisti.lue('luonnos') || '';
+$('teksti').oninput = () => muisti.kirjoita('luonnos', $('teksti').value);
+let tallentaa = false;
+$('lomake').onsubmit = async e => {
+  e.preventDefault();
+  const teksti = $('teksti').value.trim();
+  if (tallentaa) return;
+  if (!teksti){ $('teksti').focus(); return; }
+  tallentaa = true;
+  const nyt = new Date().toISOString();
+  try {
+    await talleta([{ id: crypto.randomUUID(), teksti, luotu: nyt, muokattu: nyt, poistettu: false }]);
+    $('teksti').value = '';
+    muisti.kirjoita('luonnos', '');
+    $('teksti').blur();
+    ilmoita('Tallennettu 🛟');
+    await piirra();
+    navigator.storage?.persist?.().catch(() => {});
+  } catch {
+    ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.');
+  } finally { tallentaa = false; }
+};
+
+/* Vie */
+function naytaEdellinen(){
+  const v = muisti.lue('viety');
+  $('edellinen').textContent = v ? 'Edellinen vienti: ' + paivanNimi(new Date(v)) + ' klo ' + kelloMuoto.format(new Date(v)) : 'Kopiota ei ole vielä viety.';
+}
+$('vie').onclick = async () => {
+  try {
+    const nyt = new Date(), p = n => String(n).padStart(2, '0');
+    const nimi = `simon-${nyt.getFullYear()}-${p(nyt.getMonth() + 1)}-${p(nyt.getDate())}.json`;
+    const data = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki: await kaikki() }, null, 2);
+    const tiedosto = new File([data], nimi, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [tiedosto] })) {
+      await navigator.share({ files: [tiedosto] });
+    } else {
+      const a = el('a');
+      a.href = URL.createObjectURL(tiedosto);
+      a.download = nimi;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    muisti.kirjoita('viety', nyt.toISOString());
+    naytaEdellinen();
+    ilmoita('Kopio viety');
+  } catch (e) {
+    if (e.name !== 'AbortError') ilmoita('Vienti ei onnistunut. Kirjaukset ovat tallessa.');
+  }
+};
+
+/* Tuo */
+const aika = s => typeof s === 'string' && !isNaN(Date.parse(s));
+const kelpaa = r => r && typeof r.id === 'string' && r.id && typeof r.teksti === 'string' && aika(r.luotu) && aika(r.muokattu);
+$('tuo').onclick = () => $('tiedosto').click();
+$('tiedosto').onchange = async () => {
+  const f = $('tiedosto').files[0];
+  $('tiedosto').value = '';
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch {}
+  if (data?.sovellus !== 'simon' || !Array.isArray(data.loki)) return ilmoita('Tämä ei ole Simonin varmuuskopio. Mitään ei muutettu.');
+  if (!(data.versio <= MUOTO)) return ilmoita('Kopio on uudemmasta Simonista. Sulje ja avaa Simon, niin se päivittyy.');
+  try {
+    const nykyiset = new Map((await kaikki()).map(r => [r.id, r]));
+    const ehjat = data.loki.filter(kelpaa), rikki = data.loki.length - ehjat.length;
+    const uudet = ehjat
+      .map(r => ({ id: r.id, teksti: r.teksti, luotu: new Date(r.luotu).toISOString(), muokattu: new Date(r.muokattu).toISOString(), poistettu: r.poistettu === true }))
+      .filter(r => !nykyiset.has(r.id) || r.muokattu > nykyiset.get(r.id).muokattu);
+    await talleta(uudet);
+    await piirra();
+    ilmoita((uudet.length ? `Tuotu: ${uudet.length}` : 'Kaikki oli jo tallessa') + (rikki ? `. Lukematta jäi ${rikki}.` : ' 🛟'));
+  } catch { ilmoita('Tuonti ei onnistunut. Mitään ei muutettu.'); }
+};
+
+/* Asennusohje: iPhonessa selaimen ja kotinäytön kirjaukset ovat erillään */
+if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('asennusohje').textContent = ios
+    ? 'Paina Safarin Jaa-painiketta ja valitse Lisää Koti-valikkoon. Avaa Simon sitten kuvakkeesta. Selaimessa tehdyt kirjaukset eivät siirry sinne itsestään.'
+    : 'Avaa selaimen valikko ja valitse Lisää aloitusnäytölle tai Asenna sovellus.';
+  $('asennus').hidden = false;
+}
+
+naytaEdellinen();
+piirra().catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) piirra().catch(() => {}); });
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
