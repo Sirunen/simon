@@ -13,16 +13,20 @@
 <link rel="icon" href="icon-180.png">
 <style>
 :root{--pohja:#F4ECDF;--kortti:#fff;--reuna:#E8DCC6;--teksti:#2B2420;--toissijainen:#5A4D44;--toiminto:#E2622B;--toiminto-reuna:#A9431A;
+--sammal:#6F9A4E;--sammal-tumma:#4C6E35;--kulta-teksti:#7A5A10;--yo:#22324F;--vaneri:#EFE6D6;
 --otsikko:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{color-scheme:light;background:var(--pohja)}
 body{margin:0 auto;max-width:560px;min-height:100vh;background:var(--pohja);color:var(--teksti);font:17px/1.45 system-ui,sans-serif;
 padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1,h2,button{font-family:var(--otsikko)}
+.tyonimi,.tyokortti .nimi,.nyt .asia,.seuraava .asia,.jatkoon .asia{-webkit-hyphens:auto;hyphens:auto}
 h1{font-size:30px;margin:0 0 12px}
+h1:focus{outline:none}
 h2{font-size:17px;margin:24px 0 8px;color:var(--toissijainen)}
 p{margin:0 0 12px}
 button{min-height:44px;cursor:pointer;touch-action:manipulation;color:inherit}
+button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #22324F;outline-offset:2px}
 [hidden]{display:none!important}
 label{display:block;font-weight:600;margin-bottom:8px}
@@ -31,40 +35,116 @@ textarea{width:100%;min-height:112px;padding:14px;font:inherit;font-size:18px;co
 .vihje p:last-child{margin:0}
 ul{list-style:none;margin:0;padding:0}
 li{background:var(--kortti);border:1px solid var(--reuna);border-radius:14px;margin-bottom:8px}
-.sisalto{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:14px;padding:10px 14px;-webkit-user-select:text;user-select:text}
+.sisalto{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:14px;padding:10px 14px;-webkit-user-select:text;user-select:text;color:inherit;text-decoration:none}
 .sisalto .aika{display:block;font-size:14px;color:var(--toissijainen)}
 .sisalto .kirjaus{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
-.toimet{display:flex;gap:10px;padding:0 14px 12px}
+.toimet{display:flex;flex-wrap:wrap;gap:10px;padding:0 14px 12px}
 .toimet button{border:2px solid var(--reuna);border-radius:12px;background:none;font-size:16px;font-weight:700;padding:0 16px}
 .nyt{background:#fff;border:2px solid var(--reuna);border-radius:20px;padding:18px 16px;margin-bottom:28px}
-.nyt .otsake{margin:0 0 6px;font-weight:600;color:var(--toissijainen)}
-.nyt .asia{font:700 26px/1.25 var(--otsikko);margin:0 0 6px;overflow-wrap:anywhere}
+.nyt .otsake,.seuraava .otsake{margin:0 0 6px;font-weight:600;color:var(--toissijainen)}
+.nyt .asia,.seuraava .asia{font:700 26px/1.25 var(--otsikko);margin:0 0 6px;overflow-wrap:anywhere}
 .nyt .asia:focus{outline:none}
 .nyt .iso{margin:0;color:var(--toissijainen);overflow-wrap:anywhere}
 .paa{width:100%;min-height:60px;margin-top:14px;font-size:22px;font-weight:700;color:#fff;background:var(--toiminto);border:0;border-bottom:5px solid var(--toiminto-reuna);border-radius:18px}
 .toinen{width:100%;min-height:52px;margin-top:12px;font-size:18px;font-weight:700;background:#fff;border:2px solid var(--toiminto-reuna);color:var(--toiminto-reuna);border-radius:16px}
 .nyt .rivi{margin:12px 0 0}
-input[type=text]{width:100%;min-height:52px;padding:10px 14px;font:inherit;font-size:18px;color:inherit;background:#fff;border:2px solid var(--reuna);border-radius:14px}
+input[type=text],input[type=search]{width:100%;min-height:52px;padding:10px 14px;font:inherit;font-size:18px;color:inherit;background:#fff;border:2px solid var(--reuna);border-radius:14px}
 #pilko label{margin-top:16px}
 details{margin-top:20px;border-top:2px solid var(--reuna);padding-top:8px}
 summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:700;cursor:pointer}
 .rivi{display:flex;gap:10px;margin-bottom:12px}
 .rivi button{flex:1;font-size:17px;font-weight:700;background:#fff;border:2px solid var(--reuna);border-radius:14px}
 .pieni{font-size:15px;color:var(--toissijainen)}
-#ilmoitus{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--teksti);color:#fff;border-radius:16px;padding:8px 8px 8px 18px;min-height:56px}
+#ilmoitus{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--teksti);color:#fff;border-radius:16px;padding:8px 8px 8px 18px;min-height:56px}
 #ilmoitus span{flex:1}
 #kumoa{border:0;border-radius:12px;background:#F2C14E;color:var(--teksti);font-size:16px;font-weight:700;padding:0 18px}
+
+/* Alapalkki: näkyy, kun lisäosa on päällä. Piiloon kirjoittaessa, ettei se kellu näppäimistön päällä. */
+body.navi{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#navi{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#fff;border-top:2px solid var(--reuna);padding-bottom:env(safe-area-inset-bottom)}
+#navi a{flex:1;max-width:280px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;margin-top:-2px;border-top:4px solid transparent;font:700 17px var(--otsikko);color:var(--toissijainen);text-decoration:none}
+#navi a[aria-current=page]{color:var(--toiminto-reuna);border-top-color:var(--toiminto)}
+body.kirjoittaa #navi{display:none}
+body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(76px + env(safe-area-inset-bottom))}
+
+/* Keskeneräiset työt */
+.paluu{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:0 16px 0 12px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font:700 16px var(--otsikko);color:var(--teksti);text-decoration:none}
+.lisaa-rivi{margin-top:12px}
+.sirut{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.siru{min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:22px;font:600 16px var(--otsikko)}
+.siru[aria-pressed=true]{background:var(--sammal-tumma);border-color:var(--sammal-tumma);color:#fff}
+.haku{margin:0 0 14px}
+.ruudukko{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ruudukko>li{background:none;border:0;border-radius:0;margin:0}
+.tyokortti{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--reuna);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none}
+.tyokortti img,.tyokortti .eikuvaa{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--vaneri)}
+.tyokortti .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:48px}
+.tyokortti .nimi{padding:8px 12px 0;font:700 16px/1.3 var(--otsikko);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tyokortti .tila{padding:2px 12px 10px;font-size:14px;color:var(--toissijainen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turva{margin-top:28px;padding:14px;background:#fff;border:2px dashed var(--reuna);border-radius:16px}
+.turva p{margin:0;font-size:16px}
+.kansi{display:block;width:100%;padding:0;margin:0 0 14px;border:0;border-radius:18px;overflow:hidden;background:var(--vaneri)}
+.kansi img{display:block;width:100%;max-height:56vh;object-fit:contain}
+.tyonimi{font-size:28px;margin-bottom:4px;overflow-wrap:anywhere}
+.meta{margin:0;color:var(--toissijainen)}
+.polku{display:flex;gap:4px;margin:10px 0 14px}
+.polku span{flex:1;height:8px;border-radius:4px;background:var(--reuna)}
+.polku span.on{background:var(--sammal)}
+.pilleri{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:14px;font-weight:700;font-size:16px}
+.pilleri.jatkoon{background:#E4EFD9;color:var(--sammal-tumma)}
+.pilleri.odottaa{background:#DCEBF3;color:var(--yo)}
+.pilleri.lepaa{background:var(--vaneri);color:var(--toissijainen)}
+.pilleri.valmis{background:#FBEFC8;color:var(--kulta-teksti)}
+.seuraava{background:#fff;border:2px solid var(--reuna);border-radius:20px;padding:16px;margin:0 0 4px}
+.seuraava .rivi{margin:12px 0 0}
+.seuraava .rivi button:first-child:not(:only-child){flex:1.6}
+.toiminnot{display:grid;gap:10px;margin:14px 0 0}
+.toiminnot button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:6px 6px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:16px;font-weight:700;line-height:1.15}
+.toiminnot .ikoni{font-size:22px;line-height:1}
+.paneeli{margin-top:12px;padding:14px;background:#fff;border:2px solid var(--reuna);border-radius:16px}
+.paneeli .otsake{margin:0 0 8px;font-weight:700}
+.tiedot{margin:0 0 4px}
+.tiedot dt{font-weight:700;margin-top:10px}
+.tiedot dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.matka li{overflow:hidden}
+.piste-rivi{display:flex;gap:4px;align-items:flex-start}
+.peukalo{flex:none;width:80px;height:80px;margin:10px 0 10px 10px;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--vaneri)}
+.peukalo img{display:block;width:100%;height:100%;object-fit:cover}
+.ennen-nyt{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:0 0 14px}
+.ennen-nyt button{display:flex;flex-direction:column;justify-content:flex-start;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.ennen-nyt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--vaneri)}
+.ennen-nyt span{display:block;margin-top:4px;font-size:14px;color:var(--toissijainen)}
+.kenttarivi{margin:0 0 18px}
+textarea.matala{min-height:76px}
+.esikatselu{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.esikatselu img{width:96px;height:96px;object-fit:cover;border-radius:14px;background:var(--vaneri)}
+.esikatselu.iso img{width:100%;height:auto;max-height:46vh;object-fit:contain}
+.esikatselu.iso{display:block}
+.poista-linkki{display:block;margin:28px 0 0;padding:0 4px;background:none;border:0;font-weight:700;color:#7E1F0E;text-decoration:underline}
+.jatkoon{display:block;margin:20px 0;padding:14px 16px;background:#E4EFD9;border-radius:16px;color:var(--teksti);text-decoration:none}
+.jatkoon .otsake{display:block;font-weight:700;color:var(--sammal-tumma)}
+.jatkoon .asia{display:block;font:700 19px/1.3 var(--otsikko);overflow-wrap:anywhere}
+.kytkin{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700}
+.kytkin input{width:26px;height:26px;margin:0;accent-color:var(--sammal-tumma)}
+#katsoja{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#14110F;color:#fff;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.katsoja-palkki{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.katsoja-palkki.yla{justify-content:space-between}
+#k-kuva{flex:1;min-height:0;width:100%;object-fit:contain}
+#katsoja button{min-height:48px;padding:0 16px;background:#2B2420;border:2px solid #5A4D44;border-radius:14px;color:#fff;font:700 17px var(--otsikko)}
+#k-teksti{flex:1;margin:0;max-height:30vh;overflow:auto;font-size:15px;color:#E8DCC6;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<h1>Simon</h1>
 
-<div class="vihje" id="asennus" hidden>
-  <p><strong>Lisää Simon ensin kotinäytölle.</strong></p>
-  <p id="asennusohje"></p>
-</div>
+<main id="nyt-nakyma">
+  <h1>Simon</h1>
 
-<main>
+  <div class="vihje" id="asennus" hidden>
+    <p><strong>Lisää Simon ensin kotinäytölle.</strong></p>
+    <p id="asennusohje"></p>
+  </div>
+
   <section class="nyt" id="nyt" aria-label="Nyt" hidden>
     <p class="otsake">Tee vain tämä:</p>
     <p class="asia" id="asia" tabindex="-1"></p>
@@ -89,84 +169,129 @@ summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:70
     <button id="tallenna" class="toinen" type="submit">Ota pois päästäni</button>
   </form>
 
+  <a id="jatkoon" class="jatkoon" href="#kesken" hidden></a>
   <section id="tanaan" aria-label="Tein tänään"></section>
   <details id="odottaa"><summary></summary><ul></ul></details>
   <details id="aiemmat"><summary></summary><ul></ul></details>
 
   <details>
     <summary>Varmuuskopio</summary>
-    <p>Kirjaukset ovat vain tässä puhelimessa. Jos poistat Simonin kotinäytöltä, ne yleensä katoavat. Vie kopio talteen esimerkiksi Tiedostoihin.</p>
+    <p>Kirjaukset ja keskeneräiset työt kuvineen ovat vain tässä puhelimessa. Jos poistat Simonin kotinäytöltä, ne yleensä katoavat. Vie kopio talteen esimerkiksi Tiedostoihin.</p>
     <div class="rivi">
       <button type="button" id="vie">Vie</button>
       <button type="button" id="tuo">Tuo</button>
     </div>
-    <input type="file" id="tiedosto" accept=".json,application/json" hidden>
+    <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
-    <p class="pieni">Tuo lisää kirjaukset nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla.</p>
-    <p class="pieni">Versio 0.3.0</p>
+    <p class="pieni">Tuo lisää kirjaukset ja työt nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
+    <p class="pieni">Versio 0.4.0</p>
+  </details>
+
+  <details id="lisaosat">
+    <summary>Lisäosat</summary>
+    <label class="kytkin"><input type="checkbox" id="lisaosa-kesken"> 🎨 Keskeneräiset työt</label>
+    <p class="pieni">Kuva, selite ja vaiheet kesken jääneille töille. Kun lisäosan kytkee pois, työt pysyvät silti tallessa.</p>
   </details>
 </main>
 
+<main id="kesken-nakyma" hidden></main>
+
+<nav id="navi" aria-label="Näkymät" hidden>
+  <a href="#" id="navi-nyt">👣 Nyt</a>
+  <a href="#kesken" id="navi-kesken">🎨 Keskeneräiset</a>
+</nav>
+
+<div id="katsoja" role="dialog" aria-modal="true" aria-label="Kuva" hidden>
+  <div class="katsoja-palkki yla">
+    <button type="button" id="k-sulje">✕ Sulje</button>
+    <button type="button" id="k-jaa">Jaa tai tallenna</button>
+  </div>
+  <img id="k-kuva" alt="">
+  <div class="katsoja-palkki">
+    <button type="button" id="k-edel" aria-label="Edellinen kuva">‹</button>
+    <p id="k-teksti"></p>
+    <button type="button" id="k-seur" aria-label="Seuraava kuva">›</button>
+  </div>
+</div>
+
 <div id="ilmoitus" hidden><span id="viesti" role="status"></span><button type="button" id="kumoa">Kumoa</button></div>
+<input type="file" id="kamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="kuvasto" accept="image/*" hidden>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const MUOTO = 2; // varmuuskopion versionumero
+const MUOTO = 3; // varmuuskopion versionumero. 3 = myös työt ja kuvat (zip)
 
-/* Pienet muistettavat (luonnos, edellinen vienti). Saa puuttua. */
+/* Pienet muistettavat (luonnos, edellinen vienti, lisäosat). Saa puuttua. */
 const muisti = {
   lue(k){ try { return localStorage.getItem('simon.' + k); } catch { return null; } },
   kirjoita(k, v){ try { localStorage.setItem('simon.' + k, v); } catch {} }
 };
 
-/* Tietokanta: yksi loki */
+/* Tietokanta: yksi loki. Yhteys avataan uudelleen, jos puhelin on sulkenut sen taustalla. */
 let yhteys;
 function kanta(){
   return yhteys ||= new Promise((ok, virhe) => {
     const p = indexedDB.open('simon', 1);
     p.onupgradeneeded = () => p.result.createObjectStore('loki', { keyPath: 'id' });
-    p.onsuccess = () => ok(p.result);
+    p.onsuccess = () => {
+      const db = p.result;
+      db.onclose = () => { yhteys = null; };
+      db.onversionchange = () => { db.close(); yhteys = null; };
+      ok(db);
+    };
     p.onerror = () => { yhteys = null; virhe(p.error); };
   });
 }
-async function kaikki(){
-  const db = await kanta();
-  return new Promise((ok, virhe) => {
-    const p = db.transaction('loki').objectStore('loki').getAll();
-    p.onsuccess = () => ok(p.result);
-    p.onerror = () => virhe(p.error);
+async function uudelleen(nollaa, f){
+  try { return await f(); } catch { nollaa(); return f(); }
+}
+function kaikki(){
+  return uudelleen(() => { yhteys = null; }, async () => {
+    const db = await kanta();
+    return new Promise((ok, virhe) => {
+      const p = db.transaction('loki').objectStore('loki').getAll();
+      p.onsuccess = () => ok(p.result);
+      p.onerror = () => virhe(p.error);
+    });
   });
 }
-async function talleta(rivit){
-  const db = await kanta();
-  return new Promise((ok, virhe) => {
-    const t = db.transaction('loki', 'readwrite');
-    for (const r of rivit) t.objectStore('loki').put(r);
-    t.oncomplete = () => ok();
-    t.onerror = t.onabort = () => virhe(t.error);
+function talleta(rivit){
+  return uudelleen(() => { yhteys = null; }, async () => {
+    const db = await kanta();
+    return new Promise((ok, virhe) => {
+      const t = db.transaction('loki', 'readwrite');
+      for (const r of rivit) t.objectStore('loki').put(r);
+      t.oncomplete = () => ok();
+      t.onerror = t.onabort = () => virhe(t.error);
+    });
   });
 }
 
 /* Ilmoitus ja kumoaminen */
 let ajastin, kumoaja;
-function ilmoita(viesti, kumoa){
+function ilmoita(viesti, toiminto, nappi = 'Kumoa'){
   clearTimeout(ajastin);
-  kumoaja = kumoa;
+  kumoaja = toiminto;
   $('viesti').textContent = viesti;
-  $('kumoa').hidden = !kumoa;
+  $('kumoa').textContent = nappi;
+  $('kumoa').hidden = !toiminto;
   $('ilmoitus').hidden = false;
-  ajastin = setTimeout(() => { $('ilmoitus').hidden = true; }, kumoa ? 10000 : 4000);
+  ajastin = setTimeout(() => { $('ilmoitus').hidden = true; }, toiminto ? 10000 : 4000);
 }
 $('kumoa').onclick = async () => {
-  const f = kumoaja;
+  const f = kumoaja, nappi = $('kumoa').textContent;
   $('ilmoitus').hidden = true;
-  if (f) try { await f(); } catch { ilmoita('Kumoaminen ei onnistunut. Kokeile uudestaan.', f); }
+  if (f) try { await f(); } catch (e) {
+    if (e?.name !== 'AbortError') ilmoita(nappi === 'Kumoa' ? 'Kumoaminen ei onnistunut. Kokeile uudestaan.' : 'Ei onnistunut. Kokeile uudestaan.', f, nappi);
+  }
 };
 
-/* Lista */
+/* Apuvälineet */
 const paivaMuoto = new Intl.DateTimeFormat('fi-FI', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
 const kelloMuoto = new Intl.DateTimeFormat('fi-FI', { hour: '2-digit', minute: '2-digit' });
+const lyhytMuoto = new Intl.DateTimeFormat('fi-FI', { weekday: 'short', day: 'numeric', month: 'numeric' });
 function paivanNimi(d){
   const nyt = new Date(), eilen = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate() - 1);
   if (d.toDateString() === nyt.toDateString()) return 'Tänään';
@@ -174,13 +299,45 @@ function paivanNimi(d){
   const s = paivaMuoto.format(d);
   return s[0].toUpperCase() + s.slice(1);
 }
+const lyhytPvm = s => lyhytMuoto.format(new Date(s));
+const kpl = (n, yksi, monta) => `${n} ${n === 1 ? yksi : monta}`;
+const alkuPaiva = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const paiviaSitten = s => Math.round((alkuPaiva(new Date()) - alkuPaiva(new Date(s))) / 864e5);
+function paivanPaasta(n){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).toISOString(); }
+function suhteellinen(s){ const n = paiviaSitten(s); return n <= 0 ? 'tänään' : n === 1 ? 'eilen' : `${n} päivää sitten`; }
 function el(nimi, teksti, luokka){
   const e = document.createElement(nimi);
   if (teksti) e.textContent = teksti;
   if (luokka) e.className = luokka;
   return e;
 }
-/* Rivi: tila puuttuu = vanha kirjaus, 'odottaa' tai 'tehty'. Pienin jono on vuorossa. */
+/* h('button', { class, onclick, 'aria-label' }, lapset...): lapsiksi kelpaavat vain elementit ja tekstit */
+function h(nimi, ominaisuudet, ...lapset){
+  const e = document.createElement(nimi);
+  for (const [k, v] of Object.entries(ominaisuudet || {})){
+    if (v === null || v === undefined) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e[k] = v;
+    else if (k === 'value' || typeof v === 'boolean') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  return aseta(e, ...lapset);
+}
+function aseta(e, ...lapset){
+  e.replaceChildren(...lapset.flat(Infinity).filter(l => l instanceof Node || (typeof l === 'string' && l)));
+  return e;
+}
+const nayttoon = (...lapset) => aseta($('kesken-nakyma'), ...lapset);
+function avaaToimet(nappi, toimet){
+  if (String(getSelection())) return; // tekstiä valitaan kopiointia varten
+  const auki = toimet.hidden;
+  for (const x of document.querySelectorAll('.toimet')) x.hidden = true;
+  for (const x of document.querySelectorAll('.sisalto[aria-expanded]')) x.setAttribute('aria-expanded', 'false');
+  toimet.hidden = !auki;
+  nappi.setAttribute('aria-expanded', String(auki));
+}
+
+/* Lista: tila puuttuu = vanha kirjaus, 'odottaa' tai 'tehty'. Pienin jono on vuorossa. */
 let vuorossa = null;
 const nytISO = () => new Date().toISOString();
 async function muuta(r, muutos){
@@ -204,13 +361,7 @@ function riviEl(r, aika, napit){
     b.onclick = f;
     t.append(b);
   }
-  s.onclick = () => {
-    if (String(getSelection())) return; // tekstiä valitaan kopiointia varten
-    const auki = t.hidden;
-    for (const x of document.querySelectorAll('.toimet')){ x.hidden = true; x.previousElementSibling.setAttribute('aria-expanded', 'false'); }
-    t.hidden = !auki;
-    s.setAttribute('aria-expanded', String(auki));
-  };
+  s.onclick = () => avaaToimet(s, t);
   li.append(s, t);
   return li;
 }
@@ -228,6 +379,8 @@ async function piirra(){
   const tanaan = new Date().toDateString();
   const tehdyt = vanhat.filter(r => r.tila === 'tehty' && new Date(aika(r)).toDateString() === tanaan);
   const takaisin = r => ['Ei vielä valmis', () => tee(r, { tila: 'odottaa', tehty: undefined }, 'Takaisin jonoon')];
+  const tyoon = r => r.tyo && keskenPaalla() ? [['Avaa työ', () => mene('#kesken/' + r.tyo)]] : [];
+  const tyot = keskenPaalla() ? await tyotNyt().catch(() => ({ tanaan: [], jatkoon: [] })) : { tanaan: [], jatkoon: [] };
 
   const uusi = jono[0] || null;
   if (uusi?.id !== vuorossa?.id || uusi?.alku !== vuorossa?.alku) $('pilko').hidden = true;
@@ -240,16 +393,21 @@ async function piirra(){
     $('iso').hidden = !uusi.alku;
   }
 
+  naytaJatkoon(tyot.jatkoon);
   $('tanaan').replaceChildren();
-  if (tehdyt.length){
-    const ul = el('ul');
-    ul.append(...tehdyt.map(r => riviEl(r, kelloMuoto.format(new Date(aika(r))), [takaisin(r)])));
-    $('tanaan').append(el('h2', `Tein tänään: ${tehdyt.length} 🎉`), ul);
+  const maara = tehdyt.length + tyot.tanaan.length;
+  if (maara){
+    const kohteet = [
+      ...tehdyt.map(r => ({ aika: aika(r), li: riviEl(r, kelloMuoto.format(new Date(aika(r))), [takaisin(r), ...tyoon(r)]) })),
+      ...tyot.tanaan.map(x => ({ aika: x.aika, li: h('li', {}, h('a', { class: 'sisalto', href: x.id ? '#kesken/' + x.id : '#kesken' },
+        h('span', { class: 'aika' }, kelloMuoto.format(new Date(x.aika))), h('span', { class: 'kirjaus' }, x.teksti))) }))
+    ].sort((a, b) => b.aika.localeCompare(a.aika));
+    $('tanaan').append(el('h2', `Tein tänään: ${maara} 🎉`), h('ul', {}, kohteet.map(k => k.li)));
   }
-  ryhma('odottaa', 'Odottaa vuoroaan', jono.slice(1).map(r => riviEl(r, '', [['Tämä ensin', () => tee(r, { jono: jono[0].jono - 1 }, 'Vaihdettu')]])));
+  ryhma('odottaa', 'Odottaa vuoroaan', jono.slice(1).map(r => riviEl(r, '', [['Tämä ensin', () => tee(r, { jono: jono[0].jono - 1 }, 'Vaihdettu')], ...tyoon(r)])));
   ryhma('aiemmat', 'Aiemmat', vanhat.filter(r => !tehdyt.includes(r)).map(r => {
     const d = new Date(aika(r));
-    return riviEl(r, paivanNimi(d) + ' klo ' + kelloMuoto.format(d), r.tila === 'tehty' ? [takaisin(r)] : []);
+    return riviEl(r, paivanNimi(d) + ' klo ' + kelloMuoto.format(d), [...(r.tila === 'tehty' ? [takaisin(r)] : []), ...tyoon(r)]);
   }));
 }
 
@@ -309,65 +467,1002 @@ $('lomake').onsubmit = async e => {
     ilmoita(asiat.length > 1 ? `${asiat.length} asiaa tallessa 🛟` : 'Tallessa 🛟');
     await piirra();
     scrollTo(0, 0);
-    navigator.storage?.persist?.().catch(() => {});
+    pyydaPysyva();
   } catch {
     ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.');
   } finally { tallentaa = false; }
 };
+function pyydaPysyva(){ navigator.storage?.persist?.().catch(() => {}); }
 
-/* Vie */
+/* ===================================================================
+   Lisäosa: Keskeneräiset työt
+   Kuva, selite ja vaiheet kesken jääneille töille. Kaikki asuu tässä
+   puhelimessa omassa kannassaan (simon-tyot). Mitään ei lähetetä minnekään.
+   =================================================================== */
+const LISAOSA = 'lisaosa.kesken';
+const keskenPaalla = () => muisti.lue(LISAOSA) !== '0';
+const LAJIT = [
+  ['Taulu', '🎨', 'Tekniikka, koko ja pohja. Esim. akryyli, 40 × 50 cm, kangas'],
+  ['Puutyö', '🪵', 'Puulaji, mitat, liimat ja pintakäsittely'],
+  ['Käsityö', '🧶', 'Materiaalit, langat, ohje ja välineet'],
+  ['Koru', '💍', 'Osat, materiaalit ja mitat'],
+  ['Savityö', '🏺', 'Savi, lasite ja poltto'],
+  ['Hartsi', '💧', 'Hartsi, sekoitussuhde, muotti ja värit'],
+  ['3D-tuloste', '🖨️', 'Tiedosto, materiaali, suutin ja asetukset'],
+];
+const lajiMerkki = l => LAJIT.find(x => x[0] === l)?.[1] || '🛠️';
+const lajiVihje = l => LAJIT.find(x => x[0] === l)?.[2] || 'Esim. materiaalit, mitat, välineet ja ohjeet';
+const VAIHEET = [['idea', 'Idea'], ['suunnittelu', 'Suunnittelu'], ['tyon-alla', 'Työn alla'], ['viimeistely', 'Viimeistely'], ['valmis', 'Valmis']];
+const vaiheNimi = v => VAIHEET.find(x => x[0] === v)?.[1] || 'Työn alla';
+const vaiheNro = v => (VAIHEET.findIndex(x => x[0] === v) + 1) || 3;
+const SYYT = {
+  kuivuu: ['⏳', 'Kuivuu tai kovettuu', 'Kuivunut, voit jatkaa'],
+  katso: ['🔄', 'Katson uusin silmin', 'Katso nyt uusin silmin'],
+  osat: ['📦', 'Odottaa osia', 'Tulivatko osat?'],
+  muu: ['⏳', 'Odottaa', 'Valmis jatkoon'],
+};
+const syy = t => SYYT[t.odottaa?.syy] || SYYT.muu;
+const AJAT = [['Huomenna', 1], ['3 päivän päästä', 3], ['Viikon päästä', 7], ['2 viikon päästä', 14], ['En tiedä vielä', null]];
+const EHDOTUKSET = ['Ota työ esiin ja katso sitä hetki. Muuta ei tarvitse.', 'Laita tarvikkeet valmiiksi työn viereen.', 'Kirjaa, mitä tästä vielä puuttuu.', 'Tee 10 minuuttia. Sitten saa lopettaa.'];
+const TEKSTIKENTAT = ['nimi', 'laji', 'selite', 'vaihe', 'seuraava', 'missa', 'valmisKun', 'puuttuu', 'tiedot'];
+const K = { tyot: [], pisteet: [], suodatin: null, haku: '', avoinna: new Set(), uudet: new Set(), uudetPisteet: new Set(), ehdotus: 0 };
+
+/* Kanta "simon-tyot": työt, tallennuspisteet, pikkukuvat ja isot kuvat erikseen */
+let yhteysK;
+function kantaK(){
+  return yhteysK ||= new Promise((ok, virhe) => {
+    const p = indexedDB.open('simon-tyot', 1);
+    p.onupgradeneeded = () => {
+      for (const s of ['tyot', 'pisteet', 'kuvat', 'isot']) if (!p.result.objectStoreNames.contains(s)) p.result.createObjectStore(s, { keyPath: 'id' });
+    };
+    p.onsuccess = () => {
+      const db = p.result;
+      db.onclose = () => { yhteysK = null; };
+      db.onversionchange = () => { db.close(); yhteysK = null; };
+      ok(db);
+    };
+    p.onerror = () => { yhteysK = null; virhe(p.error); };
+  });
+}
+const nollaaK = () => { yhteysK = null; };
+function pyyntoK(s, tapa, ...arg){
+  return uudelleen(nollaaK, async () => {
+    const db = await kantaK();
+    return new Promise((ok, virhe) => {
+      const p = db.transaction(s).objectStore(s)[tapa](...arg);
+      p.onsuccess = () => ok(p.result);
+      p.onerror = () => virhe(p.error);
+    });
+  });
+}
+const kaikkiK = s => pyyntoK(s, 'getAll');
+const avaimetK = s => pyyntoK(s, 'getAllKeys');
+const haeK = (s, id) => pyyntoK(s, 'get', id);
+function kirjoitaK(muutokset, poistot = {}){
+  return uudelleen(nollaaK, async () => {
+    const db = await kantaK();
+    return new Promise((ok, virhe) => {
+      const t = db.transaction(['tyot', 'pisteet', 'kuvat', 'isot'], 'readwrite');
+      for (const [s, rivit] of Object.entries(muutokset)) for (const r of rivit) t.objectStore(s).put(r);
+      for (const [s, idt] of Object.entries(poistot)) for (const id of idt) t.objectStore(s).delete(id);
+      t.oncomplete = () => ok();
+      t.onerror = t.onabort = () => virhe(t.error);
+    });
+  });
+}
+async function lataaK(){ [K.tyot, K.pisteet] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet')]); }
+function uusiTyo(){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), nimi: '', laji: '', selite: '', vaihe: 'tyon-alla', seuraava: '', missa: '', valmisKun: '', puuttuu: '', tiedot: '',
+    odottaa: null, lepaa: false, lepaaAlkaen: null, valmistui: null, luotu: nyt, muokattu: nyt, poistettu: false };
+}
+function uusiPiste(tyo, kuva = null, eka = false){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), tyo, aika: nyt, teksti: '', kuva, seuraava: '', eka, luotu: nyt, muokattu: nyt, poistettu: false };
+}
+const nimiK = t => t?.nimi?.trim() || 'Nimetön työ';
+const pisteetK = id => K.pisteet.filter(p => p.tyo === id && !p.poistettu).sort((a, b) => a.aika.localeCompare(b.aika));
+const kansiK = t => pisteetK(t.id).filter(p => p.kuva).at(-1)?.kuva || null;
+function tilaK(t, nyt = Date.now()){
+  if (t.vaihe === 'valmis') return 'valmis';
+  if (t.odottaa) return t.odottaa.asti && Date.parse(t.odottaa.asti) <= nyt ? 'jatkoon' : 'odottaa';
+  if (t.lepaa) return 'lepaa';
+  return 'tyon-alla';
+}
+const tyhja = t => !TEKSTIKENTAT.some(k => k !== 'vaihe' && (t[k] || '').trim()) && !pisteetK(t.id).length;
+const muuttui = (a, b) => TEKSTIKENTAT.some(k => (a[k] || '') !== (b[k] || ''));
+const hakuteksti = t => [t.nimi, t.laji, t.selite, t.missa, t.tiedot, t.seuraava, t.puuttuu, t.valmisKun].join(' ').toLocaleLowerCase('fi');
+
+/* Kuvat: pienennetään puhelimessa. Iso 2048 px kortille ja jakoon, pieni 640 px listoille. */
+const KUVA_ISO = 2048, KUVA_PIENI = 640;
+function kankaalle(lahde, leveys, korkeus, max){
+  const s = Math.min(1, max / Math.max(leveys, korkeus)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(leveys * s));
+  c.height = Math.max(1, Math.round(korkeus * s));
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(lahde, 0, 0, c.width, c.height);
+  return c;
+}
+const blobiksi = (c, laatu) => new Promise((ok, virhe) => c.toBlob(b => b ? ok(b) : virhe(new Error('kuva')), 'image/jpeg', laatu));
+async function lueKuva(tiedosto){
+  const url = URL.createObjectURL(tiedosto);
+  try {
+    const img = await new Promise((ok, virhe) => { const i = new Image(); i.onload = () => ok(i); i.onerror = virhe; i.src = url; });
+    const iso = kankaalle(img, img.naturalWidth, img.naturalHeight, KUVA_ISO);
+    const pieni = kankaalle(iso, iso.width, iso.height, KUVA_PIENI);
+    try {
+      const [a, b] = await Promise.all([blobiksi(iso, 0.85), blobiksi(pieni, 0.78)]);
+      return { tyyppi: 'image/jpeg', leveys: iso.width, korkeus: iso.height, data: await a.arrayBuffer(), pieni: await b.arrayBuffer() };
+    } finally { iso.width = iso.height = pieni.width = pieni.height = 0; } // iPhone: kankaat vapaaksi heti
+  } finally { URL.revokeObjectURL(url); }
+}
+const kuvaRivit = (kuva, id, tyo, piste) => ({
+  kuvat: [{ id, tyo, piste, luotu: nytISO(), tyyppi: kuva.tyyppi, leveys: kuva.leveys, korkeus: kuva.korkeus, pieni: kuva.pieni }],
+  isot: [{ id, data: kuva.data }],
+});
+const pikkuUrl = new Map();
+let isoUrlit = [];
+async function pikkukuvat(idt){
+  const puuttuu = [...new Set(idt)].filter(id => id && !pikkuUrl.has(id));
+  if (!puuttuu.length) return;
+  const kuvat = await Promise.all(puuttuu.map(id => haeK('kuvat', id)));
+  for (const k of kuvat) if (k) pikkuUrl.set(k.id, URL.createObjectURL(new Blob([k.pieni], { type: k.tyyppi })));
+}
+async function isoUrl(id){
+  const k = await haeK('isot', id);
+  if (!k) return null;
+  const u = URL.createObjectURL(new Blob([k.data], { type: 'image/jpeg' }));
+  isoUrlit.push(u);
+  return u;
+}
+function vapautaIsot(){ for (const u of isoUrlit) URL.revokeObjectURL(u); isoUrlit = []; }
+
+/* Kuvan otto ja valinta */
+let kuvaKohde = null, kasittelee = false;
+function otaKuva(kohde){ kuvaKohde = kohde; $('kamera').click(); }
+function valitseKuvista(kohde){ kuvaKohde = kohde; $('kuvasto').multiple = kohde.tyyppi === 'uusi'; $('kuvasto').click(); }
+for (const id of ['kamera', 'kuvasto']) $(id).onchange = async e => {
+  const tiedostot = [...e.target.files], kohde = kuvaKohde;
+  e.target.value = '';
+  kuvaKohde = null;
+  if (tiedostot.length && kohde) await kasitteleKuvat(kohde, tiedostot);
+};
+async function kasitteleKuvat(kohde, tiedostot){
+  if (kasittelee) return;
+  kasittelee = true;
+  try {
+    if (kohde.tyyppi === 'uusi'){
+      const luodut = [];
+      for (const [i, f] of tiedostot.entries()){
+        ilmoita(tiedostot.length > 1 ? `Kuvat tallentuvat… ${i + 1}/${tiedostot.length}` : 'Kuva tallentuu…');
+        let kuva;
+        try { kuva = await lueKuva(f); } catch { continue; }
+        const t = uusiTyo(), id = crypto.randomUUID(), p = uusiPiste(t.id, id, true);
+        p.aika = p.luotu = p.muokattu = t.luotu;
+        const r = kuvaRivit(kuva, id, t.id, p.id);
+        await kirjoitaK({ tyot: [t], pisteet: [p], ...r });
+        luodut.push(t.id);
+      }
+      const ohi = tiedostot.length - luodut.length, ohiTeksti = ohi ? ` Lukematta jäi ${kpl(ohi, 'kuva', 'kuvaa')}.` : '';
+      if (!luodut.length) return ilmoita('Kuvaa ei saatu auki. Kokeile toista kuvaa.');
+      pyydaPysyva();
+      if (luodut.length === 1){
+        K.uudet.add(luodut[0]);
+        await mene(`#kesken/${luodut[0]}/muokkaa`);
+        ilmoita('Kuva tallessa 🛟 Kerro vielä, mikä tämä on.' + ohiTeksti);
+      } else {
+        await mene('#kesken');
+        ilmoita(`${luodut.length} työtä tallessa 🛟 Nimeä ne, kun huvittaa.` + ohiTeksti);
+      }
+    } else if (kohde.tyyppi === 'piste'){
+      ilmoita('Kuva tallentuu…');
+      const t = await haeK('tyot', kohde.tyo);
+      if (!t || t.poistettu) return;
+      const kuva = await lueKuva(tiedostot[0]), id = crypto.randomUUID(), p = uusiPiste(t.id, id);
+      const tila = tilaK(t), muutos = {};
+      if (tila === 'jatkoon') muutos.odottaa = null;
+      if (tila === 'lepaa'){ muutos.lepaa = false; muutos.lepaaAlkaen = null; }
+      await kirjoitaK({ tyot: [{ ...t, ...muutos, muokattu: nytISO() }], pisteet: [p], ...kuvaRivit(kuva, id, t.id, p.id) });
+      K.uudetPisteet.add(p.id);
+      pyydaPysyva();
+      await mene(`#kesken/${t.id}/piste/${p.id}`);
+      ilmoita('Kuva tallessa 🛟');
+    } else if (kohde.tyyppi === 'lisaa'){
+      ilmoita('Kuva tallentuu…');
+      const kuva = await lueKuva(tiedostot[0]);
+      if (muokkain){ await muokkain.flush(); muokkain = null; } // lomake luodaan uudelleen kuvan kanssa
+      const p = await haeK('pisteet', kohde.piste);
+      if (!p) return;
+      const id = crypto.randomUUID();
+      await kirjoitaK({ pisteet: [{ ...p, kuva: id, muokattu: nytISO() }], ...kuvaRivit(kuva, id, p.tyo, p.id) });
+      await nayta();
+      ilmoita('Kuva tallessa 🛟');
+    }
+  } catch {
+    ilmoita('Kuvaa ei saatu talteen. Kokeile uudestaan.');
+  } finally { kasittelee = false; }
+}
+
+/* Reititys: #kesken, #kesken/<id>, #kesken/<id>/muokkaa, #kesken/<id>/piste/<pisteId> */
+let naytetty = null, muokkain = null, korvaus = false, siirtoja = 0;
+const vieritys = new Map(), pino = [];
+function kirjaa(avain){
+  if (korvaus){ pino[pino.length - 1] = avain; korvaus = false; }
+  else if (pino.length > 1 && pino[pino.length - 2] === avain) pino.pop();
+  else if (pino.at(-1) !== avain) pino.push(avain);
+}
+function mene(hash, korvaa){
+  const a = hash.replace(/^#\/?/, '');
+  if (a === location.hash.replace(/^#\/?/, '')) return nayta();
+  korvaus = !!korvaa;
+  if (korvaa) location.replace('#' + a); else location.hash = a;
+  return new Promise(ok => setTimeout(ok, 0)).then(() => naytaJono);
+}
+function takaisin(hash){
+  const a = hash.replace(/^#\/?/, '');
+  if (pino.length > 1 && pino[pino.length - 2] === a){
+    const ennen = siirtoja;
+    history.back();
+    setTimeout(() => { if (siirtoja === ennen) mene(hash, true); }, 400); // varmistus: jos takaisin ei vienyt minnekään
+  } else mene(hash, true);
+}
+const palaa = hash => hash.replace(/^#\/?/, '') === location.hash.replace(/^#\/?/, '') ? nayta() : takaisin(hash);
+let naytaJono = Promise.resolve();
+function nayta(){ return naytaJono = naytaJono.then(naytaNyt, naytaNyt); }
+async function naytaNyt(){
+  const avain = location.hash.replace(/^#\/?/, '');
+  const osat = avain.split('/').filter(Boolean), kesken = osat[0] === 'kesken';
+  if (kesken && !keskenPaalla()){ location.replace('#'); return; }
+  const sama = avain === naytetty, y = scrollY;
+  if (!sama && naytetty !== null) vieritys.set(naytetty, y);
+  if (muokkain){
+    const m = muokkain;
+    muokkain = null;
+    try { await (sama ? m.flush() : m.lopeta()); } catch { ilmoita('Tallennus ei onnistunut. Kokeile uudestaan.'); }
+  }
+  if (katsoja) suljeKatsoja();
+  if (!sama) vapautaIsot();
+  if (!sama) kirjaa(avain);
+  naytetty = avain;
+  $('nyt-nakyma').hidden = kesken;
+  $('kesken-nakyma').hidden = !kesken;
+  paivitaNavi(kesken);
+  try {
+    if (!kesken) await piirra();
+    else {
+      await lataaK();
+      const [, id, mita, lisa] = osat, t = id && K.tyot.find(x => x.id === id && !x.poistettu);
+      if (!id) await nakymaKatalogi();
+      else if (!t){ location.replace('#kesken'); return; }
+      else if (mita === 'muokkaa') await nakymaMuokkaa(t);
+      else if (mita === 'piste') await nakymaPiste(t, lisa);
+      else await nakymaKortti(t);
+      if (!sama) $('kesken-nakyma').querySelector('h1')?.focus({ preventScroll: true });
+    }
+  } finally {
+    scrollTo(0, sama ? y : vieritys.get(avain) || 0);
+  }
+}
+function paivitaNavi(kesken){
+  const paalla = keskenPaalla();
+  $('navi').hidden = !paalla;
+  document.body.classList.toggle('navi', paalla);
+  for (const [id, valittu] of [['navi-nyt', !kesken], ['navi-kesken', kesken]]){
+    if (valittu) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
+  }
+}
+async function muutaTyo(t, muutos, viesti, voiKumota = true){
+  try {
+    await kirjoitaK({ tyot: [{ ...t, ...muutos, muokattu: nytISO() }] });
+    await nayta();
+    ilmoita(viesti, voiKumota ? async () => { await kirjoitaK({ tyot: [{ ...t, muokattu: nytISO() }] }); await nayta(); } : undefined);
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+function muokattava(alku, tallenna){
+  let rec = { ...alku }, ajastinM = null, likainen = false;
+  async function flush(){
+    clearTimeout(ajastinM);
+    if (!likainen) return;
+    likainen = false;
+    rec = { ...rec, muokattu: nytISO() };
+    await tallenna(rec);
+  }
+  function muuta(k, v){
+    rec = { ...rec, [k]: v };
+    likainen = true;
+    clearTimeout(ajastinM);
+    ajastinM = setTimeout(() => flush().catch(() => ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.')), 500);
+  }
+  return { get rec(){ return rec; }, muuta, flush };
+}
+
+/* Katalogi */
+async function nakymaKatalogi(){
+  const elossa = K.tyot.filter(t => !t.poistettu), nyt = Date.now();
+  await pikkukuvat(elossa.map(kansiK).filter(Boolean));
+  const kesken = elossa.filter(t => t.vaihe !== 'valmis');
+  const jatkoon = kesken.filter(t => tilaK(t, nyt) === 'jatkoon').length, valmiit = elossa.length - kesken.length;
+  const yhteenveto = [`${kesken.length} kesken`, jatkoon ? `${jatkoon} valmis jatkoon` : '', valmiit ? `${kpl(valmiit, 'valmis', 'valmista')} 🎉` : ''].filter(Boolean).join(' · ');
+  const lajit = [...new Set(elossa.map(t => t.laji).filter(Boolean))];
+  if (lajit.length < 2 || !lajit.includes(K.suodatin)) K.suodatin = null;
+  if (elossa.length < 6) K.haku = '';
+  const tulokset = h('div', {});
+  const piirraTulokset = () => {
+    const q = K.haku.trim().toLocaleLowerCase('fi');
+    const nakyvat = elossa.filter(t => (!K.suodatin || t.laji === K.suodatin) && (!q || hakuteksti(t).includes(q)));
+    const r = { jatkoon: [], 'tyon-alla': [], odottaa: [], lepaa: [], valmis: [] };
+    for (const t of nakyvat) r[tilaK(t, nyt)].push(t);
+    r.jatkoon.sort((a, b) => a.odottaa.asti.localeCompare(b.odottaa.asti));
+    r['tyon-alla'].sort((a, b) => b.muokattu.localeCompare(a.muokattu));
+    r.odottaa.sort((a, b) => (a.odottaa.asti || '9').localeCompare(b.odottaa.asti || '9'));
+    r.lepaa.sort((a, b) => (b.lepaaAlkaen || '').localeCompare(a.lepaaAlkaen || ''));
+    r.valmis.sort((a, b) => (b.valmistui || '').localeCompare(a.valmistui || ''));
+    aseta(tulokset,
+      osio('jatkoon', '✓ Valmis jatkoon', r.jatkoon, false, q),
+      osio('tyon-alla', 'Työn alla', r['tyon-alla'], false, q),
+      osio('odottaa', '⏳ Odottaa', r.odottaa, false, q),
+      osio('lepaa', '🌙 Hyllyllä', r.lepaa, true, q),
+      osio('valmis', '🎉 Valmiit', r.valmis, true, q),
+      (q || K.suodatin) && !nakyvat.length ? h('p', {}, 'Ei osumia.') : null);
+  };
+  nayttoon(
+    h('h1', { tabindex: '-1' }, 'Keskeneräiset työt'),
+    elossa.length ? h('p', { class: 'pieni' }, yhteenveto) : h('div', { class: 'vihje' },
+      h('p', {}, h('strong', {}, 'Kesken jääneet työt huolipankkiin.')),
+      h('p', {}, 'Taulut, puutyöt, korut, savityöt… Kuva ja pari sanaa riittää. Simon muistaa, missä vaiheessa työ on, missä se on ja mikä on seuraava pieni askel. Sinä saat unohtaa.')),
+    h('button', { type: 'button', class: 'paa', onclick: () => otaKuva({ tyyppi: 'uusi' }) }, '📷 Lisää keskeneräinen työ'),
+    h('div', { class: 'rivi lisaa-rivi' },
+      h('button', { type: 'button', onclick: () => valitseKuvista({ tyyppi: 'uusi' }) }, '🖼️ Valitse kuvista'),
+      h('button', { type: 'button', onclick: uusiIlmanKuvaa }, '✏️ Ilman kuvaa')),
+    h('p', { class: 'pieni' }, elossa.length ? '🔒 Kuvat pysyvät vain tässä puhelimessa.' : '🔒 Kuvat pysyvät vain tässä puhelimessa. Simon ei lähetä niitä minnekään. Kuvista voi valita monta kerralla: jokaisesta tulee oma työnsä.'),
+    lajit.length > 1 ? suodatinRivi(lajit, piirraTulokset) : null,
+    elossa.length >= 6 ? hakuRivi(piirraTulokset) : null,
+    tulokset,
+    elossa.length ? turvaRivi() : null);
+  piirraTulokset();
+}
+function osio(avain, otsikko, lista, piilossa, haku){
+  if (!lista.length) return null;
+  const ul = h('ul', { class: 'ruudukko' }, lista.map(tyoKortti));
+  if (!piilossa) return h('section', { 'aria-label': otsikko }, h('h2', {}, `${otsikko} (${lista.length})`), ul);
+  const d = h('details', { open: K.avoinna.has(avain) || !!haku }, h('summary', {}, `${otsikko} (${lista.length})`), ul);
+  d.ontoggle = () => { if (d.open) K.avoinna.add(avain); else K.avoinna.delete(avain); };
+  return d;
+}
+function tilaRivi(t){
+  switch (tilaK(t)){
+    case 'valmis': return `🎉 Valmis${t.valmistui ? ' ' + lyhytPvm(t.valmistui) : ''}`;
+    case 'jatkoon': return `✓ ${syy(t)[2]}`;
+    case 'odottaa': return t.odottaa.asti ? `${syy(t)[0]} ${lyhytPvm(t.odottaa.asti)} asti` : `${syy(t)[0]} ${syy(t)[1]}`;
+    case 'lepaa': { const n = t.lepaaAlkaen ? paiviaSitten(t.lepaaAlkaen) : 0; return n > 0 ? `🌙 Lepää ${n} pv` : '🌙 Lepää'; }
+    default: return t.seuraava ? `👣 ${t.seuraava}` : `${vaiheNimi(t.vaihe)} (${vaiheNro(t.vaihe)}/5)`;
+  }
+}
+function tyoKortti(t){
+  const kansi = kansiK(t), url = kansi && pikkuUrl.get(kansi);
+  return h('li', {}, h('a', { class: 'tyokortti', href: '#kesken/' + t.id },
+    url ? h('img', { src: url, alt: '', loading: 'lazy' }) : h('span', { class: 'eikuvaa', 'aria-hidden': 'true' }, lajiMerkki(t.laji)),
+    h('span', { class: 'nimi' }, nimiK(t)),
+    h('span', { class: 'tila' }, tilaRivi(t))));
+}
+function suodatinRivi(lajit, paivita){
+  const rivi = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Näytä laji' });
+  const piirraR = () => rivi.replaceChildren(...[null, ...lajit].map(l => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(K.suodatin === l),
+    onclick: () => { K.suodatin = l; piirraR(); paivita(); } }, l ? `${lajiMerkki(l)} ${l}` : 'Kaikki')));
+  piirraR();
+  return rivi;
+}
+function hakuRivi(paivita){
+  const i = h('input', { type: 'search', value: K.haku, placeholder: 'Hae nimellä, paikalla tai lajilla', 'aria-label': 'Hae töistä', autocomplete: 'off', enterkeyhint: 'search' });
+  i.oninput = () => { K.haku = i.value; paivita(); };
+  i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
+  return h('div', { class: 'haku' }, i);
+}
+function turvaRivi(){
+  const v = muisti.lue('viety');
+  return h('div', { class: 'turva' },
+    h('p', {}, v ? `🛟 Edellinen varmuuskopio ${suhteellinen(v)}.` : '🛟 Kuvat ovat vain tässä puhelimessa. Vie kopio talteen, ettei mitään katoa.'),
+    h('button', { type: 'button', class: 'toinen', onclick: vieKopio }, 'Vie kopio'));
+}
+async function uusiIlmanKuvaa(){
+  const t = uusiTyo();
+  try { await kirjoitaK({ tyot: [t] }); K.uudet.add(t.id); await mene(`#kesken/${t.id}/muokkaa`); }
+  catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+
+/* Työkortti */
+async function nakymaKortti(t){
+  const pisteet = pisteetK(t.id), kuvalliset = pisteet.filter(p => p.kuva), tila = tilaK(t);
+  await pikkukuvat(kuvalliset.map(p => p.kuva));
+  const kansi = kuvalliset.at(-1);
+  let kansiEl = null;
+  if (kansi){
+    const img = h('img', { src: pikkuUrl.get(kansi.kuva) || '', alt: `${nimiK(t)}, uusin kuva` });
+    kansiEl = h('button', { type: 'button', class: 'kansi', 'aria-label': 'Näytä kuva isona', onclick: () => avaaKatsoja(t, kansi.kuva) }, img);
+    isoUrl(kansi.kuva).then(u => { if (u) img.src = u; }).catch(() => {});
+  }
+  const n = vaiheNro(t.vaihe), valmis = tila === 'valmis';
+  const paneeli = valmis ? null : odotusPaneeli(t);
+  const kuvaNappi = valmis
+    ? h('button', { type: 'button', class: kuvalliset.some(p => t.valmistui && p.aika >= t.valmistui) ? 'toinen' : 'paa', onclick: () => otaKuva({ tyyppi: 'piste', tyo: t.id }) }, '📷 Kuva valmiista työstä')
+    : h('button', { type: 'button', class: 'paa', onclick: () => otaKuva({ tyyppi: 'piste', tyo: t.id }) }, '📷 Tallennuspiste');
+  nayttoon(
+    h('a', { class: 'paluu', href: '#kesken', onclick: e => { e.preventDefault(); takaisin('#kesken'); } }, '← Keskeneräiset'),
+    kansiEl,
+    h('h1', { tabindex: '-1', class: 'tyonimi' }, nimiK(t)),
+    h('p', { class: 'meta' }, [t.laji ? `${lajiMerkki(t.laji)} ${t.laji}` : '', `${vaiheNimi(t.vaihe)} (${n}/5)`].filter(Boolean).join(' · ')),
+    h('div', { class: 'polku', 'aria-hidden': 'true' }, VAIHEET.map((_, i) => h('span', { class: i < n ? 'on' : '' }))),
+    tilaPilleri(t, tila),
+    valmis ? null : seuraavaKortti(t, false),
+    kuvaNappi,
+    h('div', { class: 'rivi lisaa-rivi' },
+      h('button', { type: 'button', onclick: () => valitseKuvista({ tyyppi: 'piste', tyo: t.id }) }, '🖼️ Kuvista'),
+      h('button', { type: 'button', onclick: () => uusiPisteIlmanKuvaa(t) }, '✏️ Ilman kuvaa')),
+    toiminnot(t, tila, paneeli),
+    paneeli,
+    h('h2', {}, 'Tiedot'),
+    tietoLista(t),
+    h('button', { type: 'button', class: 'toinen', onclick: () => mene(`#kesken/${t.id}/muokkaa`) }, '✏️ Muokkaa tietoja'),
+    matka(t, pisteet, kuvalliset),
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaTyo(t) }, 'Poista työ'));
+}
+function tilaPilleri(t, tila){
+  switch (tila){
+    case 'valmis': return h('p', { class: 'pilleri valmis' }, `🎉 Valmis${t.valmistui ? ' ' + lyhytPvm(t.valmistui) : ''}`);
+    case 'jatkoon': return h('p', { class: 'pilleri jatkoon' }, `✓ ${syy(t)[2]}`);
+    case 'odottaa': return h('p', { class: 'pilleri odottaa' }, `${syy(t)[0]} ${syy(t)[1]}` + (t.odottaa.asti ? ` · valmis jatkoon ${lyhytPvm(t.odottaa.asti)}` : ''));
+    case 'lepaa': { const n = t.lepaaAlkaen ? paiviaSitten(t.lepaaAlkaen) : 0; return h('p', { class: 'pilleri lepaa' }, n > 0 ? `🌙 Hyllyllä · lepää ${n} pv` : '🌙 Hyllyllä · lepää'); }
+    default: return null;
+  }
+}
+function seuraavaKortti(t, muokkaus){
+  if (t.seuraava && !muokkaus){
+    const kortti = h('section', { class: 'seuraava', 'aria-label': 'Seuraavaksi' },
+      h('p', { class: 'otsake' }, 'Seuraavaksi:'),
+      h('p', { class: 'asia' }, t.seuraava),
+      h('div', { class: 'rivi' },
+        h('button', { type: 'button', onclick: () => nytJonoon(t) }, '👣 Tee vain tämä'),
+        h('button', { type: 'button', onclick: () => { const u = seuraavaKortti(t, true); kortti.replaceWith(u); u.querySelector('input').focus(); } }, 'Vaihda')));
+    return kortti;
+  }
+  const i = h('input', { type: 'text', value: t.seuraava || '', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': 'Seuraava pieni askel', placeholder: 'Esim. lisää savea koko muotin kokoon' });
+  const tallenna = () => {
+    const v = i.value.trim();
+    if (v === (t.seuraava || '')) return v ? nayta() : i.focus();
+    muutaTyo(t, { seuraava: v }, v ? 'Tallessa 👣' : 'Seuraava askel tyhjennetty');
+  };
+  i.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); tallenna(); } };
+  return h('section', { class: 'seuraava', 'aria-label': 'Seuraava askel' },
+    h('p', { class: 'otsake' }, 'Mikä on seuraava pieni askel?'),
+    h('p', { class: 'pieni' }, 'Jos et tiedä, Simon ehdottaa pienen alun.'),
+    i,
+    h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: tallenna }, 'Tallenna'),
+      h('button', { type: 'button', onclick: () => muutaTyo(t, { seuraava: EHDOTUKSET[K.ehdotus++ % EHDOTUKSET.length] }, 'Vain tämä riittää nyt.') }, 'Ehdota pieni alku')));
+}
+function toiminnot(t, tila, paneeli){
+  const avaa = () => { paneeli.hidden = !paneeli.hidden; if (!paneeli.hidden) paneeli.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  const valmiiksi = ['🎉', 'Valmis!', () => muutaTyo(t, { vaihe: 'valmis', valmistui: nytISO(), odottaa: null, lepaa: false, lepaaAlkaen: null }, 'Valmis! 🎉 Tämä lasketaan.')];
+  const hyllylle = ['🌙', 'Hyllylle', () => muutaTyo(t, { lepaa: true, lepaaAlkaen: nytISO(), odottaa: null }, 'Hyllyllä 🌙 Kaikki on tallessa, ja paluu on helppo.')];
+  const jatka = ['▶️', 'Jatka nyt', () => muutaTyo(t, { odottaa: null }, 'Jatketaan 👣')];
+  const napit = {
+    'tyon-alla': [['⏳', 'Odottaa…', avaa], hyllylle, valmiiksi],
+    jatkoon: [jatka, ['⏳', 'Vielä odottaa…', avaa], hyllylle, valmiiksi],
+    odottaa: [jatka, ['⏳', 'Muuta odotusta…', avaa], hyllylle, valmiiksi],
+    lepaa: [['👣', 'Takaisin työn alle', () => muutaTyo(t, { lepaa: false, lepaaAlkaen: null }, 'Takaisin työn alla 👣')], valmiiksi],
+    valmis: [['↩️', 'Ei vielä valmis', () => muutaTyo(t, { vaihe: 'viimeistely', valmistui: null }, 'Takaisin työn alle')]],
+  }[tila];
+  return h('div', { class: 'toiminnot', style: `grid-template-columns:repeat(${napit.length === 4 ? 2 : napit.length},1fr)` },
+    napit.map(([ikoni, nimi, f]) => h('button', { type: 'button', onclick: f }, h('span', { class: 'ikoni', 'aria-hidden': 'true' }, ikoni), h('span', {}, nimi))));
+}
+function odotusPaneeli(t){
+  let valittu = t.odottaa?.syy && t.odottaa.syy !== 'muu' ? t.odottaa.syy : ['Taulu', 'Hartsi', 'Savityö'].includes(t.laji) ? 'kuivuu' : null;
+  const syyRivi = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Miksi odottaa?' });
+  const piirraS = () => syyRivi.replaceChildren(...['kuivuu', 'katso', 'osat'].map(k => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(valittu === k),
+    onclick: () => { valittu = valittu === k ? null : k; piirraS(); } }, `${SYYT[k][0]} ${SYYT[k][1]}`)));
+  piirraS();
+  return h('div', { class: 'paneeli', hidden: true },
+    h('p', { class: 'otsake' }, 'Miksi odottaa?'),
+    syyRivi,
+    h('p', { class: 'otsake' }, 'Milloin voi jatkaa?'),
+    h('div', { class: 'sirut' }, AJAT.map(([nimi, pv]) => h('button', { type: 'button', class: 'siru', onclick: () => asetaOdotus(t, valittu || 'muu', pv) }, nimi))),
+    h('p', { class: 'pieni' }, 'Maalaus melkein valmis? Käännä se seinää vasten viikoksi ja katso sitten uusin silmin.'));
+}
+function asetaOdotus(t, s, pv){
+  const asti = pv ? paivanPaasta(pv) : null;
+  muutaTyo(t, { odottaa: { syy: s, asti, alkoi: nytISO() }, lepaa: false, lepaaAlkaen: null },
+    asti ? `Simon muistaa: valmis jatkoon ${lyhytPvm(asti)}. Saat unohtaa sen siihen asti.` : 'Simon muistaa, että tämä odottaa. Saat unohtaa sen.');
+}
+function tietoLista(t){
+  const rivit = [['Selite', t.selite], ['📍 Missä se on?', t.missa], ['🏁 Valmis, kun…', t.valmisKun], ['🧩 Mitä puuttuu?', t.puuttuu], ['🧰 Tekniikka ja materiaalit', t.tiedot]]
+    .filter(([, a]) => (a || '').trim());
+  return [
+    rivit.length ? null : h('p', { class: 'pieni' }, 'Selite, paikka, materiaalit ja \u201dvalmis, kun…\u201d auttavat palaamaan. Kaikki on vapaaehtoista.'),
+    h('dl', { class: 'tiedot' }, rivit.map(([o, a]) => [h('dt', {}, o), h('dd', {}, a)]), h('dt', {}, 'Lisätty Simoniin'), h('dd', {}, paivanNimi(new Date(t.luotu))))];
+}
+function matka(t, pisteet, kuvalliset){
+  if (!pisteet.length) return null;
+  return h('section', { class: 'matka', 'aria-label': 'Matka' },
+    h('h2', {}, 'Matka'),
+    h('p', { class: 'pieni' }, `${pisteet.length} ${pisteet.length === 1 ? 'tallennuspiste' : 'tallennuspistettä'}. Uusin ylimpänä.`),
+    kuvalliset.length > 1 ? ennenNyt(t, kuvalliset[0], kuvalliset.at(-1)) : null,
+    h('ul', {}, [...pisteet].reverse().map(p => pisteEl(t, p))));
+}
+function ennenNyt(t, a, b){
+  const kortti = (p, otsikko) => h('button', { type: 'button', onclick: () => avaaKatsoja(t, p.kuva) },
+    h('img', { src: pikkuUrl.get(p.kuva) || '', alt: `${otsikko}: ${nimiK(t)}` }), h('span', {}, `${otsikko} · ${lyhytPvm(p.aika)}`));
+  return h('div', { class: 'ennen-nyt' }, kortti(a, 'Ennen'), kortti(b, 'Nyt'));
+}
+function pisteEl(t, p){
+  const d = new Date(p.aika), url = p.kuva && pikkuUrl.get(p.kuva);
+  const toimet = h('div', { class: 'toimet', hidden: true },
+    h('button', { type: 'button', onclick: () => mene(`#kesken/${t.id}/piste/${p.id}`) }, 'Muokkaa'),
+    h('button', { type: 'button', onclick: () => poistaPiste(t, p) }, 'Poista'));
+  const sisus = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' },
+    h('span', { class: 'aika' }, `${paivanNimi(d)} klo ${kelloMuoto.format(d)}${p.eka ? ' · lisätty Simoniin' : ''}`),
+    p.teksti ? h('span', { class: 'kirjaus' }, p.teksti) : null,
+    p.seuraava ? h('span', { class: 'aika' }, '👣 Seuraavaksi: ' + p.seuraava) : null);
+  sisus.onclick = () => avaaToimet(sisus, toimet);
+  return h('li', {}, h('div', { class: 'piste-rivi' },
+    url ? h('button', { type: 'button', class: 'peukalo', 'aria-label': 'Näytä kuva isona', onclick: () => avaaKatsoja(t, p.kuva) }, h('img', { src: url, alt: '' })) : null,
+    sisus), toimet);
+}
+async function nytJonoon(t){
+  try {
+    const teksti = `${nimiK(t)}: ${t.seuraava}`, rivit = (await kaikki()).filter(r => !r.poistettu && r.tila === 'odottaa');
+    const jono = rivit.length ? Math.min(...rivit.map(r => r.jono)) - 1 : Date.now(), nyt = nytISO();
+    const vanha = rivit.find(r => r.tyo === t.id && r.teksti === teksti);
+    await talleta([vanha ? { ...vanha, jono, muokattu: nyt } : { id: crypto.randomUUID(), teksti, tila: 'odottaa', jono, luotu: nyt, muokattu: nyt, poistettu: false, tyo: t.id }]);
+    await mene('#');
+    ilmoita('Nyt-näkymässä: tee vain tämä 👣');
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+async function poistaTyo(t){
+  try {
+    if (muokkain){ await muokkain.flush(); muokkain = null; }
+    const r = (await haeK('tyot', t.id)) || t;
+    await kirjoitaK({ tyot: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+    await palaa('#kesken');
+    ilmoita('Työ poistettu', async () => { await kirjoitaK({ tyot: [{ ...r, poistettu: false, muokattu: nytISO() }] }); await nayta(); });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+async function poistaPiste(t, p){
+  try {
+    if (muokkain){ await muokkain.flush(); muokkain = null; }
+    const r = (await haeK('pisteet', p.id)) || p;
+    await kirjoitaK({ pisteet: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+    await palaa('#kesken/' + t.id);
+    ilmoita('Tallennuspiste poistettu', async () => { await kirjoitaK({ pisteet: [{ ...r, poistettu: false, muokattu: nytISO() }] }); await nayta(); });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+async function uusiPisteIlmanKuvaa(t){
+  const p = uusiPiste(t.id);
+  try { await kirjoitaK({ pisteet: [p] }); K.uudetPisteet.add(p.id); await mene(`#kesken/${t.id}/piste/${p.id}`); }
+  catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+
+/* Lomakkeet tallentuvat sitä mukaa kun kirjoitat */
+function syote(otsikko, arvo, muuta, { iso, matala, paikka, vihje, id } = {}){
+  const kentta = iso
+    ? h('textarea', { id, class: matala ? 'matala' : null, placeholder: paikka || '', autocomplete: 'off' })
+    : h('input', { id, type: 'text', placeholder: paikka || '', autocomplete: 'off', enterkeyhint: 'done' });
+  kentta.value = arvo || '';
+  kentta.oninput = () => muuta(kentta.value);
+  if (!iso) kentta.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); kentta.blur(); } };
+  return h('div', { class: 'kenttarivi' }, h('label', { for: id }, otsikko), vihje ? h('p', { class: 'pieni' }, vihje) : null, kentta);
+}
+function vaiheSirut(arvo, valitse){
+  const rivi = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Vaihe' });
+  const piirraV = v => rivi.replaceChildren(...VAIHEET.map(([k, nimi]) => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(v === k),
+    onclick: () => { valitse(k); piirraV(k); } }, nimi)));
+  piirraV(arvo);
+  return rivi;
+}
+function vaiheMuutos(v, rec){
+  if (v === 'valmis') return { vaihe: v, valmistui: rec.valmistui || nytISO(), odottaa: null, lepaa: false, lepaaAlkaen: null };
+  return { vaihe: v, valmistui: null };
+}
+async function nakymaMuokkaa(t){
+  const uusi = K.uudet.has(t.id), alku = { ...t }, kansi = kansiK(t);
+  if (kansi) await pikkukuvat([kansi]).catch(() => {});
+  const m = muokattava(t, r => kirjoitaK({ tyot: [r] }));
+  muokkain = {
+    flush: m.flush,
+    async lopeta(){
+      await m.flush();
+      const r = m.rec;
+      K.uudet.delete(r.id);
+      if (tyhja(r)) return kirjoitaK({ tyot: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+      if (uusi){ ilmoita('Tallessa 🛟 Saat unohtaa sen nyt.'); pyydaPysyva(); }
+      else if (muuttui(alku, r)) ilmoita('Tallessa 🛟', async () => { await kirjoitaK({ tyot: [{ ...alku, muokattu: nytISO() }] }); await nayta(); });
+    }
+  };
+  const asetaMonta = o => { for (const [k, v] of Object.entries(o)) m.muuta(k, v); };
+  const url = kansi && pikkuUrl.get(kansi);
+  const tiedot = syote('🧰 Tekniikka ja materiaalit', t.tiedot, v => m.muuta('tiedot', v), { iso: true, matala: true, paikka: lajiVihje(t.laji), id: 'k-tiedot' });
+  const omat = [...new Set(K.tyot.filter(x => !x.poistettu && x.laji && !LAJIT.some(l => l[0] === x.laji)).map(x => x.laji))];
+  const lajit = [...LAJIT.map(l => l[0]), ...omat];
+  const lajiRivi = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Laji' });
+  const oma = h('input', { type: 'text', hidden: true, placeholder: 'Oman lajin nimi, esim. Ukulele', 'aria-label': 'Oma laji', autocomplete: 'off', enterkeyhint: 'done' });
+  const valitseLaji = l => {
+    m.muuta('laji', l);
+    tiedot.querySelector('textarea').placeholder = lajiVihje(l);
+    piirraL(l);
+  };
+  const piirraL = v => lajiRivi.replaceChildren(
+    ...lajit.map(l => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(v === l), onclick: () => valitseLaji(v === l ? '' : l) }, `${lajiMerkki(l)} ${l}`)),
+    h('button', { type: 'button', class: 'siru', onclick: () => { oma.hidden = false; oma.focus(); } }, '＋ Oma laji'));
+  oma.onchange = () => { const l = oma.value.trim(); if (l){ if (!lajit.includes(l)) lajit.push(l); valitseLaji(l); } oma.value = ''; oma.hidden = true; };
+  oma.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); oma.blur(); } };
+  if (t.laji && !lajit.includes(t.laji)) lajit.push(t.laji);
+  piirraL(t.laji);
+  const missa = syote('📍 Missä se on?', t.missa, v => m.muuta('missa', v), { paikka: 'Esim. A3, ylähylly tai laatikko B001', id: 'k-missa' });
+  const paikat = [...new Set(K.tyot.filter(x => !x.poistettu && x.id !== t.id && (x.missa || '').trim()).sort((a, b) => b.muokattu.localeCompare(a.muokattu)).map(x => x.missa.trim()))].slice(0, 4);
+  if (paikat.length) missa.append(h('div', { class: 'sirut', style: 'margin:10px 0 0', role: 'group', 'aria-label': 'Aiemmat paikat' },
+    paikat.map(p => h('button', { type: 'button', class: 'siru', onclick: () => { missa.querySelector('input').value = p; m.muuta('missa', p); } }, p))));
+  nayttoon(
+    h('a', { class: 'paluu', href: '#kesken/' + t.id, onclick: e => { e.preventDefault(); takaisin('#kesken/' + t.id); } }, '← Takaisin'),
+    h('h1', { tabindex: '-1' }, uusi ? 'Uusi keskeneräinen työ' : 'Muokkaa tietoja'),
+    url ? h('div', { class: 'esikatselu' }, h('img', { src: url, alt: '' }), h('p', { class: 'pieni' }, uusi ? 'Kuva on jo tallessa 🛟 Loput saa täyttää nyt tai myöhemmin.' : 'Uusin kuva')) : null,
+    syote('Mikä tämä on?', t.nimi, v => m.muuta('nimi', v), { paikka: 'Esim. Merimaisema', id: 'k-nimi' }),
+    h('label', {}, 'Laji'), lajiRivi, oma,
+    syote('Selite', t.selite, v => m.muuta('selite', v), { iso: true, id: 'k-selite', vihje: 'Omin sanoin: mitä tämä on, missä vaiheessa ja mitä on vielä tekemättä.' }),
+    h('details', { open: !uusi }, h('summary', {}, 'Lisää tietoja (vapaaehtoinen)'),
+      h('label', {}, 'Vaihe'), vaiheSirut(t.vaihe, v => asetaMonta(vaiheMuutos(v, m.rec))),
+      syote('👣 Seuraava pieni askel', t.seuraava, v => m.muuta('seuraava', v), { paikka: 'Esim. lisää savea koko muotin kokoon', id: 'k-seuraava' }),
+      missa,
+      syote('🏁 Valmis, kun…', t.valmisKun, v => m.muuta('valmisKun', v), { paikka: 'Esim. taivas maalattu ja lakattu', id: 'k-valmiskun' }),
+      syote('🧩 Mitä puuttuu?', t.puuttuu, v => m.muuta('puuttuu', v), { iso: true, matala: true, paikka: 'Esim. kehys, ruuvit, sininen lasite', id: 'k-puuttuu' }),
+      tiedot),
+    h('button', { type: 'button', class: 'paa', onclick: () => palaa('#kesken/' + t.id) }, 'Valmis ✓'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Tallentuu sitä mukaa kun kirjoitat.'),
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaTyo(m.rec) }, 'Poista työ'));
+}
+async function nakymaPiste(t, pid){
+  const p0 = K.pisteet.find(x => x.id === pid && x.tyo === t.id && !x.poistettu);
+  if (!p0){ mene('#kesken/' + t.id, true); return; }
+  if (p0.kuva) await pikkukuvat([p0.kuva]).catch(() => {});
+  const uusi = K.uudetPisteet.has(p0.id);
+  const mp = muokattava(p0, r => kirjoitaK({ pisteet: [r] }));
+  const mt = muokattava(t, r => kirjoitaK({ tyot: [r] }));
+  const flush = () => Promise.all([mp.flush(), mt.flush()]);
+  muokkain = {
+    flush,
+    async lopeta(){
+      await flush();
+      const p = mp.rec;
+      K.uudetPisteet.delete(p.id);
+      if (!p.kuva && !p.teksti.trim()) return kirjoitaK({ pisteet: [{ ...p, poistettu: true, muokattu: nytISO() }] }); // tyhjä piste ei jää roikkumaan
+      if (uusi) ilmoita('Tallennettu 🛟 Jatka tästä, kun huvittaa.');
+    }
+  };
+  const url = p0.kuva && pikkuUrl.get(p0.kuva);
+  const kuvaOsa = p0.kuva
+    ? h('div', { class: 'esikatselu iso' }, h('img', { src: url || '', alt: `${nimiK(t)}, tallennuspisteen kuva` }))
+    : h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: () => otaKuva({ tyyppi: 'lisaa', piste: p0.id }) }, '📷 Ota kuva'),
+      h('button', { type: 'button', onclick: () => valitseKuvista({ tyyppi: 'lisaa', piste: p0.id }) }, '🖼️ Kuvista'));
+  const seuraava = syote('👣 Seuraava pieni askel, jos tiedät', t.seuraava, v => { mt.muuta('seuraava', v); mp.muuta('seuraava', v); }, { paikka: 'Esim. lisää savea koko muotin kokoon', id: 'p-seuraava' });
+  seuraava.append(h('div', { class: 'sirut', style: 'margin:10px 0 0' }, h('button', { type: 'button', class: 'siru', onclick: () => {
+    seuraava.querySelector('input').value = ''; mt.muuta('seuraava', ''); mp.muuta('seuraava', '');
+  } }, 'En tiedä vielä')));
+  nayttoon(
+    h('a', { class: 'paluu', href: '#kesken/' + t.id, onclick: e => { e.preventDefault(); takaisin('#kesken/' + t.id); } }, '← ' + nimiK(t)),
+    h('h1', { tabindex: '-1' }, uusi ? '💾 Tallennuspiste' : 'Muokkaa tallennuspistettä'),
+    kuvaOsa,
+    syote('Mitä tein tai mihin jäin?', p0.teksti, v => mp.muuta('teksti', v), { iso: true, id: 'p-teksti', paikka: 'Esim. ensimmäinen kerros valmis, taivas puuttuu' }),
+    seuraava,
+    h('label', {}, 'Vaihe nyt'),
+    vaiheSirut(t.vaihe, v => { for (const [k, a] of Object.entries(vaiheMuutos(v, mt.rec))) mt.muuta(k, a); }),
+    h('button', { type: 'button', class: 'paa', onclick: () => palaa('#kesken/' + t.id) }, 'Valmis ✓'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Tallentuu sitä mukaa kun kirjoitat.'),
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaPiste(t, mp.rec) }, 'Poista tallennuspiste'));
+}
+
+/* Kuvan katselu koko ruudulla. Puhelimen takaisin-ele sulkee. */
+let katsoja = null;
+function avaaKatsoja(t, kuvaId){
+  const kuvat = pisteetK(t.id).filter(p => p.kuva);
+  if (!kuvat.length) return;
+  katsoja = { t, kuvat, i: Math.max(0, kuvat.findIndex(p => p.kuva === kuvaId)) };
+  $('katsoja').hidden = false;
+  history.pushState({ katsoja: true }, '');
+  naytaKuva();
+  $('k-sulje').focus();
+}
+async function naytaKuva(){
+  const { t, kuvat, i } = katsoja, p = kuvat[i];
+  await pikkukuvat([p.kuva]).catch(() => {});
+  if (katsoja?.kuvat[katsoja.i] !== p) return;
+  $('k-kuva').src = pikkuUrl.get(p.kuva) || '';
+  $('k-kuva').alt = `${nimiK(t)}, kuva ${i + 1}/${kuvat.length}`;
+  $('k-teksti').textContent = `${i + 1}/${kuvat.length} · ${paivanNimi(new Date(p.aika))}` + (p.teksti ? ' – ' + p.teksti : '');
+  $('k-edel').disabled = i === 0;
+  $('k-seur').disabled = i === kuvat.length - 1;
+  const u = await isoUrl(p.kuva).catch(() => null);
+  if (u && katsoja?.kuvat[katsoja.i] === p) $('k-kuva').src = u;
+}
+function suljeKatsoja(){ katsoja = null; $('katsoja').hidden = true; $('k-kuva').removeAttribute('src'); }
+$('k-sulje').onclick = () => history.back();
+$('k-edel').onclick = () => { if (katsoja?.i > 0){ katsoja.i--; naytaKuva(); } };
+$('k-seur').onclick = () => { if (katsoja && katsoja.i < katsoja.kuvat.length - 1){ katsoja.i++; naytaKuva(); } };
+window.addEventListener('popstate', () => { if (katsoja) suljeKatsoja(); });
+document.addEventListener('keydown', e => {
+  if (!katsoja) return;
+  if (e.key === 'Escape') history.back();
+  else if (e.key === 'ArrowLeft') $('k-edel').click();
+  else if (e.key === 'ArrowRight') $('k-seur').click();
+});
+$('k-jaa').onclick = async () => {
+  if (!katsoja) return;
+  const { t, kuvat, i } = katsoja, p = kuvat[i];
+  try {
+    const k = await haeK('isot', p.kuva), d = new Date(p.aika), pp = n => String(n).padStart(2, '0');
+    const nimi = `${nimiK(t).replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'kuva'} ${d.getFullYear()}-${pp(d.getMonth() + 1)}-${pp(d.getDate())}.jpg`;
+    await jaa(new File([k.data], nimi, { type: 'image/jpeg' }));
+  } catch (e) { if (e?.name !== 'AbortError') ilmoita('Jakaminen ei onnistunut.'); }
+};
+function lataa(tiedosto){
+  const a = el('a');
+  a.href = URL.createObjectURL(tiedosto);
+  a.download = tiedosto.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+/* Jakovalikko. Jos kokoaminen kesti niin kauan, että puhelin unohti napautuksen, uusi napautus avaa valikon. */
+async function jaa(tiedosto, kunJaettu = () => {}){
+  if (!navigator.canShare?.({ files: [tiedosto] })){ lataa(tiedosto); kunJaettu(); return; }
+  try { await navigator.share({ files: [tiedosto] }); kunJaettu(); }
+  catch (e) {
+    if (e?.name !== 'NotAllowedError') throw e;
+    ilmoita('Valmis jaettavaksi.', async () => { await navigator.share({ files: [tiedosto] }); kunJaettu(); }, 'Jaa');
+  }
+}
+
+/* Nyt-näkymän kytkökset: Tein tänään ja valmis jatkoon */
+async function tyotNyt(){
+  const [tyot, pisteet] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet')]);
+  const nyt = Date.now(), tanaan = new Date().toDateString(), elossa = new Map(tyot.filter(t => !t.poistettu).map(t => [t.id, t]));
+  const tapahtumat = new Map();
+  const lisaa = (id, aika, mita) => {
+    const x = tapahtumat.get(id) || { aika, mita: [] };
+    if (aika > x.aika) x.aika = aika;
+    if (!x.mita.includes(mita)) x.mita.push(mita);
+    tapahtumat.set(id, x);
+  };
+  const onTanaan = s => s && new Date(s).toDateString() === tanaan;
+  const elossaPisteet = pisteet.filter(p => !p.poistettu && elossa.has(p.tyo));
+  const sisaltoa = new Set(elossaPisteet.map(p => p.tyo));
+  for (const t of elossa.values()) if (onTanaan(t.luotu) && (sisaltoa.has(t.id) || TEKSTIKENTAT.some(k => k !== 'vaihe' && (t[k] || '').trim()))) lisaa(t.id, t.luotu, 'lisätty');
+  for (const p of elossaPisteet) if (!p.eka && onTanaan(p.aika)) lisaa(p.tyo, p.aika, 'tallennuspiste');
+  for (const t of elossa.values()) if (t.vaihe === 'valmis' && onTanaan(t.valmistui)) lisaa(t.id, t.valmistui, 'valmis 🎉');
+  const lista = [...tapahtumat].map(([id, x]) => ({ id, ...x }));
+  const vainLisatty = lista.filter(x => x.mita.length === 1 && x.mita[0] === 'lisätty');
+  const nippu = vainLisatty.length >= 3; // iso kuvakasa = yksi rivi, ei listan täydeltä samaa
+  return {
+    tanaan: [
+      ...lista.filter(x => !nippu || !vainLisatty.includes(x)).map(x => ({ id: x.id, aika: x.aika, teksti: `${lajiMerkki(elossa.get(x.id).laji)} ${nimiK(elossa.get(x.id))}: ${x.mita.join(', ')}` })),
+      ...(nippu ? [{ id: null, aika: vainLisatty.map(x => x.aika).sort().at(-1), teksti: `🎨 ${vainLisatty.length} keskeneräistä työtä lisätty Simoniin` }] : [])],
+    jatkoon: [...elossa.values()].filter(t => tilaK(t, nyt) === 'jatkoon' && nyt - Date.parse(t.odottaa.asti) < 3 * 864e5),
+  };
+}
+function naytaJatkoon(lista){
+  const a = $('jatkoon');
+  a.hidden = !lista.length;
+  if (!lista.length) return;
+  a.href = lista.length === 1 ? '#kesken/' + lista[0].id : '#kesken';
+  a.replaceChildren(el('span', '✓ Valmis jatkoon', 'otsake'),
+    el('span', lista.length === 1 ? `${nimiK(lista[0])}: ${syy(lista[0])[2].toLowerCase()}` : `${lista.length} keskeneräistä työtä voi taas jatkaa`, 'asia'));
+}
+
+/* Siivous: poistettujen töiden kuvat lähtevät vasta vuorokauden päästä (kumoamisen varalle) */
+async function siivoaK(){
+  const db = await kantaK();
+  const [tyot, pisteet, kuvat] = await new Promise((ok, virhe) => {
+    const t = db.transaction(['tyot', 'pisteet', 'kuvat']), tulos = [];
+    t.objectStore('tyot').getAll().onsuccess = e => { tulos[0] = e.target.result; };
+    t.objectStore('pisteet').getAll().onsuccess = e => { tulos[1] = e.target.result; };
+    t.objectStore('kuvat').getAllKeys().onsuccess = e => { tulos[2] = e.target.result; };
+    t.oncomplete = () => ok(tulos);
+    t.onerror = t.onabort = () => virhe(t.error);
+  });
+  const raja = new Date(Date.now() - 864e5).toISOString();
+  const poissa = new Set(tyot.filter(t => t.poistettu && t.muokattu < raja).map(t => t.id));
+  const kaytossa = new Set(pisteet.filter(p => p.kuva && !poissa.has(p.tyo) && !(p.poistettu && p.muokattu < raja)).map(p => p.kuva));
+  const turhat = kuvat.filter(id => !kaytossa.has(id));
+  if (turhat.length) await kirjoitaK({}, { kuvat: turhat, isot: turhat });
+}
+
+/* ===== Varmuuskopio: zip, jossa simon.json ja kuvat. Vanhat .json-kopiot aukeavat yhä. ===== */
+const CRC = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function teeZip(tiedostot){
+  const enc = new TextEncoder(), osat = [], keski = [], d = new Date();
+  const aika = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const pvm = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let kohta = 0;
+  for (const { nimi, data } of tiedostot){
+    const n = enc.encode(nimi), crc = crc32(data), koko = data.length;
+    const l = new DataView(new ArrayBuffer(30));
+    l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true);
+    l.setUint16(10, aika, true); l.setUint16(12, pvm, true); l.setUint32(14, crc, true);
+    l.setUint32(18, koko, true); l.setUint32(22, koko, true); l.setUint16(26, n.length, true);
+    osat.push(l.buffer, n, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(12, aika, true); c.setUint16(14, pvm, true); c.setUint32(16, crc, true);
+    c.setUint32(20, koko, true); c.setUint32(24, koko, true); c.setUint16(28, n.length, true); c.setUint32(42, kohta, true);
+    keski.push(c.buffer, n);
+    kohta += 30 + n.length + koko;
+  }
+  const keskiKoko = keski.reduce((s, b) => s + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, tiedostot.length, true); e.setUint16(10, tiedostot.length, true);
+  e.setUint32(12, keskiKoko, true); e.setUint32(16, kohta, true);
+  return new Blob([...osat, ...keski, e.buffer], { type: 'application/zip' });
+}
+function lueZip(puskuri){
+  const dv = new DataView(puskuri), u8 = new Uint8Array(puskuri), dec = new TextDecoder(), tulos = new Map();
+  let e = -1;
+  for (let i = puskuri.byteLength - 22; i >= Math.max(0, puskuri.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true);
+  for (let n = dv.getUint16(e + 10, true); n > 0; n--){
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const tapa = dv.getUint16(p + 10, true), pakattu = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true);
+    const nimi = dec.decode(u8.subarray(p + 46, p + 46 + nl)), lh = dv.getUint32(p + 42, true);
+    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+    if (nimi.endsWith('/') || nimi.includes('__MACOSX/')) continue;
+    const alku = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
+    tulos.set(nimi.split('/').pop(), { tapa, raaka: u8.subarray(alku, alku + pakattu) });
+  }
+  return tulos;
+}
+async function purettu(t){
+  if (t.tapa === 0) return t.raaka;
+  if (t.tapa === 8 && typeof DecompressionStream === 'function')
+    return new Uint8Array(await new Response(new Blob([t.raaka]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  throw new Error('pakkaus');
+}
+
 function naytaEdellinen(){
   const v = muisti.lue('viety');
   $('edellinen').textContent = v ? 'Edellinen vienti: ' + paivanNimi(new Date(v)) + ' klo ' + kelloMuoto.format(new Date(v)) : 'Kopiota ei ole vielä viety.';
 }
-$('vie').onclick = async () => {
+let vie = false;
+async function vieKopio(){
+  if (vie) return;
+  vie = true;
   try {
+    ilmoita('Kopio kootaan…');
     const nyt = new Date(), p = n => String(n).padStart(2, '0');
-    const nimi = `simon-${nyt.getFullYear()}-${p(nyt.getMonth() + 1)}-${p(nyt.getDate())}.json`;
-    const data = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki: await kaikki() }, null, 2);
-    const tiedosto = new File([data], nimi, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [tiedosto] })) {
-      await navigator.share({ files: [tiedosto] });
-    } else {
-      const a = el('a');
-      a.href = URL.createObjectURL(tiedosto);
-      a.download = nimi;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const nimi = `simon-${nyt.getFullYear()}-${p(nyt.getMonth() + 1)}-${p(nyt.getDate())}.zip`;
+    const [loki, tyot, pisteet, kuvat] = await Promise.all([kaikki(), kaikkiK('tyot'), kaikkiK('pisteet'), kaikkiK('kuvat')]);
+    const poissa = new Set(tyot.filter(t => t.poistettu).map(t => t.id));
+    const kaytossa = new Set(pisteet.filter(x => x.kuva && !x.poistettu && !poissa.has(x.tyo)).map(x => x.kuva));
+    const tiedostot = [], meta = [];
+    for (const k of kuvat.filter(k => kaytossa.has(k.id))){
+      const iso = await haeK('isot', k.id);
+      if (!iso) continue;
+      const { pieni, ...tiedot } = k;
+      meta.push(tiedot);
+      tiedostot.push({ nimi: `kuvat/${k.id}.jpg`, data: new Uint8Array(iso.data) }, { nimi: `kuvat/${k.id}-pieni.jpg`, data: new Uint8Array(pieni) });
     }
-    muisti.kirjoita('viety', nyt.toISOString());
-    naytaEdellinen();
-    ilmoita('Kopio viety');
+    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta }, null, 2);
+    tiedostot.unshift({ nimi: 'simon.json', data: new TextEncoder().encode(json) });
+    await jaa(new File([teeZip(tiedostot)], nimi, { type: 'application/zip' }), () => {
+      muisti.kirjoita('viety', nyt.toISOString());
+      naytaEdellinen();
+      ilmoita(meta.length ? `Kopio viety, mukana ${kpl(meta.length, 'kuva', 'kuvaa')} 🛟` : 'Kopio viety 🛟');
+      if (naytetty === 'kesken') nayta().catch(() => {});
+    });
   } catch (e) {
-    if (e.name !== 'AbortError') ilmoita('Vienti ei onnistunut. Kirjaukset ovat tallessa.');
-  }
-};
+    if (e?.name !== 'AbortError') ilmoita('Vienti ei onnistunut. Kaikki on yhä tallessa.');
+    else $('ilmoitus').hidden = true;
+  } finally { vie = false; }
+}
+$('vie').onclick = vieKopio;
 
-/* Tuo */
-const aika = s => typeof s === 'string' && !isNaN(Date.parse(s));
-const kelpaa = r => r && typeof r.id === 'string' && r.id && typeof r.teksti === 'string' && aika(r.luotu) && aika(r.muokattu);
+/* Tuo: lisää nykyisten joukkoon. Uudempi muokkaus voittaa, kuvia ei koskaan korvata. */
+const kelpoAika = s => typeof s === 'string' && !isNaN(Date.parse(s));
+const isoAika = s => new Date(s).toISOString();
+const tekstiK = v => typeof v === 'string' ? v : '';
+const kelpaa = r => r && typeof r.id === 'string' && r.id && typeof r.teksti === 'string' && kelpoAika(r.luotu) && kelpoAika(r.muokattu);
+const kelpaaK = r => r && typeof r.id === 'string' && r.id && kelpoAika(r.luotu) && kelpoAika(r.muokattu);
+function siistiTyo(t){
+  const o = t.odottaa;
+  return { id: t.id, nimi: tekstiK(t.nimi), laji: tekstiK(t.laji), selite: tekstiK(t.selite), vaihe: VAIHEET.some(v => v[0] === t.vaihe) ? t.vaihe : 'tyon-alla',
+    seuraava: tekstiK(t.seuraava), missa: tekstiK(t.missa), valmisKun: tekstiK(t.valmisKun), puuttuu: tekstiK(t.puuttuu), tiedot: tekstiK(t.tiedot),
+    odottaa: o && SYYT[o.syy] ? { syy: o.syy, asti: kelpoAika(o.asti) ? isoAika(o.asti) : null, alkoi: kelpoAika(o.alkoi) ? isoAika(o.alkoi) : null } : null,
+    lepaa: t.lepaa === true, lepaaAlkaen: kelpoAika(t.lepaaAlkaen) ? isoAika(t.lepaaAlkaen) : null, valmistui: kelpoAika(t.valmistui) ? isoAika(t.valmistui) : null,
+    luotu: isoAika(t.luotu), muokattu: isoAika(t.muokattu), poistettu: t.poistettu === true };
+}
+function siistiPiste(p){
+  return { id: p.id, tyo: tekstiK(p.tyo), aika: kelpoAika(p.aika) ? isoAika(p.aika) : isoAika(p.luotu), teksti: tekstiK(p.teksti), kuva: typeof p.kuva === 'string' ? p.kuva : null,
+    seuraava: tekstiK(p.seuraava), eka: p.eka === true, luotu: isoAika(p.luotu), muokattu: isoAika(p.muokattu), poistettu: p.poistettu === true };
+}
+const uudempi = (omat, r) => !omat.has(r.id) || r.muokattu > omat.get(r.id).muokattu;
+async function tuoKopio(data, tiedostot){
+  const nykyiset = new Map((await kaikki()).map(r => [r.id, r]));
+  const ehjat = data.loki.filter(kelpaa);
+  let rikki = data.loki.length - ehjat.length;
+  const loki = ehjat
+    .map(r => ({ id: r.id, teksti: r.teksti, luotu: isoAika(r.luotu), muokattu: isoAika(r.muokattu), poistettu: r.poistettu === true,
+      ...(r.tila === 'odottaa' || r.tila === 'tehty' ? { tila: r.tila, jono: Number.isFinite(r.jono) ? r.jono : Date.parse(r.luotu) } : {}),
+      ...(typeof r.alku === 'string' ? { alku: r.alku } : {}), ...(kelpoAika(r.tehty) ? { tehty: isoAika(r.tehty) } : {}),
+      ...(typeof r.tyo === 'string' ? { tyo: r.tyo } : {}) }))
+    .filter(r => uudempi(nykyiset, r));
+  const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0 };
+  if (Array.isArray(data.tyot) || Array.isArray(data.pisteet)){
+    const [omatT, omatP, omatK] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet'), avaimetK('kuvat')]);
+    const tMap = new Map(omatT.map(x => [x.id, x])), pMap = new Map(omatP.map(x => [x.id, x])), kSet = new Set(omatK);
+    const tyotSis = Array.isArray(data.tyot) ? data.tyot : [], pisteetSis = Array.isArray(data.pisteet) ? data.pisteet : [];
+    const tyot = tyotSis.filter(kelpaaK).map(siistiTyo).filter(r => uudempi(tMap, r));
+    const pisteet = pisteetSis.filter(kelpaaK).map(siistiPiste).filter(r => r.tyo && uudempi(pMap, r));
+    rikki += tyotSis.length - tyotSis.filter(kelpaaK).length + pisteetSis.length - pisteetSis.filter(kelpaaK).length;
+    const kuvat = [], isot = [];
+    for (const k of Array.isArray(data.kuvat) ? data.kuvat : []){
+      if (typeof k?.id !== 'string' || kSet.has(k.id)) continue;
+      const a = tiedostot?.get(k.id + '.jpg'), b = tiedostot?.get(k.id + '-pieni.jpg');
+      if (!a || !b){ tulos.kuvatta++; continue; }
+      const [iso, pieni] = await Promise.all([purettu(a), purettu(b)]);
+      kuvat.push({ id: k.id, tyo: tekstiK(k.tyo), piste: tekstiK(k.piste), luotu: kelpoAika(k.luotu) ? isoAika(k.luotu) : nytISO(), tyyppi: 'image/jpeg',
+        leveys: Number(k.leveys) || 0, korkeus: Number(k.korkeus) || 0, pieni: pieni.slice().buffer });
+      isot.push({ id: k.id, data: iso.slice().buffer });
+    }
+    await kirjoitaK({ tyot, pisteet, kuvat, isot });
+    tulos.tyot = tyot.filter(x => !x.poistettu).length;
+    tulos.kuvat = kuvat.length;
+  }
+  await talleta(loki);
+  return tulos;
+}
 $('tuo').onclick = () => $('tiedosto').click();
 $('tiedosto').onchange = async () => {
   const f = $('tiedosto').files[0];
   $('tiedosto').value = '';
   if (!f) return;
-  let data;
-  try { data = JSON.parse(await f.text()); } catch {}
+  let data, tiedostot = null;
+  try {
+    const puskuri = await f.arrayBuffer(), u8 = new Uint8Array(puskuri);
+    if (u8[0] === 0x50 && u8[1] === 0x4B){
+      tiedostot = lueZip(puskuri);
+      const j = tiedostot.get('simon.json');
+      if (j) data = JSON.parse(new TextDecoder().decode(await purettu(j)));
+    } else data = JSON.parse(new TextDecoder().decode(u8));
+  } catch {}
   if (data?.sovellus !== 'simon' || !Array.isArray(data.loki)) return ilmoita('Tämä ei ole Simonin varmuuskopio. Mitään ei muutettu.');
   if (!(data.versio <= MUOTO)) return ilmoita('Kopio on uudemmasta Simonista. Sulje ja avaa Simon, niin se päivittyy.');
   try {
-    const nykyiset = new Map((await kaikki()).map(r => [r.id, r]));
-    const ehjat = data.loki.filter(kelpaa), rikki = data.loki.length - ehjat.length;
-    const uudet = ehjat
-      .map(r => ({ id: r.id, teksti: r.teksti, luotu: new Date(r.luotu).toISOString(), muokattu: new Date(r.muokattu).toISOString(), poistettu: r.poistettu === true,
-        ...(r.tila === 'odottaa' || r.tila === 'tehty' ? { tila: r.tila, jono: Number.isFinite(r.jono) ? r.jono : Date.parse(r.luotu) } : {}),
-        ...(typeof r.alku === 'string' ? { alku: r.alku } : {}), ...(aika(r.tehty) ? { tehty: new Date(r.tehty).toISOString() } : {}) }))
-      .filter(r => !nykyiset.has(r.id) || r.muokattu > nykyiset.get(r.id).muokattu);
-    await talleta(uudet);
-    await piirra();
-    ilmoita((uudet.length ? `Tuotu: ${uudet.length}` : 'Kaikki oli jo tallessa') + (rikki ? `. Lukematta jäi ${rikki}.` : ' 🛟'));
-  } catch { ilmoita('Tuonti ei onnistunut. Mitään ei muutettu.'); }
+    ilmoita('Tuodaan…');
+    const t = await tuoKopio(data, tiedostot);
+    for (const u of pikkuUrl.values()) URL.revokeObjectURL(u);
+    pikkuUrl.clear();
+    await nayta();
+    const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
+    const huom = [t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
+    ilmoita((osat.length ? 'Tuotu: ' + osat.join(', ') : 'Kaikki oli jo tallessa') + (huom ? '. ' + huom : ' 🛟'));
+  } catch { ilmoita('Tuonti keskeytyi. Kokeile uudestaan: mitään ei kirjoiteta yli.'); }
 };
+
+/* Lisäosan kytkin */
+$('lisaosa-kesken').checked = keskenPaalla();
+$('lisaosa-kesken').onchange = e => {
+  muisti.kirjoita(LISAOSA, e.target.checked ? '1' : '0');
+  nayta().catch(() => {});
+  ilmoita(e.target.checked ? 'Keskeneräiset työt näkyvät taas 🎨' : 'Lisäosa piilotettu. Työt pysyvät tallessa.');
+};
+
+/* Kirjoittaessa alapalkki väistyy */
+const kirjoituskentta = e => e?.matches?.('input:not([type=checkbox]):not([type=file]), textarea');
+document.addEventListener('focusin', e => { if (kirjoituskentta(e.target)) document.body.classList.add('kirjoittaa'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!kirjoituskentta(document.activeElement)) document.body.classList.remove('kirjoittaa'); }, 60));
 
 /* Asennusohje: iPhonessa selaimen ja kotinäytön kirjaukset ovat erillään */
 if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
@@ -379,8 +1474,13 @@ if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches))
 }
 
 naytaEdellinen();
-piirra().catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) piirra().catch(() => {}); });
+window.addEventListener('hashchange', () => { siirtoja++; nayta().catch(() => {}); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ muokkain?.flush().catch(() => {}); return; }
+  if (naytetty === '' || naytetty === 'kesken') nayta().catch(() => {});
+});
+nayta().catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
+setTimeout(() => siivoaK().catch(() => {}), 4000);
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 </script>
 </body>
