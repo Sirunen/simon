@@ -4,12 +4,13 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.0)
+## Mukana (0.6.1)
 
 - **Nyt**: *Mitä päässä pyörii?* → *Tee vain tämä* → Tehty! / Ei nyt / En pääse alkuun, sekä *Tein tänään*.
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
 - **Turvapiste**: rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
 - **Palaute tiimille**: tyyppi, teksti ja fiilis puhelimen jakovalikon kautta. Ei palvelinta, ei kirjauksia eikä kuvia.
+- **Korjaa paikallaan** (0.6.1): kirjauksen, Stash-tavaran, löytöpaikan ja ruoan nimen voi muokata. Napauta riviä → *Muokkaa*.
 - **Aloitus**: uusi käyttäjä näkee kolme ruutua ja valitsee lisäosat. Vanhoilta käyttäjiltä aloitus ohitetaan.
 - **Lisäosa: Keskeneräiset työt**: kuva (vain puhelimessa), selite, laji, vaihe, seuraava pieni askel, missä työ on, odottaa (kuivuu, katson uusin silmin, odottaa osia), hyllylle, valmis, tallennuspisteet ja aikajana (ennen / nyt). Lisäosan voi kytkeä pois kohdasta *Lisäosat*, jolloin työt pysyvät tallessa.
 - **Lisäosa: Missä on?**

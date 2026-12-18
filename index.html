@@ -178,6 +178,9 @@ textarea.matala{min-height:76px}
 .valinnat .nimi{font:700 19px var(--otsikko)}
 .valinnat .kuvaus{font-size:14px;color:var(--toissijainen)}
 li.piilossa{opacity:.6}
+.muokkaus{padding:10px 14px 12px}
+.muokkaus label{margin:6px 0 4px;font-weight:600}
+.muokkaus .rivi{margin:10px 0 0}
 /* Aloitus */
 #aloitus{position:fixed;inset:0;z-index:15;overflow:auto;background:var(--pohja);padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .aloitus-sisus{max-width:528px;margin:0 auto}
@@ -257,7 +260,7 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni" id="versio">Versio 0.6.0</p>
+    <p class="pieni" id="versio">Versio 0.6.1</p>
   </details>
 
   <details id="lisaosat">
@@ -434,6 +437,29 @@ async function tee(r, muutos, viesti, voiKumota = true){
   try { await muuta(r, muutos); ilmoita(viesti, voiKumota ? () => muuta(r, {}) : undefined); }
   catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
 }
+/* Korjaa paikallaan: rivi vaihtuu pieneksi lomakkeeksi. Ensimmäinen kenttä on pakollinen. */
+function muokkaaPaikallaan(li, kentat, tallenna){
+  const syotteet = kentat.map(k => h('input', { type: 'text', value: k.arvo || '', placeholder: k.paikka || '', 'aria-label': k.otsikko, autocomplete: 'off', enterkeyhint: 'done' }));
+  let tallentaa = false;
+  const valmis = async () => {
+    const arvot = syotteet.map(i => i.value.trim());
+    if (!arvot[0]) return syotteet[0].focus();
+    if (tallentaa) return;
+    tallentaa = true;
+    try { await tallenna(arvot); } catch { tallentaa = false; ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+  };
+  for (const i of syotteet) i.onkeydown = e => {
+    if (e.key === 'Enter'){ e.preventDefault(); valmis(); }
+    else if (e.key === 'Escape') nayta().catch(() => {});
+  };
+  aseta(li, h('div', { class: 'muokkaus' },
+    kentat.map((k, n) => [h('label', { class: 'pieni' }, k.otsikko), syotteet[n]]),
+    h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: valmis }, 'Tallenna'),
+      h('button', { type: 'button', onclick: () => nayta().catch(() => {}) }, 'Peru'))));
+  syotteet[0].focus();
+  syotteet[0].setSelectionRange?.(syotteet[0].value.length, syotteet[0].value.length);
+}
 function riviEl(r, aika, napit){
   const li = el('li'), s = el('button', '', 'sisalto'), t = el('div', '', 'toimet');
   if (aika) s.append(el('span', aika, 'aika'));
@@ -441,7 +467,9 @@ function riviEl(r, aika, napit){
   s.type = 'button';
   s.setAttribute('aria-expanded', 'false');
   t.hidden = true;
-  for (const [nimi, f] of [...napit, ['Poista', () => tee(r, { poistettu: true }, 'Poistettu')]]){
+  const korjaa = () => muokkaaPaikallaan(li, [{ otsikko: 'Korjaa teksti', arvo: r.teksti }], ([teksti]) =>
+    teksti === r.teksti ? nayta() : tee(r, { teksti }, 'Korjattu 🛟'));
+  for (const [nimi, f] of [...napit, ['Muokkaa', korjaa], ['Poista', () => tee(r, { poistettu: true }, 'Poistettu')]]){
     const b = el('button', nimi);
     b.type = 'button';
     b.onclick = f;
@@ -1017,7 +1045,13 @@ async function nakymaTavara(t){
 }
 function havaintoEl(t, x){
   const d = new Date(x.aika), url = x.kuva && pikkuUrl.get(x.kuva);
-  const toimet = h('div', { class: 'toimet', hidden: true }, h('button', { type: 'button', onclick: async () => {
+  const korjaa = () => muokkaaPaikallaan(rivi, [{ otsikko: x.tyyppi === 'loytyi' ? 'Mistä se löytyi?' : 'Mihin laitoit sen?', arvo: x.paikka }], async ([paikka]) => {
+    if (paikka === x.paikka) return nayta();
+    await KM.kirjoita({ havainnot: [{ ...x, paikka, muokattu: nytISO() }] });
+    await nayta();
+    ilmoita('Korjattu 🛟', async () => { await KM.kirjoita({ havainnot: [{ ...x, muokattu: nytISO() }] }); await nayta(); });
+  });
+  const toimet = h('div', { class: 'toimet', hidden: true }, h('button', { type: 'button', onclick: korjaa }, 'Muokkaa'), h('button', { type: 'button', onclick: async () => {
     try {
       await KM.kirjoita({ havainnot: [{ ...x, poistettu: true, muokattu: nytISO() }] });
       await nayta();
@@ -1028,10 +1062,11 @@ function havaintoEl(t, x){
     h('span', { class: 'aika' }, `${paivanNimi(d)} klo ${kelloMuoto.format(d)}`),
     h('span', { class: 'kirjaus' }, `${x.tyyppi === 'loytyi' ? '🎉 Löytyi' : '📍 Laitoit'}: ${x.paikka}`));
   sisus.onclick = () => avaaToimet(sisus, toimet);
-  return h('li', {}, h('div', { class: 'piste-rivi' },
+  const rivi = h('li', {}, h('div', { class: 'piste-rivi' },
     url ? h('button', { type: 'button', class: 'peukalo', 'aria-label': 'Näytä kuva isona',
       onclick: () => avaaKuvat({ nimi: nimiT(t), kuvat: [{ kuva: x.kuva, aika: x.aika, teksti: x.paikka }], i: 0, kanta: KM }) }, h('img', { src: url, alt: '' })) : null,
     sisus), toimet);
+  return rivi;
 }
 async function poistaTavara(t){
   try {
@@ -1268,7 +1303,15 @@ function stashEl(l, s){
       ilmoita(`${s.nimi} → ${x.tunnus} 📦`, async () => { await KM.kirjoita({ stash: [{ ...s, muokattu: nytISO() }] }); await nayta(); });
     } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
   } }, `${x.tunnus} ${x.nimi}`.trim())));
+  const korjaa = () => muokkaaPaikallaan(rivi, [{ otsikko: 'Tavara', arvo: s.nimi }, { otsikko: 'Lisätieto (vapaaehtoinen)', arvo: s.huom, paikka: 'Esim. 2 rasiaa' }],
+    async ([nimi, huom]) => {
+      if (nimi === s.nimi && huom === (s.huom || '')) return nayta();
+      await KM.kirjoita({ stash: [{ ...s, nimi, huom, muokattu: nytISO() }] });
+      await nayta();
+      ilmoita(`Korjattu: ${nimi} 🛟`, async () => { await KM.kirjoita({ stash: [{ ...s, muokattu: nytISO() }] }); await nayta(); });
+    });
   const toimet = h('div', { class: 'toimet', hidden: true },
+    h('button', { type: 'button', onclick: korjaa }, 'Muokkaa'),
     muut.length ? h('button', { type: 'button', onclick: () => { siirtoon.hidden = !siirtoon.hidden; } }, 'Siirrä toiseen laatikkoon') : null,
     h('button', { type: 'button', onclick: async () => {
       try {
@@ -1280,7 +1323,8 @@ function stashEl(l, s){
   const sisus = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' }, h('span', { class: 'kirjaus' }, s.nimi), s.huom ? h('span', { class: 'aika' }, s.huom) : null);
   sisus.onclick = () => { siirtoon.hidden = true; avaaToimet(sisus, toimet); };
   toimet.append(siirtoon);
-  return h('li', {}, sisus, toimet);
+  const rivi = h('li', {}, sisus, toimet);
+  return rivi;
 }
 async function poistaLaatikko(l){
   try {
@@ -1383,7 +1427,7 @@ async function siivoaM(){
 /* ===================================================================
    0.6.0: Kuormasää, turvapiste, palaute, Mitä syödään? ja aloitus
    =================================================================== */
-const VERSIO = '0.6.0';
+const VERSIO = '0.6.1';
 const pp2 = n => String(n).padStart(2, '0');
 const pvAvain = (d = new Date()) => `${d.getFullYear()}-${pp2(d.getMonth() + 1)}-${pp2(d.getDate())}`;
 const lueJson = (k, oletus) => { try { return JSON.parse(muisti.lue(k)) ?? oletus; } catch { return oletus; } };
@@ -1675,7 +1719,9 @@ async function nakymaOmatRuoat(){
     } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
   };
   const rivi = r => {
+    const korjaa = () => muokkaaPaikallaan(li, [{ otsikko: 'Ruoan nimi', arvo: r.nimi }], ([nimi]) => nimi === r.nimi ? nayta() : muuta(r, { nimi }, `Korjattu: ${nimi} 🛟`));
     const toimet = h('div', { class: 'toimet', hidden: true },
+      h('button', { type: 'button', onclick: korjaa }, 'Muokkaa'),
       h('button', { type: 'button', onclick: () => muuta(r, { turva: !r.turva }, r.turva ? 'Ei enää turvaruoka' : `⭐ ${r.nimi} on turvaruoka`) }, r.turva ? 'Ei turvaruoka' : '⭐ Turvaruoka'),
       h('button', { type: 'button', onclick: () => muuta(r, { piilossa: !r.piilossa }, r.piilossa ? `${r.nimi} taas ehdotuksissa` : `${r.nimi} piilotettu ehdotuksista`) }, r.piilossa ? 'Näytä ehdotuksissa' : 'Piilota'),
       r.oma ? h('button', { type: 'button', onclick: () => muuta(r, { poistettu: true }, `${r.nimi} poistettu`) }, 'Poista') : null);
@@ -1683,7 +1729,8 @@ async function nakymaOmatRuoat(){
       h('span', { class: 'kirjaus' }, `${r.turva ? '⭐ ' : ''}${r.nimi}`),
       h('span', { class: 'aika' }, [vaivaTeksti(r.vaiva), lampoTeksti(r.lampo), syotyKerrat(r.id) ? `syöty ${kerrat(syotyKerrat(r.id))}` : null, r.piilossa ? 'piilossa' : null].filter(Boolean).join(' · ')));
     sisus.onclick = () => avaaToimet(sisus, toimet);
-    return h('li', { class: r.piilossa ? 'piilossa' : null }, sisus, toimet);
+    const li = h('li', { class: r.piilossa ? 'piilossa' : null }, sisus, toimet);
+    return li;
   };
   const ryhmat = VAIVAT.map(([v, ikoni, n]) => [v, ikoni, n, elossa(R.ruoat).filter(r => r.vaiva === v).sort((a, b) => (b.turva - a.turva) || a.nimi.localeCompare(b.nimi, 'fi'))]);
   nayttoonR(
