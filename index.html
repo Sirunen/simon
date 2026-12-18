@@ -245,7 +245,7 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
   <details id="odottaa"><summary></summary><ul></ul></details>
   <details id="aiemmat"><summary></summary><ul></ul></details>
 
-  <button type="button" class="palaute-nappi" id="palaute-nyt">💬 Palaute Kukalle</button>
+  <button type="button" class="palaute-nappi" id="palaute-nyt">💬 Palaute tiimille</button>
 
   <details id="turvapiste">
     <summary>🛟 Turvapiste</summary>
@@ -1527,10 +1527,10 @@ function avaaPalaute(nakyma){
     kopioi(teksti);
   };
   const kopioi = teksti => (navigator.clipboard?.writeText(teksti) || Promise.reject()).then(
-    () => { valmis(); ilmoita('Palaute kopioitu. Liitä se viestiin Kukalle. 💛'); },
-    () => ilmoita('Jakaminen ei onnistunut. Ota tekstistä kuvakaappaus ja lähetä se Kukalle.'));
+    () => { valmis(); ilmoita('Palaute kopioitu. Liitä se viestiin tiimille. 💛'); },
+    () => ilmoita('Jakaminen ei onnistunut. Ota tekstistä kuvakaappaus ja lähetä se tiimille.'));
   aseta($('palaute'), h('div', { class: 'palaute-ikkuna', role: 'document' },
-    h('div', { class: 'palaute-yla' }, h('h2', { id: 'p-otsikko' }, '💬 Palaute Kukalle'), h('button', { type: 'button', class: 'sulje', onclick: sulje }, '✕ Sulje')),
+    h('div', { class: 'palaute-yla' }, h('h2', { id: 'p-otsikko' }, '💬 Palaute tiimille'), h('button', { type: 'button', class: 'sulje', onclick: sulje }, '✕ Sulje')),
     h('label', {}, 'Mitä se koskee?'), sirut('Palautteen tyyppi', PAL_TYYPIT, 'tyyppi'),
     h('label', { for: 'p-teksti' }, 'Kerro omin sanoin'), kentta,
     h('label', { style: 'margin-top:14px' }, 'Fiilis'), sirut('Fiilis', PAL_FIILIS, 'fiilis'),
@@ -1540,7 +1540,7 @@ function avaaPalaute(nakyma){
   $('palaute').onclick = e => { if (e.target === $('palaute')) sulje(); };
   $('palaute').querySelector('h2').focus?.();
 }
-const palauteNappi = nakyma => h('button', { type: 'button', class: 'palaute-nappi', onclick: () => avaaPalaute(nakyma) }, '💬 Palaute Kukalle');
+const palauteNappi = nakyma => h('button', { type: 'button', class: 'palaute-nappi', onclick: () => avaaPalaute(nakyma) }, '💬 Palaute tiimille');
 
 /* ===================================================================
    Lisäosa: Mitä syödään?
