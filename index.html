@@ -62,7 +62,8 @@ summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:70
 /* Alapalkki: näkyy, kun lisäosa on päällä. Piiloon kirjoittaessa, ettei se kellu näppäimistön päällä. */
 body.navi{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #navi{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#fff;border-top:2px solid var(--reuna);padding-bottom:env(safe-area-inset-bottom)}
-#navi a{flex:1;max-width:280px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;margin-top:-2px;border-top:4px solid transparent;font:700 17px var(--otsikko);color:var(--toissijainen);text-decoration:none}
+#navi a{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;margin-top:-2px;padding:4px 2px;border-top:4px solid transparent;font:700 14px/1.1 var(--otsikko);color:var(--toissijainen);text-decoration:none;text-align:center}
+#navi .ikoni{font-size:22px;line-height:1}
 #navi a[aria-current=page]{color:var(--toiminto-reuna);border-top-color:var(--toiminto)}
 body.kirjoittaa #navi{display:none}
 body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -126,6 +127,26 @@ textarea.matala{min-height:76px}
 .jatkoon .asia{display:block;font:700 19px/1.3 var(--otsikko);overflow-wrap:anywhere}
 .kytkin{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700}
 .kytkin input{width:26px;height:26px;margin:0;accent-color:var(--sammal-tumma)}
+/* Missä on? */
+.piilo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.arki{display:flex;align-items:center;gap:6px}
+.arki-tieto{flex:1;min-width:0}
+.etsi-nappi{flex:none;margin:8px 8px 8px 0;padding:0 14px;background:#fff;border:2px solid var(--toiminto-reuna);border-radius:14px;color:var(--toiminto-reuna);font-size:16px;font-weight:700}
+.laatikot li{overflow:hidden}
+.laatikko-rivi{display:flex;align-items:center;gap:12px;padding:10px;color:inherit;text-decoration:none}
+.laatikko-rivi img,.laatikko-rivi .eikuvaa{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--vaneri)}
+.laatikko-rivi .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:32px}
+.laatikko-teksti{min-width:0}
+.laatikko-teksti .kirjaus{display:block;font-weight:600;overflow-wrap:anywhere}
+.laatikko-teksti .aika{display:block;font-size:14px;color:var(--toissijainen)}
+.tunnus{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--yo);color:#fff;font:700 14px var(--otsikko);letter-spacing:.04em}
+.pieni-kansi img{max-height:34vh;object-fit:cover}
+.etsi-kuva{display:block;width:100%;max-height:34vh;object-fit:cover;border-radius:14px;margin:4px 0 10px;background:var(--vaneri)}
+.siru.merkki{min-width:48px;padding:0 10px;font-size:20px}
+.lisaa-kentta{display:flex;gap:8px}
+.lisaa-kentta input{flex:1;min-width:0}
+.lisaa-kentta button{flex:none;padding:0 18px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:17px;font-weight:700}
+.varoitus{margin:8px 0 0;color:#7E1F0E;font-weight:600}
 #katsoja{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#14110F;color:#fff;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .katsoja-palkki{display:flex;align-items:center;gap:10px;padding:10px 12px}
@@ -183,22 +204,27 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
     </div>
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
-    <p class="pieni">Tuo lisää kirjaukset ja työt nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni">Versio 0.4.0</p>
+    <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
+    <p class="pieni">Versio 0.5.0</p>
   </details>
 
   <details id="lisaosat">
     <summary>Lisäosat</summary>
     <label class="kytkin"><input type="checkbox" id="lisaosa-kesken"> 🎨 Keskeneräiset työt</label>
     <p class="pieni">Kuva, selite ja vaiheet kesken jääneille töille. Kun lisäosan kytkee pois, työt pysyvät silti tallessa.</p>
+    <label class="kytkin"><input type="checkbox" id="lisaosa-missa"> 🔍 Missä on?</label>
+    <p class="pieni">Päivittäin katoaville tavaroille koti ja etsintäapu, harvoin tarvituille Stash-laatikot. Pois kytkettynä tiedot pysyvät tallessa.</p>
   </details>
 </main>
 
 <main id="kesken-nakyma" hidden></main>
 
+<main id="missa-nakyma" hidden></main>
+
 <nav id="navi" aria-label="Näkymät" hidden>
-  <a href="#" id="navi-nyt">👣 Nyt</a>
-  <a href="#kesken" id="navi-kesken">🎨 Keskeneräiset</a>
+  <a href="#" id="navi-nyt"><span class="ikoni" aria-hidden="true">👣</span>Nyt</a>
+  <a href="#kesken" id="navi-kesken"><span class="ikoni" aria-hidden="true">🎨</span>Keskeneräiset</a>
+  <a href="#missa" id="navi-missa"><span class="ikoni" aria-hidden="true">🔍</span>Missä on?</a>
 </nav>
 
 <div id="katsoja" role="dialog" aria-modal="true" aria-label="Kuva" hidden>
@@ -221,7 +247,7 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const MUOTO = 3; // varmuuskopion versionumero. 3 = myös työt ja kuvat (zip)
+const MUOTO = 4; // varmuuskopion versionumero. 3 = myös työt ja kuvat (zip), 4 = myös Missä on? -tavarat ja laatikot
 
 /* Pienet muistettavat (luonnos, edellinen vienti, lisäosat). Saa puuttua. */
 const muisti = {
@@ -381,6 +407,7 @@ async function piirra(){
   const takaisin = r => ['Ei vielä valmis', () => tee(r, { tila: 'odottaa', tehty: undefined }, 'Takaisin jonoon')];
   const tyoon = r => r.tyo && keskenPaalla() ? [['Avaa työ', () => mene('#kesken/' + r.tyo)]] : [];
   const tyot = keskenPaalla() ? await tyotNyt().catch(() => ({ tanaan: [], jatkoon: [] })) : { tanaan: [], jatkoon: [] };
+  if (missaPaalla()) tyot.tanaan.push(...await missaNyt().catch(() => []));
 
   const uusi = jono[0] || null;
   if (uusi?.id !== vuorossa?.id || uusi?.alku !== vuorossa?.alku) $('pilko').hidden = true;
@@ -399,7 +426,7 @@ async function piirra(){
   if (maara){
     const kohteet = [
       ...tehdyt.map(r => ({ aika: aika(r), li: riviEl(r, kelloMuoto.format(new Date(aika(r))), [takaisin(r), ...tyoon(r)]) })),
-      ...tyot.tanaan.map(x => ({ aika: x.aika, li: h('li', {}, h('a', { class: 'sisalto', href: x.id ? '#kesken/' + x.id : '#kesken' },
+      ...tyot.tanaan.map(x => ({ aika: x.aika, li: h('li', {}, h('a', { class: 'sisalto', href: x.href || (x.id ? '#kesken/' + x.id : '#kesken') },
         h('span', { class: 'aika' }, kelloMuoto.format(new Date(x.aika))), h('span', { class: 'kirjaus' }, x.teksti))) }))
     ].sort((a, b) => b.aika.localeCompare(a.aika));
     $('tanaan').append(el('h2', `Tein tänään: ${maara} 🎉`), h('ul', {}, kohteet.map(k => k.li)));
@@ -507,49 +534,59 @@ const EHDOTUKSET = ['Ota työ esiin ja katso sitä hetki. Muuta ei tarvitse.', '
 const TEKSTIKENTAT = ['nimi', 'laji', 'selite', 'vaihe', 'seuraava', 'missa', 'valmisKun', 'puuttuu', 'tiedot'];
 const K = { tyot: [], pisteet: [], suodatin: null, haku: '', avoinna: new Set(), uudet: new Set(), uudetPisteet: new Set(), ehdotus: 0 };
 
-/* Kanta "simon-tyot": työt, tallennuspisteet, pikkukuvat ja isot kuvat erikseen */
-let yhteysK;
-function kantaK(){
-  return yhteysK ||= new Promise((ok, virhe) => {
-    const p = indexedDB.open('simon-tyot', 1);
-    p.onupgradeneeded = () => {
-      for (const s of ['tyot', 'pisteet', 'kuvat', 'isot']) if (!p.result.objectStoreNames.contains(s)) p.result.createObjectStore(s, { keyPath: 'id' });
-    };
+/* Kannat: jokaisella lisäosalla oma IndexedDB-kanta. Yhteys avataan uudelleen, jos puhelin on sulkenut sen taustalla. */
+function teeKanta(nimi, storet){
+  let yhteysT = null;
+  const nollaa = () => { yhteysT = null; };
+  const avaa = () => yhteysT ||= new Promise((ok, virhe) => {
+    const p = indexedDB.open(nimi, 1);
+    p.onupgradeneeded = () => { for (const s of storet) if (!p.result.objectStoreNames.contains(s)) p.result.createObjectStore(s, { keyPath: 'id' }); };
     p.onsuccess = () => {
       const db = p.result;
-      db.onclose = () => { yhteysK = null; };
-      db.onversionchange = () => { db.close(); yhteysK = null; };
+      db.onclose = nollaa;
+      db.onversionchange = () => { db.close(); nollaa(); };
       ok(db);
     };
-    p.onerror = () => { yhteysK = null; virhe(p.error); };
+    p.onerror = () => { nollaa(); virhe(p.error); };
   });
-}
-const nollaaK = () => { yhteysK = null; };
-function pyyntoK(s, tapa, ...arg){
-  return uudelleen(nollaaK, async () => {
-    const db = await kantaK();
+  const pyynto = (s, tapa, ...arg) => uudelleen(nollaa, async () => {
+    const db = await avaa();
     return new Promise((ok, virhe) => {
       const p = db.transaction(s).objectStore(s)[tapa](...arg);
       p.onsuccess = () => ok(p.result);
       p.onerror = () => virhe(p.error);
     });
   });
+  return {
+    kaikki: s => pyynto(s, 'getAll'),
+    avaimet: s => pyynto(s, 'getAllKeys'),
+    hae: (s, id) => pyynto(s, 'get', id),
+    kirjoita: (muutokset, poistot = {}) => uudelleen(nollaa, async () => {
+      const db = await avaa();
+      return new Promise((ok, virhe) => {
+        const t = db.transaction(storet, 'readwrite');
+        for (const [s, rivit] of Object.entries(muutokset)) for (const r of rivit) t.objectStore(s).put(r);
+        for (const [s, idt] of Object.entries(poistot)) for (const id of idt) t.objectStore(s).delete(id);
+        t.oncomplete = () => ok();
+        t.onerror = t.onabort = () => virhe(t.error);
+      });
+    }),
+    // Yksi lukutapahtuma: tilannekuva, johon samaan aikaan tallentuva ei sekoitu
+    tilannekuva: (kokonaan, avaimina = []) => uudelleen(nollaa, async () => {
+      const db = await avaa();
+      return new Promise((ok, virhe) => {
+        const t = db.transaction([...new Set([...kokonaan, ...avaimina])]), tulos = {};
+        for (const s of kokonaan) t.objectStore(s).getAll().onsuccess = e => { tulos[s] = e.target.result; };
+        for (const s of avaimina) t.objectStore(s).getAllKeys().onsuccess = e => { tulos[s + ':avaimet'] = e.target.result; };
+        t.oncomplete = () => ok(tulos);
+        t.onerror = t.onabort = () => virhe(t.error);
+      });
+    }),
+  };
 }
-const kaikkiK = s => pyyntoK(s, 'getAll');
-const avaimetK = s => pyyntoK(s, 'getAllKeys');
-const haeK = (s, id) => pyyntoK(s, 'get', id);
-function kirjoitaK(muutokset, poistot = {}){
-  return uudelleen(nollaaK, async () => {
-    const db = await kantaK();
-    return new Promise((ok, virhe) => {
-      const t = db.transaction(['tyot', 'pisteet', 'kuvat', 'isot'], 'readwrite');
-      for (const [s, rivit] of Object.entries(muutokset)) for (const r of rivit) t.objectStore(s).put(r);
-      for (const [s, idt] of Object.entries(poistot)) for (const id of idt) t.objectStore(s).delete(id);
-      t.oncomplete = () => ok();
-      t.onerror = t.onabort = () => virhe(t.error);
-    });
-  });
-}
+const KT = teeKanta('simon-tyot', ['tyot', 'pisteet', 'kuvat', 'isot']);
+const KM = teeKanta('simon-missa', ['tavarat', 'havainnot', 'laatikot', 'stash', 'kuvat', 'isot']);
+const kaikkiK = s => KT.kaikki(s), avaimetK = s => KT.avaimet(s), haeK = (s, id) => KT.hae(s, id), kirjoitaK = (m, p) => KT.kirjoita(m, p);
 async function lataaK(){ [K.tyot, K.pisteet] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet')]); }
 function uusiTyo(){
   const nyt = nytISO();
@@ -603,16 +640,20 @@ const kuvaRivit = (kuva, id, tyo, piste) => ({
   kuvat: [{ id, tyo, piste, luotu: nytISO(), tyyppi: kuva.tyyppi, leveys: kuva.leveys, korkeus: kuva.korkeus, pieni: kuva.pieni }],
   isot: [{ id, data: kuva.data }],
 });
+const kuvaRivitM = (kuva, id, omistaja) => ({
+  kuvat: [{ id, omistaja, luotu: nytISO(), tyyppi: kuva.tyyppi, leveys: kuva.leveys, korkeus: kuva.korkeus, pieni: kuva.pieni }],
+  isot: [{ id, data: kuva.data }],
+});
 const pikkuUrl = new Map();
 let isoUrlit = [];
-async function pikkukuvat(idt){
+async function pikkukuvat(idt, kanta = KT){
   const puuttuu = [...new Set(idt)].filter(id => id && !pikkuUrl.has(id));
   if (!puuttuu.length) return;
-  const kuvat = await Promise.all(puuttuu.map(id => haeK('kuvat', id)));
+  const kuvat = await Promise.all(puuttuu.map(id => kanta.hae('kuvat', id)));
   for (const k of kuvat) if (k) pikkuUrl.set(k.id, URL.createObjectURL(new Blob([k.pieni], { type: k.tyyppi })));
 }
-async function isoUrl(id){
-  const k = await haeK('isot', id);
+async function isoUrl(id, kanta = KT){
+  const k = await kanta.hae('isot', id);
   if (!k) return null;
   const u = URL.createObjectURL(new Blob([k.data], { type: 'image/jpeg' }));
   isoUrlit.push(u);
@@ -634,6 +675,12 @@ async function kasitteleKuvat(kohde, tiedostot){
   if (kasittelee) return;
   kasittelee = true;
   try {
+    if (typeof kohde.kun === 'function'){
+      ilmoita('Kuva tallentuu…');
+      await kohde.kun(await lueKuva(tiedostot[0]));
+      pyydaPysyva();
+      return;
+    }
     if (kohde.tyyppi === 'uusi'){
       const luodut = [];
       for (const [i, f] of tiedostot.entries()){
@@ -686,7 +733,582 @@ async function kasitteleKuvat(kohde, tiedostot){
   } finally { kasittelee = false; }
 }
 
-/* Reititys: #kesken, #kesken/<id>, #kesken/<id>/muokkaa, #kesken/<id>/piste/<pisteId> */
+/* ===================================================================
+   Lisäosa: Missä on?
+   Arkitavarat (päivittäin katoavat): koti kuvalla, etsintä yksi paikka kerrallaan,
+   Simon oppii löytöpaikoista. Stash (harvoin käytetyt): laatikot B001…, tavarat
+   laatikoissa, laatikon siirto vie tavarat mukana. Oma kanta simon-missa.
+   =================================================================== */
+const LISAOSA_M = 'lisaosa.missa';
+const missaPaalla = () => muisti.lue(LISAOSA_M) !== '0';
+const ARKI = [
+  ['Avaimet', '🔑', ['Ulko-oven lukossa', 'Auto tai pyörä']],
+  ['Lompakko', '👛', ['Eilinen takki', 'Kauppakassi']],
+  ['Silmälasit', '👓', ['Pään päällä 😄', 'Kylpyhuone']],
+  ['Kuulokkeet', '🎧', ['Laturin luona', 'Takin tasku']],
+  ['Laturi', '🔌', ['Pistorasia sängyn vieressä', 'Työpöytä']],
+  ['Kaukosäädin', '📺', ['Sohvan tyynyjen alla']],
+  ['Matkakortti', '🎫', ['Lompakko', 'Takin tasku']],
+];
+const YLEISET = ['Eilisten vaatteiden taskut', 'Laukku tai reppu', 'Sohva ja tyynyjen välit', 'Sängyn vieri ja yöpöytä', 'Keittiön taso',
+  'Eteisen lattia ja kenkähylly', 'Paikka, jossa viimeksi istuit', 'Jääkaappi (sitä sattuu 😄)'];
+const KODIT = ['Eteisen kulho', 'Avainkoukku', 'Yöpöytä', 'Työpöytä', 'Laturin luona'];
+const MERKIT = ['🔑', '👛', '👓', '🎧', '🔌', '📺', '🎫', '⌚', '🧤', '🧣', '☂️', '🖊️', '✂️', '🎒', '🔦', '🛠️'];
+const M = { tavarat: [], havainnot: [], laatikot: [], stash: [], haku: '', etsinta: null, uudetTavarat: new Set(), uudetLaatikot: new Set(), luonnokset: new Map() };
+async function lataaM(){ [M.tavarat, M.havainnot, M.laatikot, M.stash] = await Promise.all(['tavarat', 'havainnot', 'laatikot', 'stash'].map(s => KM.kaikki(s))); }
+const elossa = lista => lista.filter(x => !x.poistettu);
+const avain = s => (s || '').trim().toLocaleLowerCase('fi');
+const uniikit = lista => { const n = new Set(); return lista.map(x => (x || '').trim()).filter(x => x && !n.has(avain(x)) && n.add(avain(x))); };
+const nimiT = t => t?.nimi?.trim() || 'Nimetön tavara';
+const merkkiT = t => t?.merkki || '🛠️';
+const kerrat = n => n === 1 ? 'kerran' : `${n} kertaa`;
+function uusiTavara(nimi = '', merkki = '🛠️'){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), nimi, merkki, koti: '', kotiKuva: null, ohitetut: [], luotu: nyt, muokattu: nyt, poistettu: false };
+}
+function uusiHavainto(tavara, tyyppi, paikka, kuva = null){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), tavara, tyyppi, paikka, kuva, aika: nyt, luotu: nyt, muokattu: nyt, poistettu: false };
+}
+function uusiLaatikko(tunnus){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), tunnus, nimi: '', paikka: '', hakusanat: '', kuva: null, paikkaMuokattu: null, luotu: nyt, muokattu: nyt, poistettu: false };
+}
+function uusiStash(nimi, laatikko, huom = ''){
+  const nyt = nytISO();
+  return { id: crypto.randomUUID(), nimi, laatikko, huom, luotu: nyt, muokattu: nyt, poistettu: false };
+}
+const havainnotT = id => M.havainnot.filter(x => x.tavara === id && !x.poistettu).sort((a, b) => b.aika.localeCompare(a.aika));
+function loytopaikat(t){
+  const m = new Map();
+  for (const x of havainnotT(t.id)) if (x.tyyppi === 'loytyi' && x.paikka.trim()){
+    const k = avain(x.paikka), o = m.get(k) || { paikka: x.paikka.trim(), kerrat: 0, viimeksi: x.aika };
+    o.kerrat++;
+    if (x.aika > o.viimeksi) o.viimeksi = x.aika;
+    m.set(k, o);
+  }
+  return [...m.values()].sort((a, b) => b.kerrat - a.kerrat || b.viimeksi.localeCompare(a.viimeksi));
+}
+function viimeksiJatetty(t){
+  const hs = havainnotT(t.id), l = hs.find(x => x.tyyppi === 'laitoin'), f = hs.find(x => x.tyyppi === 'loytyi');
+  return l && (!f || l.aika > f.aika) && avain(l.paikka) !== avain(t.koti) ? l : null; // kotona oleva on oletus, ei poikkeus
+}
+/* Etsintäjärjestys: minne jätit sen, sen koti, mistä se on ennen löytynyt, sitten yleiset piilopaikat */
+function etsintaPaikat(t){
+  const lista = [], nahty = new Set();
+  const lisaa = (paikka, syy, kuva = null) => { const k = avain(paikka); if (k && !nahty.has(k)){ nahty.add(k); lista.push({ paikka: paikka.trim(), syy, kuva }); } };
+  const v = viimeksiJatetty(t);
+  if (v) lisaa(v.paikka, `Laitoit sen tänne ${suhteellinen(v.aika)} klo ${kelloMuoto.format(new Date(v.aika))}.`, v.kuva);
+  if (t.koti) lisaa(t.koti, 'Sen kotipaikka.', t.kotiKuva);
+  for (const p of loytopaikat(t)) lisaa(p.paikka, `Löytynyt täältä ${kerrat(p.kerrat)}.`);
+  for (const p of [...(ARKI.find(a => avain(a[0]) === avain(t.nimi))?.[2] || []), ...YLEISET]) lisaa(p, 'Yleinen piilopaikka.');
+  return lista;
+}
+/* Kasa on ehdotus: jos tavara löytyy kolmannen kerran samasta paikasta, se paikka voi olla sen luonteva koti */
+const kasaEhdotus = t => loytopaikat(t).find(p => p.kerrat >= 3 && avain(p.paikka) !== avain(t.koti) && !(t.ohitetut || []).includes(avain(p.paikka)));
+const laatikonTavarat = id => elossa(M.stash).filter(s => s.laatikko === id).sort((a, b) => a.nimi.localeCompare(b.nimi, 'fi'));
+const laatikko = id => M.laatikot.find(l => l.id === id && !l.poistettu);
+const tunnusLaatikko = tunnus => elossa(M.laatikot).find(l => avain(l.tunnus) === avain(tunnus));
+function seuraavaTunnus(){
+  const n = Math.max(0, ...elossa(M.laatikot).map(l => Number(/^B(\d+)$/i.exec(l.tunnus.trim())?.[1] || 0)));
+  return 'B' + String(n + 1).padStart(3, '0');
+}
+const laatikkoPaikat = () => uniikit(elossa(M.laatikot).sort((a, b) => b.muokattu.localeCompare(a.muokattu)).map(l => l.paikka)).slice(0, 5);
+/* "Missä se on?" -teksti, jossa mainitaan laatikko (B001): laatikon nykyinen paikka */
+function laatikkoViitteet(teksti){
+  if (!missaPaalla() || !teksti) return [];
+  return uniikit(teksti.match(/\bB\d{3,}\b/gi) || []).map(tunnusLaatikko).filter(Boolean).map(l => `📦 ${l.tunnus} on nyt: ${l.paikka || 'paikka puuttuu'}`);
+}
+const nayttoonM = (...lapset) => aseta($('missa-nakyma'), ...lapset);
+const paluuLinkki = (hash, teksti) => h('a', { class: 'paluu', href: hash, onclick: e => { e.preventDefault(); takaisin(hash); } }, teksti);
+const siruRivi = (otsikko, arvot, valitse) => arvot.length ? h('div', { class: 'sirut', role: 'group', 'aria-label': otsikko }, arvot.map(a => h('button', { type: 'button', class: 'siru', onclick: () => valitse(a) }, a))) : null;
+async function muutaM(store, r, muutos, viesti, voiKumota = true){
+  try {
+    await KM.kirjoita({ [store]: [{ ...r, ...muutos, muokattu: nytISO() }] });
+    await nayta();
+    ilmoita(viesti, voiKumota ? async () => { await KM.kirjoita({ [store]: [{ ...r, muokattu: nytISO() }] }); await nayta(); } : undefined);
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+
+/* Haku kaikesta: arkitavarat, Stash, laatikot ja keskeneräiset työt */
+function haeKaikesta(q){
+  const k = avain(q);
+  if (!k) return [];
+  const tulos = [];
+  for (const t of elossa(M.tavarat)) if (avain(`${t.nimi} ${t.koti}`).includes(k))
+    tulos.push({ ikoni: merkkiT(t), nimi: nimiT(t), missa: viimeksiJatetty(t)?.paikka || t.koti || 'Kotia ei ole merkitty', href: '#missa/tavara/' + t.id });
+  for (const s of elossa(M.stash)) if (avain(`${s.nimi} ${s.huom}`).includes(k)){
+    const l = laatikko(s.laatikko);
+    tulos.push({ ikoni: '📦', nimi: s.nimi, missa: l ? `${l.tunnus}${l.paikka ? ' · ' + l.paikka : ''}` : 'Laatikko puuttuu', href: l ? '#missa/laatikko/' + l.id : '#missa' });
+  }
+  for (const l of elossa(M.laatikot)) if (avain([l.tunnus, l.nimi, l.hakusanat, l.paikka].join(' ')).includes(k))
+    tulos.push({ ikoni: '📦', nimi: `${l.tunnus} ${l.nimi}`.trim(), missa: l.paikka || 'Paikka puuttuu', href: '#missa/laatikko/' + l.id });
+  if (keskenPaalla()) for (const t of K.tyot.filter(x => !x.poistettu)) if (hakuteksti(t).includes(k))
+    tulos.push({ ikoni: lajiMerkki(t.laji), nimi: nimiK(t), missa: t.missa || 'Keskeneräinen työ', href: '#kesken/' + t.id });
+  return tulos.slice(0, 40);
+}
+
+/* Etusivu */
+async function nakymaMissa(){
+  if (keskenPaalla()) await lataaK().catch(() => {});
+  const tavarat = elossa(M.tavarat).sort((a, b) => a.luotu.localeCompare(b.luotu));
+  const laatikot = elossa(M.laatikot).sort((a, b) => a.tunnus.localeCompare(b.tunnus, 'fi', { numeric: true }));
+  await pikkukuvat(laatikot.map(l => l.kuva).filter(Boolean), KM);
+  const tulokset = h('div', { 'aria-live': 'polite' }), muu = h('div', {});
+  const piirraHaku = () => {
+    const q = M.haku.trim();
+    muu.hidden = !!q;
+    if (!q) return aseta(tulokset);
+    const t = haeKaikesta(q);
+    aseta(tulokset, h('h2', {}, t.length ? `Löytyi ${t.length}` : 'Ei osumia'),
+      t.length ? h('ul', {}, t.map(x => h('li', {}, h('a', { class: 'sisalto', href: x.href }, h('span', { class: 'kirjaus' }, `${x.ikoni} ${x.nimi}`), h('span', { class: 'aika' }, '📍 ' + x.missa)))))
+        : h('p', { class: 'pieni' }, 'Kokeile toista sanaa. Simon etsii arkitavaroista, Stash-laatikoista ja keskeneräisistä töistä.'));
+  };
+  const haku = h('input', { type: 'search', value: M.haku, placeholder: 'Mitä etsit? Esim. sivellin tai B001', 'aria-label': 'Mitä etsit?', autocomplete: 'off', enterkeyhint: 'search' });
+  haku.oninput = () => { M.haku = haku.value; piirraHaku(); };
+  haku.onkeydown = e => { if (e.key === 'Enter') haku.blur(); };
+  const lisattavat = ARKI.filter(a => !tavarat.some(t => avain(t.nimi) === avain(a[0])));
+  aseta(muu,
+    h('h2', {}, 'Päivittäin katoavat'),
+    tavarat.length ? h('ul', {}, tavarat.map(arkiRivi)) : h('div', { class: 'vihje' },
+      h('p', {}, h('strong', {}, 'Avaimet, lompakko, silmälasit…')),
+      h('p', {}, 'Valitse ne muutamat tavarat, jotka katoavat useimmin. Kun et löydä jotain, paina En löydä: Simon käy paikat läpi yksi kerrallaan ja oppii, mistä se yleensä löytyy.')),
+    h('div', { class: 'sirut', role: 'group', 'aria-label': 'Lisää tavara' },
+      lisattavat.map(([n, m]) => h('button', { type: 'button', class: 'siru', onclick: () => lisaaArki(n, m) }, `＋ ${m} ${n}`)),
+      h('button', { type: 'button', class: 'siru', onclick: () => lisaaArki('', '🛠️', true) }, '＋ Oma tavara')),
+    tavarat.length >= 8 ? h('p', { class: 'pieni' }, 'Vinkki: 5–8 tavaraa riittää. Pitkä lista on itsessään sotkua.') : null,
+    h('h2', {}, `📦 Stash-laatikot (${laatikot.length})`),
+    laatikot.length ? null : h('p', { class: 'pieni' }, 'Harvoin käytetyille tavaroille ja projektitarvikkeille. Laatikko saa tunnuksen, kuvan ja paikan. Kun laatikko muuttaa, sen tavarat kulkevat mukana.'),
+    h('button', { type: 'button', class: 'toinen', onclick: uusiLaatikkoNyt }, `＋ Uusi laatikko (${seuraavaTunnus()})`),
+    laatikot.length ? h('ul', { class: 'laatikot' }, laatikot.map(laatikkoRivi)) : null,
+    h('p', { class: 'pieni', style: 'margin-top:16px' }, '🔒 Kuvat ja tiedot pysyvät vain tässä puhelimessa.'));
+  nayttoonM(h('h1', { tabindex: '-1' }, 'Missä on?'), h('div', { class: 'haku' }, haku), tulokset, muu);
+  piirraHaku();
+}
+function arkiRivi(t){
+  const v = viimeksiJatetty(t);
+  return h('li', { class: 'arki' },
+    h('a', { class: 'sisalto arki-tieto', href: '#missa/tavara/' + t.id },
+      h('span', { class: 'kirjaus' }, `${merkkiT(t)} ${nimiT(t)}`),
+      h('span', { class: 'aika' }, v ? `📍 Viimeksi: ${v.paikka}` : t.koti ? `🏠 Koti: ${t.koti}` : 'Kotia ei ole vielä merkitty')),
+    h('button', { type: 'button', class: 'etsi-nappi', onclick: () => aloitaEtsinta(t) }, '🔍 En löydä'));
+}
+function laatikkoRivi(l){
+  const url = l.kuva && pikkuUrl.get(l.kuva), n = laatikonTavarat(l.id).length;
+  return h('li', {}, h('a', { class: 'laatikko-rivi', href: '#missa/laatikko/' + l.id },
+    url ? h('img', { src: url, alt: '' }) : h('span', { class: 'eikuvaa', 'aria-hidden': 'true' }, '📦'),
+    h('span', { class: 'laatikko-teksti' },
+      h('span', { class: 'tunnus' }, l.tunnus),
+      h('span', { class: 'kirjaus' }, l.nimi || 'Nimetön laatikko'),
+      h('span', { class: 'aika' }, `📍 ${l.paikka || 'paikka puuttuu'} · ${kpl(n, 'tavara', 'tavaraa')}`))));
+}
+async function lisaaArki(nimi, merkki, oma){
+  const t = uusiTavara(nimi, merkki);
+  try {
+    await KM.kirjoita({ tavarat: [t] });
+    pyydaPysyva();
+    if (oma){ M.uudetTavarat.add(t.id); return mene(`#missa/tavara/${t.id}/muokkaa`); }
+    await nayta();
+    ilmoita(`${merkki} ${nimi} lisätty. Merkitse sille koti, kun ehdit.`, () => mene(`#missa/tavara/${t.id}/muokkaa`), 'Merkitse koti');
+  } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+
+/* Arkitavaran sivu */
+async function nakymaTavara(t){
+  const hs = havainnotT(t.id), paikat = loytopaikat(t), v = viimeksiJatetty(t), ehd = kasaEhdotus(t);
+  await pikkukuvat([t.kotiKuva, ...hs.map(x => x.kuva)].filter(Boolean), KM);
+  const url = t.kotiKuva && pikkuUrl.get(t.kotiKuva);
+  nayttoonM(
+    paluuLinkki('#missa', '← Missä on?'),
+    url ? h('button', { type: 'button', class: 'kansi pieni-kansi', 'aria-label': 'Näytä kotipaikan kuva isona',
+      onclick: () => avaaKuvat({ nimi: nimiT(t), kuvat: [{ kuva: t.kotiKuva, aika: t.muokattu, teksti: 'Koti: ' + (t.koti || '') }], i: 0, kanta: KM }) },
+      h('img', { src: url, alt: `${nimiT(t)}, kotipaikka` })) : null,
+    h('h1', { tabindex: '-1', class: 'tyonimi' }, `${merkkiT(t)} ${nimiT(t)}`),
+    h('p', { class: 'meta' }, t.koti ? `🏠 Koti: ${t.koti}` : 'Kotia ei ole vielä merkitty.'),
+    v ? h('p', { class: 'pilleri odottaa', style: 'margin-top:10px' }, `📍 Viimeksi laitoit sen: ${v.paikka}`) : null,
+    h('button', { type: 'button', class: 'paa', onclick: () => aloitaEtsinta(t) }, '🔍 En löydä!'),
+    h('div', { class: 'rivi lisaa-rivi' },
+      h('button', { type: 'button', onclick: () => mene(`#missa/tavara/${t.id}/laitoin`) }, '📍 Laitoin sen tänne'),
+      h('button', { type: 'button', onclick: () => mene(`#missa/tavara/${t.id}/muokkaa`) }, '🏠 Koti ja nimi')),
+    ehd ? h('section', { class: 'paneeli', 'aria-label': 'Ehdotus' },
+      h('p', { class: 'otsake' }, '💡 Kasa on ehdotus'),
+      h('p', {}, `${nimiT(t)} on löytynyt paikasta "${ehd.paikka}" ${kerrat(ehd.kerrat)}. Ehkä se on sen luonteva koti? Vika ei ole sinussa, paikasta vain puuttuu koti.`),
+      h('div', { class: 'rivi' },
+        h('button', { type: 'button', onclick: () => muutaM('tavarat', t, { koti: ehd.paikka }, `Uusi koti: ${ehd.paikka} 🏠`) }, 'Tee siitä koti'),
+        h('button', { type: 'button', onclick: () => muutaM('tavarat', t, { ohitetut: [...(t.ohitetut || []), avain(ehd.paikka)] }, 'Selvä, en ehdota tätä uudestaan.') }, 'Ei nyt'))) : null,
+    h('h2', {}, 'Mistä se on löytynyt'),
+    paikat.length ? h('ul', {}, paikat.map(p => h('li', {}, h('div', { class: 'sisalto' }, h('span', { class: 'kirjaus' }, p.paikka),
+      h('span', { class: 'aika' }, `${p.kerrat === 1 ? 'Kerran' : p.kerrat + ' kertaa'} · viimeksi ${suhteellinen(p.viimeksi)}`)))))
+      : h('p', { class: 'pieni' }, 'Kun tavara löytyy, Simon muistaa mistä. Ajan myötä etsintä alkaa todennäköisimmästä paikasta.'),
+    hs.length ? [h('h2', {}, 'Viimeksi'), h('ul', {}, hs.slice(0, 8).map(x => havaintoEl(t, x)))] : null,
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaTavara(t) }, 'Poista tavara'));
+}
+function havaintoEl(t, x){
+  const d = new Date(x.aika), url = x.kuva && pikkuUrl.get(x.kuva);
+  const toimet = h('div', { class: 'toimet', hidden: true }, h('button', { type: 'button', onclick: async () => {
+    try {
+      await KM.kirjoita({ havainnot: [{ ...x, poistettu: true, muokattu: nytISO() }] });
+      await nayta();
+      ilmoita('Merkintä poistettu', async () => { await KM.kirjoita({ havainnot: [{ ...x, muokattu: nytISO() }] }); await nayta(); });
+    } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+  } }, 'Poista'));
+  const sisus = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' },
+    h('span', { class: 'aika' }, `${paivanNimi(d)} klo ${kelloMuoto.format(d)}`),
+    h('span', { class: 'kirjaus' }, `${x.tyyppi === 'loytyi' ? '🎉 Löytyi' : '📍 Laitoit'}: ${x.paikka}`));
+  sisus.onclick = () => avaaToimet(sisus, toimet);
+  return h('li', {}, h('div', { class: 'piste-rivi' },
+    url ? h('button', { type: 'button', class: 'peukalo', 'aria-label': 'Näytä kuva isona',
+      onclick: () => avaaKuvat({ nimi: nimiT(t), kuvat: [{ kuva: x.kuva, aika: x.aika, teksti: x.paikka }], i: 0, kanta: KM }) }, h('img', { src: url, alt: '' })) : null,
+    sisus), toimet);
+}
+async function poistaTavara(t){
+  try {
+    if (muokkain){ await muokkain.flush(); muokkain = null; }
+    const r = (await KM.hae('tavarat', t.id)) || t;
+    await KM.kirjoita({ tavarat: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+    await palaa('#missa');
+    ilmoita(`${nimiT(r)} poistettu`, async () => { await KM.kirjoita({ tavarat: [{ ...r, poistettu: false, muokattu: nytISO() }] }); await nayta(); });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+
+/* Etsintä: yksi paikka kerrallaan, kuin Tee vain tämä */
+function aloitaEtsinta(t){ M.etsinta = { id: t.id, i: 0, loytyi: null, havainto: null }; mene(`#missa/tavara/${t.id}/etsi`); }
+async function nakymaEtsinta(t){
+  if (M.etsinta?.id !== t.id) M.etsinta = { id: t.id, i: 0, loytyi: null, havainto: null };
+  const e = M.etsinta, paikat = etsintaPaikat(t), p = paikat[e.i];
+  await pikkukuvat(paikat.map(x => x.kuva).filter(Boolean), KM);
+  const paluu = paluuLinkki('#missa/tavara/' + t.id, '← ' + nimiT(t));
+  if (e.loytyi !== null){
+    const kotiin = t.koti && avain(e.loytyi) !== avain(t.koti);
+    return nayttoonM(paluu, h('h1', { tabindex: '-1' }, '🎉 Löytyi!'),
+      h('section', { class: 'nyt' },
+        h('p', { class: 'otsake' }, `${merkkiT(t)} ${nimiT(t)} löytyi:`),
+        h('p', { class: 'asia' }, e.loytyi),
+        kotiin ? [h('p', { class: 'iso' }, `Viedäänkö se samalla kotiin: ${t.koti}?`),
+          h('button', { type: 'button', class: 'paa', onclick: () => vieKotiin(t) }, 'Vein kotiin ✓'),
+          h('button', { type: 'button', class: 'toinen', onclick: () => lopetaEtsinta(t) }, 'Ei nyt')]
+          : h('button', { type: 'button', class: 'paa', onclick: () => lopetaEtsinta(t) }, 'Valmis')));
+  }
+  const muualta = muualtaLomake(t);
+  if (!p) return nayttoonM(paluu, h('h1', { tabindex: '-1' }, `🔍 ${nimiT(t)}`),
+    h('section', { class: 'nyt' },
+      h('p', { class: 'otsake' }, 'Paikat loppuivat.'),
+      h('p', { class: 'asia' }, 'Se ei ole kadonnut, se on vain jossain.'),
+      h('p', { class: 'iso' }, 'Mieti, missä muistat sen viimeksi nähneesi, ja kulje ajatuksissa reitti sieltä tähän. Avaimille ja lompakolle paikannin on paras apu.'),
+      h('button', { type: 'button', class: 'toinen', onclick: () => { e.i = 0; nayta(); } }, 'Aloita alusta'),
+      h('button', { type: 'button', class: 'toinen', onclick: () => lopetaEtsinta(t) }, 'Lopeta tältä erää')),
+    muualta);
+  const url = p.kuva && pikkuUrl.get(p.kuva);
+  nayttoonM(paluu,
+    h('h1', { tabindex: '-1' }, `🔍 ${merkkiT(t)} ${nimiT(t)}`),
+    h('p', { class: 'pieni' }, e.i === 0 ? 'Hengitä. Katsotaan yksi paikka kerrallaan.' : `Paikka ${e.i + 1}/${paikat.length}`),
+    h('section', { class: 'nyt', 'aria-live': 'polite' },
+      h('p', { class: 'otsake' }, e.i === 0 ? 'Katso ensin:' : 'Katso seuraavaksi:'),
+      url ? h('img', { class: 'etsi-kuva', src: url, alt: `Kuva paikasta ${p.paikka}` }) : null,
+      h('p', { class: 'asia' }, p.paikka),
+      h('p', { class: 'iso' }, p.syy),
+      h('button', { type: 'button', class: 'paa', onclick: () => loytyi(t, p.paikka) }, 'Löytyi! ✓'),
+      h('div', { class: 'rivi' }, h('button', { type: 'button', onclick: () => { e.i++; nayta(); } }, 'Ei täällä →'))),
+    muualta);
+}
+function muualtaLomake(t){
+  const i = h('input', { type: 'text', placeholder: 'Mistä se löytyi?', 'aria-label': 'Mistä se löytyi?', autocomplete: 'off', enterkeyhint: 'done' });
+  const tallenna = () => { const v = i.value.trim(); if (!v) return i.focus(); loytyi(t, v); };
+  i.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); tallenna(); } };
+  return h('details', {}, h('summary', {}, 'Löytyi muualta'), i, h('button', { type: 'button', class: 'toinen', onclick: tallenna }, 'Tallenna löytöpaikka'));
+}
+async function loytyi(t, paikka){
+  const e = M.etsinta, x = uusiHavainto(t.id, 'loytyi', paikka);
+  try {
+    await KM.kirjoita({ havainnot: [x] });
+    if (e){ e.loytyi = paikka; e.havainto = x; }
+    await nayta();
+    ilmoita('Löytyi! 🎉 Simon muistaa tämän paikan.', async () => {
+      await KM.kirjoita({ havainnot: [{ ...x, poistettu: true, muokattu: nytISO() }] });
+      if (M.etsinta){ M.etsinta.loytyi = null; M.etsinta.havainto = null; }
+      await nayta();
+    });
+  } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+async function vieKotiin(t){
+  try {
+    await KM.kirjoita({ havainnot: [uusiHavainto(t.id, 'laitoin', t.koti)] });
+    await lopetaEtsinta(t);
+    ilmoita('Kotona 🏠 Ensi kerralla se on heti oikeassa paikassa.');
+  } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+async function lopetaEtsinta(t){ M.etsinta = null; await palaa('#missa/tavara/' + t.id); }
+
+/* Laitoin sen tänne: yksi napautus, kuva vapaaehtoinen */
+async function nakymaLaitoin(t){
+  let kuva = null;
+  const tunnetut = uniikit([...havainnotT(t.id).filter(x => x.tyyppi === 'laitoin').map(x => x.paikka), t.koti, ...loytopaikat(t).map(p => p.paikka)]).slice(0, 8);
+  const i = h('input', { id: 'm-laitoin', type: 'text', placeholder: 'Esim. työpöydän laatikko', autocomplete: 'off', enterkeyhint: 'done' });
+  const esikatselu = h('div', { class: 'esikatselu', hidden: true });
+  const tallenna = async paikka => {
+    const v = (paikka ?? i.value).trim();
+    if (!v) return i.focus();
+    const id = kuva ? crypto.randomUUID() : null, x = uusiHavainto(t.id, 'laitoin', v, id);
+    try {
+      await KM.kirjoita({ havainnot: [x], ...(kuva ? kuvaRivitM(kuva, id, x.id) : {}) });
+      await palaa('#missa/tavara/' + t.id);
+      ilmoita(`Simon muistaa: ${v} 📍 Saat unohtaa sen.`, async () => { await KM.kirjoita({ havainnot: [{ ...x, poistettu: true, muokattu: nytISO() }] }); await nayta(); });
+    } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+  };
+  i.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); tallenna(); } };
+  const kunKuva = async k => {
+    kuva = k;
+    const u = URL.createObjectURL(new Blob([k.pieni], { type: 'image/jpeg' }));
+    isoUrlit.push(u);
+    aseta(esikatselu, h('img', { src: u, alt: '' }), h('p', { class: 'pieni' }, 'Kuva tulee mukaan, kun tallennat.'));
+    esikatselu.hidden = false;
+    $('ilmoitus').hidden = true;
+  };
+  nayttoonM(
+    paluuLinkki('#missa/tavara/' + t.id, '← ' + nimiT(t)),
+    h('h1', { tabindex: '-1' }, '📍 Laitoin sen tänne'),
+    h('p', { class: 'pieni' }, `Kun ${nimiT(t).toLocaleLowerCase('fi')} jää tavallisesta poikkeavaan paikkaan, kerro se Simonille. Etsintä alkaa sitten sieltä.`),
+    h('label', { for: 'm-laitoin' }, 'Mihin laitoit sen?'), i,
+    siruRivi('Tutut paikat', tunnetut, tallenna),
+    h('div', { class: 'rivi lisaa-rivi' },
+      h('button', { type: 'button', onclick: () => otaKuva({ kun: kunKuva }) }, '📷 Kuva paikasta'),
+      h('button', { type: 'button', onclick: () => valitseKuvista({ kun: kunKuva }) }, '🖼️ Kuvista')),
+    esikatselu,
+    h('button', { type: 'button', class: 'paa', onclick: () => tallenna() }, 'Tallenna'));
+}
+
+/* Arkitavaran koti ja nimi: tallentuu sitä mukaa kun kirjoitat */
+async function nakymaTavaraMuokkaa(t){
+  const uusi = M.uudetTavarat.has(t.id);
+  const m = muokattava(t, r => KM.kirjoita({ tavarat: [r] }));
+  muokkain = {
+    flush: m.flush,
+    async lopeta(){
+      await m.flush();
+      const r = m.rec;
+      M.uudetTavarat.delete(r.id);
+      if (!r.nimi.trim() && !r.koti.trim() && !r.kotiKuva && !havainnotT(r.id).length) return KM.kirjoita({ tavarat: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+      if (r.nimi !== t.nimi || r.koti !== t.koti || r.merkki !== t.merkki) ilmoita('Tallessa 🛟');
+    }
+  };
+  if (t.kotiKuva) await pikkukuvat([t.kotiKuva], KM);
+  const url = t.kotiKuva && pikkuUrl.get(t.kotiKuva);
+  const merkit = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Kuvake' });
+  const piirraM = v => aseta(merkit, MERKIT.map(x => h('button', { type: 'button', class: 'siru merkki', 'aria-pressed': String(v === x), 'aria-label': 'Kuvake ' + x, onclick: () => { m.muuta('merkki', x); piirraM(x); } }, x)));
+  piirraM(t.merkki);
+  const koti = syote('🏠 Missä sen koti on?', t.koti, v => m.muuta('koti', v), { paikka: 'Esim. eteisen kulho', id: 'm-koti', vihje: 'Paikka, johon se aina palaa. Mitä näkyvämpi, sitä parempi.' });
+  const kotiSirut = siruRivi('Kotiehdotukset', uniikit([...loytopaikat(t).map(p => p.paikka), ...KODIT]).slice(0, 6), v => { koti.querySelector('input').value = v; m.muuta('koti', v); });
+  if (kotiSirut){ kotiSirut.style.margin = '10px 0 0'; koti.append(kotiSirut); }
+  const kotiKuvaksi = async k => {
+    if (muokkain){ await muokkain.flush(); muokkain = null; } // lomake piirretään uudelleen kuvan kanssa
+    const r = await KM.hae('tavarat', t.id), id = crypto.randomUUID();
+    await KM.kirjoita({ tavarat: [{ ...r, kotiKuva: id, muokattu: nytISO() }], ...kuvaRivitM(k, id, t.id) });
+    await nayta();
+    ilmoita('Kodin kuva tallessa 🛟 Nyt näet, miltä "oikealla paikallaan" näyttää.');
+  };
+  nayttoonM(
+    paluuLinkki('#missa/tavara/' + t.id, '← Takaisin'),
+    h('h1', { tabindex: '-1' }, uusi ? 'Uusi tavara' : `${merkkiT(t)} Koti ja nimi`),
+    syote('Mikä tavara?', t.nimi, v => m.muuta('nimi', v), { paikka: 'Esim. Pyöränavain', id: 'm-nimi' }),
+    h('label', {}, 'Kuvake'), merkit,
+    koti,
+    h('label', {}, 'Kuva kodista'),
+    url ? h('div', { class: 'esikatselu' }, h('img', { src: url, alt: 'Kotipaikan kuva' }), h('p', { class: 'pieni' }, 'Tavara oikealla paikallaan.')) : h('p', { class: 'pieni' }, 'Ota kuva, jossa tavara on kotonaan. Kuva näyttää etsiessä, miltä oikea paikka näyttää.'),
+    h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: () => otaKuva({ kun: kotiKuvaksi }) }, url ? '📷 Uusi kuva' : '📷 Ota kuva'),
+      h('button', { type: 'button', onclick: () => valitseKuvista({ kun: kotiKuvaksi }) }, '🖼️ Kuvista')),
+    h('button', { type: 'button', class: 'paa', onclick: () => palaa('#missa/tavara/' + t.id) }, 'Valmis ✓'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Tallentuu sitä mukaa kun kirjoitat.'),
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaTavara(m.rec) }, 'Poista tavara'));
+}
+
+/* Stash: laatikot ja niiden tavarat */
+async function uusiLaatikkoNyt(){
+  const l = uusiLaatikko(seuraavaTunnus());
+  try { await KM.kirjoita({ laatikot: [l] }); M.uudetLaatikot.add(l.id); pyydaPysyva(); await mene(`#missa/laatikko/${l.id}/muokkaa`); }
+  catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+}
+async function nakymaLaatikko(l){
+  const tavarat = laatikonTavarat(l.id);
+  if (l.kuva) await pikkukuvat([l.kuva], KM);
+  let kansi = null;
+  if (l.kuva){
+    const img = h('img', { src: pikkuUrl.get(l.kuva) || '', alt: `Laatikko ${l.tunnus}` });
+    kansi = h('button', { type: 'button', class: 'kansi', 'aria-label': 'Näytä kuva isona',
+      onclick: () => avaaKuvat({ nimi: `${l.tunnus} ${l.nimi}`.trim(), kuvat: [{ kuva: l.kuva, aika: l.muokattu, teksti: l.nimi }], i: 0, kanta: KM }) }, img);
+    isoUrl(l.kuva, KM).then(u => { if (u) img.src = u; }).catch(() => {});
+  }
+  const siirto = h('div', { class: 'paneeli', hidden: true });
+  const siirraTanne = paikka => {
+    const v = (paikka || '').trim();
+    if (!v || avain(v) === avain(l.paikka)) return;
+    muutaM('laatikot', l, { paikka: v, paikkaMuokattu: nytISO() }, `${l.tunnus} siirretty: ${v} 🚚 ${tavarat.length ? kpl(tavarat.length, 'tavara kulki', 'tavaraa kulki') + ' mukana.' : ''}`);
+  };
+  const siirtoKentta = h('input', { type: 'text', placeholder: 'Uusi paikka, esim. A3, ylähylly', 'aria-label': 'Laatikon uusi paikka', autocomplete: 'off', enterkeyhint: 'done' });
+  siirtoKentta.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); siirraTanne(siirtoKentta.value); } };
+  aseta(siirto, h('p', { class: 'otsake' }, 'Mihin laatikko siirtyy?'), siirtoKentta,
+    siruRivi('Tutut paikat', laatikkoPaikat().filter(p => avain(p) !== avain(l.paikka)), siirraTanne),
+    h('button', { type: 'button', class: 'toinen', onclick: () => siirraTanne(siirtoKentta.value) }, 'Siirrä'));
+  const lisays = h('input', { id: 'm-lisaa', type: 'text', placeholder: 'Esim. kuumaliimapyssy', autocomplete: 'off', enterkeyhint: 'done' });
+  const lisaa = async () => {
+    const nimet = lisays.value.split(/\n|;/).map(x => x.trim()).filter(Boolean);
+    if (!nimet.length) return lisays.focus();
+    try {
+      await KM.kirjoita({ stash: nimet.map(n => uusiStash(n, l.id)), laatikot: [{ ...l, muokattu: nytISO() }] });
+      await nayta();
+      ilmoita(nimet.length > 1 ? `${nimet.length} tavaraa lisätty laatikkoon ${l.tunnus} 📦` : `Lisätty: ${nimet[0]} 📦`);
+      $('m-lisaa')?.focus();
+    } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+  };
+  lisays.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); lisaa(); } };
+  const kuvaksi = async k => {
+    const r = await KM.hae('laatikot', l.id), id = crypto.randomUUID();
+    await KM.kirjoita({ laatikot: [{ ...r, kuva: id, muokattu: nytISO() }], ...kuvaRivitM(k, id, l.id) });
+    await nayta();
+    ilmoita('Laatikon kuva päivitetty 📷', async () => { await KM.kirjoita({ laatikot: [{ ...r, muokattu: nytISO() }] }); await nayta(); });
+  };
+  nayttoonM(
+    paluuLinkki('#missa', '← Missä on?'),
+    kansi,
+    h('h1', { tabindex: '-1', class: 'tyonimi' }, `📦 ${l.tunnus}`),
+    h('p', { class: 'meta' }, l.nimi || 'Nimetön laatikko'),
+    h('p', { class: 'pilleri lepaa', style: 'margin-top:10px' }, `📍 ${l.paikka || 'Paikka puuttuu'}`),
+    h('p', { class: 'pieni' }, `Tiedot päivitetty ${lyhytPvm(l.muokattu)}${l.paikkaMuokattu > l.luotu ? ' · siirretty ' + lyhytPvm(l.paikkaMuokattu) : ''}`),
+    l.hakusanat ? h('p', {}, l.hakusanat) : null,
+    h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: () => { siirto.hidden = !siirto.hidden; if (!siirto.hidden) siirtoKentta.focus(); } }, '🚚 Siirrä laatikko'),
+      h('button', { type: 'button', onclick: () => otaKuva({ kun: kuvaksi }) }, l.kuva ? '📷 Uusi kuva' : '📷 Kuva kansi auki')),
+    siirto,
+    h('h2', {}, `Tavarat (${tavarat.length})`),
+    h('p', { class: 'pieni' }, 'Kirjaa vain ne, joita oikeasti etsit. Muun sisällön näkee kuvasta.'),
+    h('label', { for: 'm-lisaa', class: 'piilo' }, 'Lisää tavara laatikkoon'),
+    h('div', { class: 'lisaa-kentta' }, lisays, h('button', { type: 'button', onclick: lisaa }, 'Lisää')),
+    tavarat.length ? h('ul', { style: 'margin-top:12px' }, tavarat.map(s => stashEl(l, s))) : null,
+    h('button', { type: 'button', class: 'toinen', onclick: () => mene(`#missa/laatikko/${l.id}/muokkaa`) }, '✏️ Muokkaa laatikkoa'),
+    h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaLaatikko(l) }, 'Poista laatikko'));
+}
+function stashEl(l, s){
+  const muut = elossa(M.laatikot).filter(x => x.id !== l.id).sort((a, b) => a.tunnus.localeCompare(b.tunnus, 'fi', { numeric: true }));
+  const siirtoon = h('div', { class: 'sirut', hidden: true, style: 'padding:0 14px' }, muut.map(x => h('button', { type: 'button', class: 'siru', onclick: async () => {
+    try {
+      await KM.kirjoita({ stash: [{ ...s, laatikko: x.id, muokattu: nytISO() }] });
+      await nayta();
+      ilmoita(`${s.nimi} → ${x.tunnus} 📦`, async () => { await KM.kirjoita({ stash: [{ ...s, muokattu: nytISO() }] }); await nayta(); });
+    } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+  } }, `${x.tunnus} ${x.nimi}`.trim())));
+  const toimet = h('div', { class: 'toimet', hidden: true },
+    muut.length ? h('button', { type: 'button', onclick: () => { siirtoon.hidden = !siirtoon.hidden; } }, 'Siirrä toiseen laatikkoon') : null,
+    h('button', { type: 'button', onclick: async () => {
+      try {
+        await KM.kirjoita({ stash: [{ ...s, poistettu: true, muokattu: nytISO() }] });
+        await nayta();
+        ilmoita(`${s.nimi} poistettu`, async () => { await KM.kirjoita({ stash: [{ ...s, muokattu: nytISO() }] }); await nayta(); });
+      } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+    } }, 'Poista'));
+  const sisus = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' }, h('span', { class: 'kirjaus' }, s.nimi), s.huom ? h('span', { class: 'aika' }, s.huom) : null);
+  sisus.onclick = () => { siirtoon.hidden = true; avaaToimet(sisus, toimet); };
+  toimet.append(siirtoon);
+  return h('li', {}, sisus, toimet);
+}
+async function poistaLaatikko(l){
+  try {
+    if (muokkain){ await muokkain.flush(); muokkain = null; }
+    const r = (await KM.hae('laatikot', l.id)) || l, nyt = nytISO(), sisalla = laatikonTavarat(l.id);
+    await KM.kirjoita({ laatikot: [{ ...r, poistettu: true, muokattu: nyt }], stash: sisalla.map(s => ({ ...s, poistettu: true, muokattu: nyt })) });
+    await palaa('#missa');
+    ilmoita(`${r.tunnus} poistettu`, async () => {
+      const t = nytISO();
+      await KM.kirjoita({ laatikot: [{ ...r, poistettu: false, muokattu: t }], stash: sisalla.map(s => ({ ...s, muokattu: t })) });
+      await nayta();
+    });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+async function nakymaLaatikkoMuokkaa(l){
+  const uusi = M.uudetLaatikot.has(l.id);
+  const m = muokattava(l, r => KM.kirjoita({ laatikot: [r] }));
+  muokkain = {
+    flush: m.flush,
+    async lopeta(){
+      await m.flush();
+      const r = m.rec, rivit = (M.luonnokset.get(l.id) || '').split('\n').map(x => x.trim()).filter(Boolean);
+      M.uudetLaatikot.delete(l.id);
+      M.luonnokset.delete(l.id);
+      if (rivit.length) await KM.kirjoita({ stash: rivit.map(n => uusiStash(n, l.id)) });
+      if (uusi && !r.nimi.trim() && !r.paikka.trim() && !r.hakusanat.trim() && !r.kuva && !rivit.length && !laatikonTavarat(l.id).length)
+        return KM.kirjoita({ laatikot: [{ ...r, poistettu: true, muokattu: nytISO() }] });
+      if (uusi) ilmoita(`${r.tunnus} tallessa 📦 ${rivit.length ? kpl(rivit.length, 'tavara', 'tavaraa') + ' kirjattu.' : ''}`);
+      else if (TEKSTIT_L.some(k => r[k] !== l[k])) ilmoita('Tallessa 🛟', async () => { await KM.kirjoita({ laatikot: [{ ...l, muokattu: nytISO() }] }); await nayta(); });
+    }
+  };
+  if (l.kuva) await pikkukuvat([l.kuva], KM);
+  const url = l.kuva && pikkuUrl.get(l.kuva);
+  const varoitus = h('p', { class: 'pieni varoitus', hidden: true });
+  const tarkista = v => { const toinen = elossa(M.laatikot).find(x => x.id !== l.id && avain(x.tunnus) === avain(v)); varoitus.hidden = !toinen; varoitus.textContent = toinen ? `Tunnus ${v.trim()} on jo käytössä (${toinen.nimi || 'nimetön laatikko'}).` : ''; };
+  const tunnus = syote('Tunnus', l.tunnus, v => { m.muuta('tunnus', v.trim()); tarkista(v); }, { id: 'm-tunnus', vihje: 'Sama kuin tarrassa. Tunnus ei muutu, vaikka laatikko siirtyy.' });
+  tunnus.append(varoitus);
+  const paikka = syote('📍 Missä laatikko on?', l.paikka, v => m.muuta('paikka', v), { id: 'm-paikka', paikka: 'Esim. A3, varastohylly' });
+  const paikkaSirut = siruRivi('Tutut paikat', laatikkoPaikat(), v => { paikka.querySelector('input').value = v; m.muuta('paikka', v); });
+  if (paikkaSirut){ paikkaSirut.style.margin = '10px 0 0'; paikka.append(paikkaSirut); }
+  const kuvaksi = async k => {
+    if (muokkain){ await muokkain.flush(); muokkain = null; }
+    const r = await KM.hae('laatikot', l.id), id = crypto.randomUUID();
+    await KM.kirjoita({ laatikot: [{ ...r, kuva: id, muokattu: nytISO() }], ...kuvaRivitM(k, id, l.id) });
+    await nayta();
+    ilmoita('Kuva tallessa 🛟');
+  };
+  const luonnos = uusi ? syote('Tavarat, joita etsit (yksi per rivi)', M.luonnokset.get(l.id) || '', v => M.luonnokset.set(l.id, v), { iso: true, id: 'm-tavarat', paikka: 'Kuumaliimapyssy\nVaraliimapuikot', vihje: 'Vain ne, joita oikeasti etsit. Muun sisällön näkee kuvasta.' }) : null;
+  nayttoonM(
+    paluuLinkki(uusi ? '#missa' : '#missa/laatikko/' + l.id, '← Takaisin'),
+    h('h1', { tabindex: '-1' }, uusi ? `Uusi laatikko ${l.tunnus}` : `Muokkaa: ${l.tunnus}`),
+    uusi ? h('p', { class: 'pieni' }, 'Ota pinosta seuraava tarra, kiinnitä se laatikkoon ja ota kuva kansi auki niin, että tarra näkyy.') : null,
+    url ? h('div', { class: 'esikatselu' }, h('img', { src: url, alt: '' }), h('p', { class: 'pieni' }, 'Kuva tallessa 🛟')) : null,
+    h('div', { class: 'rivi' },
+      h('button', { type: 'button', onclick: () => otaKuva({ kun: kuvaksi }) }, url ? '📷 Uusi kuva' : '📷 Kuva kansi auki'),
+      h('button', { type: 'button', onclick: () => valitseKuvista({ kun: kuvaksi }) }, '🖼️ Kuvista')),
+    tunnus,
+    syote('Mitä laatikossa on?', l.nimi, v => m.muuta('nimi', v), { id: 'm-lnimi', paikka: 'Esim. Liimat ja teipit' }),
+    paikka,
+    syote('Hakusanat', l.hakusanat, v => m.muuta('hakusanat', v), { iso: true, matala: true, id: 'm-hakusanat', paikka: 'Esim. kuumaliima, teippi, tarranauha' }),
+    luonnos,
+    h('button', { type: 'button', class: 'paa', onclick: () => palaa(uusi ? '#missa' : '#missa/laatikko/' + l.id) }, 'Valmis ✓'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Tallentuu sitä mukaa kun kirjoitat.'),
+    uusi ? null : h('button', { type: 'button', class: 'poista-linkki', onclick: () => poistaLaatikko(m.rec) }, 'Poista laatikko'));
+  tarkista(l.tunnus);
+}
+const TEKSTIT_L = ['tunnus', 'nimi', 'paikka', 'hakusanat'];
+
+/* Nyt-näkymän kytkös: löydöt ja Stash-työ lasketaan Tein tänään -listaan */
+async function missaNyt(){
+  const { tavarat, havainnot, laatikot, stash } = await KM.tilannekuva(['tavarat', 'havainnot', 'laatikot', 'stash']);
+  const tanaan = new Date().toDateString(), onTanaan = s => s && new Date(s).toDateString() === tanaan;
+  const lista = [];
+  for (const t of tavarat.filter(x => !x.poistettu)){
+    const hs = havainnot.filter(x => x.tavara === t.id && !x.poistettu && onTanaan(x.aika)).sort((a, b) => a.aika.localeCompare(b.aika));
+    const loydot = hs.filter(x => x.tyyppi === 'loytyi');
+    if (!loydot.length) continue;
+    const viim = loydot.at(-1), kotiin = hs.some(x => x.tyyppi === 'laitoin' && x.aika > viim.aika && avain(x.paikka) === avain(t.koti));
+    lista.push({ href: '#missa/tavara/' + t.id, aika: hs.at(-1).aika, teksti: `${merkkiT(t)} ${nimiT(t)} löytyi${loydot.length > 1 ? ' ' + loydot.length + ' kertaa' : ''}: ${viim.paikka}${kotiin ? ', vietiin kotiin' : ''}` });
+  }
+  for (const l of laatikot.filter(x => !x.poistettu)){
+    const uudet = stash.filter(s => s.laatikko === l.id && !s.poistettu && onTanaan(s.luotu)), mita = [];
+    if (onTanaan(l.luotu) && (l.nimi.trim() || l.kuva || uudet.length || l.paikka.trim())) mita.push('lisätty Stashiin');
+    if (onTanaan(l.paikkaMuokattu) && !onTanaan(l.luotu)) mita.push('siirretty');
+    if (uudet.length) mita.push(kpl(uudet.length, 'tavara kirjattu', 'tavaraa kirjattu'));
+    if (mita.length) lista.push({ href: '#missa/laatikko/' + l.id, aika: [l.paikkaMuokattu, l.luotu, ...uudet.map(s => s.luotu)].filter(onTanaan).sort().at(-1), teksti: `📦 ${l.tunnus}${l.nimi ? ' ' + l.nimi : ''}: ${mita.join(', ')}` });
+  }
+  return lista;
+}
+
+/* Siivous: kuvat, joihin mikään ei enää viittaa. Poistetun kuvat lähtevät vasta vuorokauden päästä. */
+async function siivoaM(){
+  const { tavarat, havainnot, laatikot, 'kuvat:avaimet': kuvat } = await KM.tilannekuva(['tavarat', 'havainnot', 'laatikot'], ['kuvat']);
+  const raja = new Date(Date.now() - 864e5).toISOString(), pidetaan = r => !(r.poistettu && r.muokattu < raja);
+  const kaytossa = new Set([...tavarat.filter(pidetaan).map(t => t.kotiKuva), ...havainnot.filter(pidetaan).map(x => x.kuva), ...laatikot.filter(pidetaan).map(l => l.kuva)].filter(Boolean));
+  const turhat = kuvat.filter(id => !kaytossa.has(id));
+  if (turhat.length) await KM.kirjoita({}, { kuvat: turhat, isot: turhat });
+}
+
+/* Reititys: #kesken…, #missa, #missa/tavara/<id>[/etsi|/laitoin|/muokkaa], #missa/laatikko/<id>[/muokkaa] */
 let naytetty = null, muokkain = null, korvaus = false, siirtoja = 0;
 const vieritys = new Map(), pino = [];
 function kirjaa(avain){
@@ -714,8 +1336,8 @@ let naytaJono = Promise.resolve();
 function nayta(){ return naytaJono = naytaJono.then(naytaNyt, naytaNyt); }
 async function naytaNyt(){
   const avain = location.hash.replace(/^#\/?/, '');
-  const osat = avain.split('/').filter(Boolean), kesken = osat[0] === 'kesken';
-  if (kesken && !keskenPaalla()){ location.replace('#'); return; }
+  const osat = avain.split('/').filter(Boolean), osa = ['kesken', 'missa'].includes(osat[0]) ? osat[0] : 'nyt', kesken = osa === 'kesken';
+  if ((kesken && !keskenPaalla()) || (osa === 'missa' && !missaPaalla())){ location.replace('#'); return; }
   const sama = avain === naytetty, y = scrollY;
   if (!sama && naytetty !== null) vieritys.set(naytetty, y);
   if (muokkain){
@@ -727,13 +1349,28 @@ async function naytaNyt(){
   if (!sama) vapautaIsot();
   if (!sama) kirjaa(avain);
   naytetty = avain;
-  $('nyt-nakyma').hidden = kesken;
+  $('nyt-nakyma').hidden = osa !== 'nyt';
   $('kesken-nakyma').hidden = !kesken;
-  paivitaNavi(kesken);
+  $('missa-nakyma').hidden = osa !== 'missa';
+  paivitaNavi(osa);
   try {
-    if (!kesken) await piirra();
-    else {
+    if (osa === 'nyt') await piirra();
+    else if (osa === 'missa'){
+      await lataaM();
+      const [, laji, id, mita] = osat;
+      const t = laji === 'tavara' && M.tavarat.find(x => x.id === id && !x.poistettu), l = laji === 'laatikko' && laatikko(id);
+      if (!laji) await nakymaMissa();
+      else if (t && mita === 'etsi') await nakymaEtsinta(t);
+      else if (t && mita === 'laitoin') await nakymaLaitoin(t);
+      else if (t && mita === 'muokkaa') await nakymaTavaraMuokkaa(t);
+      else if (t) await nakymaTavara(t);
+      else if (l && mita === 'muokkaa') await nakymaLaatikkoMuokkaa(l);
+      else if (l) await nakymaLaatikko(l);
+      else { location.replace('#missa'); return; }
+      if (!sama) $('missa-nakyma').querySelector('h1')?.focus({ preventScroll: true });
+    } else {
       await lataaK();
+      if (missaPaalla()) await lataaM().catch(() => {});
       const [, id, mita, lisa] = osat, t = id && K.tyot.find(x => x.id === id && !x.poistettu);
       if (!id) await nakymaKatalogi();
       else if (!t){ location.replace('#kesken'); return; }
@@ -746,12 +1383,14 @@ async function naytaNyt(){
     scrollTo(0, sama ? y : vieritys.get(avain) || 0);
   }
 }
-function paivitaNavi(kesken){
-  const paalla = keskenPaalla();
+function paivitaNavi(osa){
+  const k = keskenPaalla(), m = missaPaalla(), paalla = k || m;
   $('navi').hidden = !paalla;
+  $('navi-kesken').hidden = !k;
+  $('navi-missa').hidden = !m;
   document.body.classList.toggle('navi', paalla);
-  for (const [id, valittu] of [['navi-nyt', !kesken], ['navi-kesken', kesken]]){
-    if (valittu) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
+  for (const [id, o] of [['navi-nyt', 'nyt'], ['navi-kesken', 'kesken'], ['navi-missa', 'missa']]){
+    if (osa === o) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }
 }
 async function muutaTyo(t, muutos, viesti, voiKumota = true){
@@ -981,7 +1620,7 @@ function tietoLista(t){
     .filter(([, a]) => (a || '').trim());
   return [
     rivit.length ? null : h('p', { class: 'pieni' }, 'Selite, paikka, materiaalit ja \u201dvalmis, kun…\u201d auttavat palaamaan. Kaikki on vapaaehtoista.'),
-    h('dl', { class: 'tiedot' }, rivit.map(([o, a]) => [h('dt', {}, o), h('dd', {}, a)]), h('dt', {}, 'Lisätty Simoniin'), h('dd', {}, paivanNimi(new Date(t.luotu))))];
+    h('dl', { class: 'tiedot' }, rivit.map(([o, a]) => [h('dt', {}, o), h('dd', {}, a), o.startsWith('📍') ? laatikkoViitteet(a).map(v => h('dd', { class: 'pieni' }, v)) : null]), h('dt', {}, 'Lisätty Simoniin'), h('dd', {}, paivanNimi(new Date(t.luotu))))];
 }
 function matka(t, pisteet, kuvalliset){
   if (!pisteet.length) return null;
@@ -1100,7 +1739,8 @@ async function nakymaMuokkaa(t){
   if (t.laji && !lajit.includes(t.laji)) lajit.push(t.laji);
   piirraL(t.laji);
   const missa = syote('📍 Missä se on?', t.missa, v => m.muuta('missa', v), { paikka: 'Esim. A3, ylähylly tai laatikko B001', id: 'k-missa' });
-  const paikat = [...new Set(K.tyot.filter(x => !x.poistettu && x.id !== t.id && (x.missa || '').trim()).sort((a, b) => b.muokattu.localeCompare(a.muokattu)).map(x => x.missa.trim()))].slice(0, 4);
+  const laatikkoSirut = missaPaalla() ? elossa(M.laatikot).sort((a, b) => b.muokattu.localeCompare(a.muokattu)).slice(0, 3).map(l => 'Laatikko ' + l.tunnus) : [];
+  const paikat = uniikit([...K.tyot.filter(x => !x.poistettu && x.id !== t.id && (x.missa || '').trim()).sort((a, b) => b.muokattu.localeCompare(a.muokattu)).map(x => x.missa.trim()).slice(0, 4), ...laatikkoSirut]).slice(0, 6);
   if (paikat.length) missa.append(h('div', { class: 'sirut', style: 'margin:10px 0 0', role: 'group', 'aria-label': 'Aiemmat paikat' },
     paikat.map(p => h('button', { type: 'button', class: 'siru', onclick: () => { missa.querySelector('input').value = p; m.muuta('missa', p); } }, p))));
   nayttoon(
@@ -1166,23 +1806,27 @@ async function nakymaPiste(t, pid){
 let katsoja = null;
 function avaaKatsoja(t, kuvaId){
   const kuvat = pisteetK(t.id).filter(p => p.kuva);
-  if (!kuvat.length) return;
-  katsoja = { t, kuvat, i: Math.max(0, kuvat.findIndex(p => p.kuva === kuvaId)) };
+  avaaKuvat({ nimi: nimiK(t), kuvat, i: Math.max(0, kuvat.findIndex(p => p.kuva === kuvaId)), kanta: KT });
+}
+/* k = { nimi, kuvat: [{ kuva, aika, teksti }], i, kanta } */
+function avaaKuvat(k){
+  if (!k.kuvat.length) return;
+  katsoja = k;
   $('katsoja').hidden = false;
   history.pushState({ katsoja: true }, '');
   naytaKuva();
   $('k-sulje').focus();
 }
 async function naytaKuva(){
-  const { t, kuvat, i } = katsoja, p = kuvat[i];
-  await pikkukuvat([p.kuva]).catch(() => {});
+  const { nimi, kuvat, i, kanta } = katsoja, p = kuvat[i];
+  await pikkukuvat([p.kuva], kanta).catch(() => {});
   if (katsoja?.kuvat[katsoja.i] !== p) return;
   $('k-kuva').src = pikkuUrl.get(p.kuva) || '';
-  $('k-kuva').alt = `${nimiK(t)}, kuva ${i + 1}/${kuvat.length}`;
+  $('k-kuva').alt = `${nimi}, kuva ${i + 1}/${kuvat.length}`;
   $('k-teksti').textContent = `${i + 1}/${kuvat.length} · ${paivanNimi(new Date(p.aika))}` + (p.teksti ? ' – ' + p.teksti : '');
   $('k-edel').disabled = i === 0;
   $('k-seur').disabled = i === kuvat.length - 1;
-  const u = await isoUrl(p.kuva).catch(() => null);
+  const u = await isoUrl(p.kuva, kanta).catch(() => null);
   if (u && katsoja?.kuvat[katsoja.i] === p) $('k-kuva').src = u;
 }
 function suljeKatsoja(){ katsoja = null; $('katsoja').hidden = true; $('k-kuva').removeAttribute('src'); }
@@ -1198,10 +1842,10 @@ document.addEventListener('keydown', e => {
 });
 $('k-jaa').onclick = async () => {
   if (!katsoja) return;
-  const { t, kuvat, i } = katsoja, p = kuvat[i];
+  const { nimi: otsikko, kuvat, i, kanta } = katsoja, p = kuvat[i];
   try {
-    const k = await haeK('isot', p.kuva), d = new Date(p.aika), pp = n => String(n).padStart(2, '0');
-    const nimi = `${nimiK(t).replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'kuva'} ${d.getFullYear()}-${pp(d.getMonth() + 1)}-${pp(d.getDate())}.jpg`;
+    const k = await kanta.hae('isot', p.kuva), d = new Date(p.aika), pp = n => String(n).padStart(2, '0');
+    const nimi = `${otsikko.replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'kuva'} ${d.getFullYear()}-${pp(d.getMonth() + 1)}-${pp(d.getDate())}.jpg`;
     await jaa(new File([k.data], nimi, { type: 'image/jpeg' }));
   } catch (e) { if (e?.name !== 'AbortError') ilmoita('Jakaminen ei onnistunut.'); }
 };
@@ -1260,15 +1904,7 @@ function naytaJatkoon(lista){
 
 /* Siivous: poistettujen töiden kuvat lähtevät vasta vuorokauden päästä (kumoamisen varalle) */
 async function siivoaK(){
-  const db = await kantaK();
-  const [tyot, pisteet, kuvat] = await new Promise((ok, virhe) => {
-    const t = db.transaction(['tyot', 'pisteet', 'kuvat']), tulos = [];
-    t.objectStore('tyot').getAll().onsuccess = e => { tulos[0] = e.target.result; };
-    t.objectStore('pisteet').getAll().onsuccess = e => { tulos[1] = e.target.result; };
-    t.objectStore('kuvat').getAllKeys().onsuccess = e => { tulos[2] = e.target.result; };
-    t.oncomplete = () => ok(tulos);
-    t.onerror = t.onabort = () => virhe(t.error);
-  });
+  const { tyot, pisteet, 'kuvat:avaimet': kuvat } = await KT.tilannekuva(['tyot', 'pisteet'], ['kuvat']);
   const raja = new Date(Date.now() - 864e5).toISOString();
   const poissa = new Set(tyot.filter(t => t.poistettu && t.muokattu < raja).map(t => t.id));
   const kaytossa = new Set(pisteet.filter(p => p.kuva && !poissa.has(p.tyo) && !(p.poistettu && p.muokattu < raja)).map(p => p.kuva));
@@ -1354,12 +1990,14 @@ async function vieKopio(){
       meta.push(tiedot);
       tiedostot.push({ nimi: `kuvat/${k.id}.jpg`, data: new Uint8Array(iso.data) }, { nimi: `kuvat/${k.id}-pieni.jpg`, data: new Uint8Array(pieni) });
     }
-    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta }, null, 2);
+    const missa = await missaKopioon(tiedostot);
+    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta, missa }, null, 2);
     tiedostot.unshift({ nimi: 'simon.json', data: new TextEncoder().encode(json) });
     await jaa(new File([teeZip(tiedostot)], nimi, { type: 'application/zip' }), () => {
       muisti.kirjoita('viety', nyt.toISOString());
       naytaEdellinen();
-      ilmoita(meta.length ? `Kopio viety, mukana ${kpl(meta.length, 'kuva', 'kuvaa')} 🛟` : 'Kopio viety 🛟');
+      const kuvia = meta.length + missa.kuvat.length;
+      ilmoita(kuvia ? `Kopio viety, mukana ${kpl(kuvia, 'kuva', 'kuvaa')} 🛟` : 'Kopio viety 🛟');
       if (naytetty === 'kesken') nayta().catch(() => {});
     });
   } catch (e) {
@@ -1368,6 +2006,21 @@ async function vieKopio(){
   } finally { vie = false; }
 }
 $('vie').onclick = vieKopio;
+async function missaKopioon(tiedostot){
+  const { tavarat, havainnot, laatikot, stash, kuvat } = await KM.tilannekuva(['tavarat', 'havainnot', 'laatikot', 'stash', 'kuvat']);
+  const poissa = new Set(tavarat.filter(t => t.poistettu).map(t => t.id));
+  const kaytossa = new Set([...tavarat.filter(t => !t.poistettu).map(t => t.kotiKuva), ...havainnot.filter(x => !x.poistettu && !poissa.has(x.tavara)).map(x => x.kuva),
+    ...laatikot.filter(l => !l.poistettu).map(l => l.kuva)].filter(Boolean));
+  const meta = [];
+  for (const k of kuvat.filter(k => kaytossa.has(k.id))){
+    const iso = await KM.hae('isot', k.id);
+    if (!iso) continue;
+    const { pieni, ...tiedot } = k;
+    meta.push(tiedot);
+    tiedostot.push({ nimi: `kuvat/${k.id}.jpg`, data: new Uint8Array(iso.data) }, { nimi: `kuvat/${k.id}-pieni.jpg`, data: new Uint8Array(pieni) });
+  }
+  return { tavarat, havainnot, laatikot, stash, kuvat: meta };
+}
 
 /* Tuo: lisää nykyisten joukkoon. Uudempi muokkaus voittaa, kuvia ei koskaan korvata. */
 const kelpoAika = s => typeof s === 'string' && !isNaN(Date.parse(s));
@@ -1388,6 +2041,40 @@ function siistiPiste(p){
     seuraava: tekstiK(p.seuraava), eka: p.eka === true, luotu: isoAika(p.luotu), muokattu: isoAika(p.muokattu), poistettu: p.poistettu === true };
 }
 const uudempi = (omat, r) => !omat.has(r.id) || r.muokattu > omat.get(r.id).muokattu;
+const aikaT = (v, oletus) => kelpoAika(v) ? isoAika(v) : oletus;
+const perus = r => ({ id: r.id, luotu: isoAika(r.luotu), muokattu: isoAika(r.muokattu), poistettu: r.poistettu === true });
+const SIISTI_M = {
+  tavarat: r => ({ ...perus(r), nimi: tekstiK(r.nimi), merkki: tekstiK(r.merkki).slice(0, 8) || '🛠️', koti: tekstiK(r.koti), kotiKuva: typeof r.kotiKuva === 'string' ? r.kotiKuva : null,
+    ohitetut: Array.isArray(r.ohitetut) ? r.ohitetut.filter(x => typeof x === 'string') : [] }),
+  havainnot: r => typeof r.tavara === 'string' && tekstiK(r.paikka).trim() ? ({ ...perus(r), tavara: r.tavara, tyyppi: r.tyyppi === 'laitoin' ? 'laitoin' : 'loytyi', paikka: r.paikka,
+    kuva: typeof r.kuva === 'string' ? r.kuva : null, aika: aikaT(r.aika, isoAika(r.luotu)) }) : null,
+  laatikot: r => ({ ...perus(r), tunnus: tekstiK(r.tunnus).trim() || 'B?', nimi: tekstiK(r.nimi), paikka: tekstiK(r.paikka), hakusanat: tekstiK(r.hakusanat),
+    kuva: typeof r.kuva === 'string' ? r.kuva : null, paikkaMuokattu: aikaT(r.paikkaMuokattu, null) }),
+  stash: r => typeof r.laatikko === 'string' && tekstiK(r.nimi).trim() ? ({ ...perus(r), nimi: r.nimi, laatikko: r.laatikko, huom: tekstiK(r.huom) }) : null,
+};
+async function tuoMissa(m, tiedostot, tulos){
+  const omat = await KM.tilannekuva(['tavarat', 'havainnot', 'laatikot', 'stash'], ['kuvat']);
+  const kSet = new Set(omat['kuvat:avaimet']), muutokset = { kuvat: [], isot: [] };
+  for (const [store, siisti] of Object.entries(SIISTI_M)){
+    const sis = Array.isArray(m[store]) ? m[store] : [], kartta = new Map(omat[store].map(x => [x.id, x]));
+    const ehjat = sis.filter(kelpaaK).map(siisti);
+    tulos.rikki += sis.length - ehjat.filter(Boolean).length;
+    muutokset[store] = ehjat.filter(r => r && uudempi(kartta, r));
+  }
+  for (const k of Array.isArray(m.kuvat) ? m.kuvat : []){
+    if (typeof k?.id !== 'string' || kSet.has(k.id)) continue;
+    const a = tiedostot?.get(k.id + '.jpg'), b = tiedostot?.get(k.id + '-pieni.jpg');
+    if (!a || !b){ tulos.kuvatta++; continue; }
+    const [iso, pieni] = await Promise.all([purettu(a), purettu(b)]);
+    muutokset.kuvat.push({ id: k.id, omistaja: tekstiK(k.omistaja), luotu: aikaT(k.luotu, nytISO()), tyyppi: 'image/jpeg',
+      leveys: Number(k.leveys) || 0, korkeus: Number(k.korkeus) || 0, pieni: pieni.slice().buffer });
+    muutokset.isot.push({ id: k.id, data: iso.slice().buffer });
+  }
+  await KM.kirjoita(muutokset);
+  tulos.laatikot = muutokset.laatikot.filter(x => !x.poistettu).length;
+  tulos.tavarat = muutokset.tavarat.filter(x => !x.poistettu).length + muutokset.stash.filter(x => !x.poistettu).length;
+  tulos.kuvat += muutokset.kuvat.length;
+}
 async function tuoKopio(data, tiedostot){
   const nykyiset = new Map((await kaikki()).map(r => [r.id, r]));
   const ehjat = data.loki.filter(kelpaa);
@@ -1398,7 +2085,7 @@ async function tuoKopio(data, tiedostot){
       ...(typeof r.alku === 'string' ? { alku: r.alku } : {}), ...(kelpoAika(r.tehty) ? { tehty: isoAika(r.tehty) } : {}),
       ...(typeof r.tyo === 'string' ? { tyo: r.tyo } : {}) }))
     .filter(r => uudempi(nykyiset, r));
-  const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0 };
+  const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0, laatikot: 0, tavarat: 0 };
   if (Array.isArray(data.tyot) || Array.isArray(data.pisteet)){
     const [omatT, omatP, omatK] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet'), avaimetK('kuvat')]);
     const tMap = new Map(omatT.map(x => [x.id, x])), pMap = new Map(omatP.map(x => [x.id, x])), kSet = new Set(omatK);
@@ -1420,6 +2107,7 @@ async function tuoKopio(data, tiedostot){
     tulos.tyot = tyot.filter(x => !x.poistettu).length;
     tulos.kuvat = kuvat.length;
   }
+  if (data.missa && typeof data.missa === 'object') await tuoMissa(data.missa, tiedostot, tulos);
   await talleta(loki);
   return tulos;
 }
@@ -1445,7 +2133,8 @@ $('tiedosto').onchange = async () => {
     for (const u of pikkuUrl.values()) URL.revokeObjectURL(u);
     pikkuUrl.clear();
     await nayta();
-    const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
+    const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.laatikot && kpl(t.laatikot, 'laatikko', 'laatikkoa'),
+      t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
     const huom = [t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
     ilmoita((osat.length ? 'Tuotu: ' + osat.join(', ') : 'Kaikki oli jo tallessa') + (huom ? '. ' + huom : ' 🛟'));
   } catch { ilmoita('Tuonti keskeytyi. Kokeile uudestaan: mitään ei kirjoiteta yli.'); }
@@ -1457,6 +2146,13 @@ $('lisaosa-kesken').onchange = e => {
   muisti.kirjoita(LISAOSA, e.target.checked ? '1' : '0');
   nayta().catch(() => {});
   ilmoita(e.target.checked ? 'Keskeneräiset työt näkyvät taas 🎨' : 'Lisäosa piilotettu. Työt pysyvät tallessa.');
+};
+
+$('lisaosa-missa').checked = missaPaalla();
+$('lisaosa-missa').onchange = e => {
+  muisti.kirjoita(LISAOSA_M, e.target.checked ? '1' : '0');
+  nayta().catch(() => {});
+  ilmoita(e.target.checked ? 'Missä on? näkyy taas 🔍' : 'Lisäosa piilotettu. Tavarat ja laatikot pysyvät tallessa.');
 };
 
 /* Kirjoittaessa alapalkki väistyy */
@@ -1477,10 +2173,11 @@ naytaEdellinen();
 window.addEventListener('hashchange', () => { siirtoja++; nayta().catch(() => {}); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ muokkain?.flush().catch(() => {}); return; }
-  if (naytetty === '' || naytetty === 'kesken') nayta().catch(() => {});
+  if (naytetty === '' || naytetty === 'kesken' || naytetty === 'missa') nayta().catch(() => {});
 });
 nayta().catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
 setTimeout(() => siivoaK().catch(() => {}), 4000);
+setTimeout(() => siivoaM().catch(() => {}), 6000);
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 </script>
 </body>
