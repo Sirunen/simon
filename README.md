@@ -18,3 +18,7 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
   - `simon` → `loki`: Nyt-näkymän kirjaukset.
   - `simon-tyot` → `tyot`, `pisteet` (tallennuspisteet), `kuvat` (pikkukuva 640 px) ja `isot` (2048 px). Lisäosalla on oma kanta, joten se ei koske lokiin.
 - Jokaisella rivillä on UUID, `muokattu`-aikaleima ja poisto pelkkänä merkintänä, jotta synkronointi on myöhemmin helppo lisätä.
+
+---
+
+© 2026 Sirunen. Kaikki oikeudet pidätetään.
