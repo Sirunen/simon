@@ -16,82 +16,84 @@
 --sammal:#6F9A4E;--sammal-tumma:#4C6E35;--kulta-teksti:#7A5A10;--yo:#22324F;--vaneri:#EFE6D6;
 --otsikko:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
 *{box-sizing:border-box}
-html{color-scheme:light;background:var(--pohja)}
-body{margin:0 auto;max-width:560px;min-height:100vh;background:var(--pohja);color:var(--teksti);font:17px/1.45 system-ui,sans-serif;
+html{color-scheme:light;background:var(--pohja);font-size:17px}
+/* iPhonen tekstikoko (BETA-022): perusfontti järjestelmän koosta, muut koot rem-yksiköinä suhteessa siihen */
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+body{margin:0 auto;max-width:560px;min-height:100vh;background:var(--pohja);color:var(--teksti);font:1rem/1.45 system-ui,sans-serif;
 padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1,h2,button{font-family:var(--otsikko)}
 .tyonimi,.tyokortti .nimi,.nyt .asia,.seuraava .asia,.jatkoon .asia{-webkit-hyphens:auto;hyphens:auto}
-h1{font-size:30px;margin:0 0 12px}
+h1{font-size:1.765rem;margin:0 0 12px}
 h1:focus{outline:none}
-h2{font-size:17px;margin:24px 0 8px;color:var(--toissijainen)}
+h2{font-size:1rem;margin:24px 0 8px;color:var(--toissijainen)}
 p{margin:0 0 12px}
 button{min-height:44px;cursor:pointer;touch-action:manipulation;color:inherit}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #22324F;outline-offset:2px}
 [hidden]{display:none!important}
 label{display:block;font-weight:600;margin-bottom:8px}
-textarea{width:100%;min-height:112px;padding:14px;font:inherit;font-size:18px;color:inherit;background:var(--kortti);border:2px solid var(--reuna);border-radius:16px;resize:vertical}
-.vihje{background:#fff;border:2px solid var(--reuna);border-radius:16px;padding:14px;margin-bottom:16px;font-size:16px}
+textarea{width:100%;min-height:112px;padding:14px;font:inherit;font-size:1.059rem;color:inherit;background:var(--kortti);border:2px solid var(--reuna);border-radius:16px;resize:vertical}
+.vihje{background:#fff;border:2px solid var(--reuna);border-radius:16px;padding:14px;margin-bottom:16px;font-size:0.941rem}
 .vihje p:last-child{margin:0}
 ul{list-style:none;margin:0;padding:0}
 li{background:var(--kortti);border:1px solid var(--reuna);border-radius:14px;margin-bottom:8px}
 .sisalto{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:14px;padding:10px 14px;-webkit-user-select:text;user-select:text;color:inherit;text-decoration:none}
-.sisalto .aika{display:block;font-size:14px;color:var(--toissijainen)}
+.sisalto .aika{display:block;font-size:0.824rem;color:var(--toissijainen)}
 .sisalto .kirjaus{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 .toimet{display:flex;flex-wrap:wrap;gap:10px;padding:0 14px 12px}
-.toimet button{border:2px solid var(--reuna);border-radius:12px;background:none;font-size:16px;font-weight:700;padding:0 16px}
+.toimet button{border:2px solid var(--reuna);border-radius:12px;background:none;font-size:0.941rem;font-weight:700;padding:0 16px}
 .nyt{background:#fff;border:2px solid var(--reuna);border-radius:20px;padding:18px 16px;margin-bottom:28px}
 .nyt .otsake,.seuraava .otsake{margin:0 0 6px;font-weight:600;color:var(--toissijainen)}
-.nyt .asia,.seuraava .asia{font:700 26px/1.25 var(--otsikko);margin:0 0 6px;overflow-wrap:anywhere}
+.nyt .asia,.seuraava .asia{font:700 1.529rem/1.25 var(--otsikko);margin:0 0 6px;overflow-wrap:anywhere}
 .nyt .asia:focus{outline:none}
 .nyt .iso{margin:0;color:var(--toissijainen);overflow-wrap:anywhere}
-.paa{width:100%;min-height:60px;margin-top:14px;font-size:22px;font-weight:700;color:#fff;background:var(--toiminto);border:0;border-bottom:5px solid var(--toiminto-reuna);border-radius:18px}
-.toinen{width:100%;min-height:52px;margin-top:12px;font-size:18px;font-weight:700;background:#fff;border:2px solid var(--toiminto-reuna);color:var(--toiminto-reuna);border-radius:16px}
+.paa{width:100%;min-height:60px;margin-top:14px;font-size:1.294rem;font-weight:700;color:#fff;background:var(--toiminto);border:0;border-bottom:5px solid var(--toiminto-reuna);border-radius:18px}
+.toinen{width:100%;min-height:52px;margin-top:12px;font-size:1.059rem;font-weight:700;background:#fff;border:2px solid var(--toiminto-reuna);color:var(--toiminto-reuna);border-radius:16px}
 .nyt .rivi{margin:12px 0 0}
-input[type=text],input[type=search]{width:100%;min-height:52px;padding:10px 14px;font:inherit;font-size:18px;color:inherit;background:#fff;border:2px solid var(--reuna);border-radius:14px}
+input[type=text],input[type=search]{width:100%;min-height:52px;padding:10px 14px;font:inherit;font-size:1.059rem;color:inherit;background:#fff;border:2px solid var(--reuna);border-radius:14px}
 #pilko label{margin-top:16px}
 details{margin-top:20px;border-top:2px solid var(--reuna);padding-top:8px}
 summary{min-height:44px;padding:10px 0;font-family:var(--otsikko);font-weight:700;cursor:pointer}
 .rivi{display:flex;gap:10px;margin-bottom:12px}
-.rivi button{flex:1;font-size:17px;font-weight:700;background:#fff;border:2px solid var(--reuna);border-radius:14px}
-.pieni{font-size:15px;color:var(--toissijainen)}
+.rivi button{flex:1;font-size:1rem;font-weight:700;background:#fff;border:2px solid var(--reuna);border-radius:14px}
+.pieni{font-size:0.882rem;color:var(--toissijainen)}
 #ilmoitus{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--teksti);color:#fff;border-radius:16px;padding:8px 8px 8px 18px;min-height:56px}
 #ilmoitus span{flex:1}
-#kumoa{border:0;border-radius:12px;background:#F2C14E;color:var(--teksti);font-size:16px;font-weight:700;padding:0 18px}
+#kumoa{border:0;border-radius:12px;background:#F2C14E;color:var(--teksti);font-size:0.941rem;font-weight:700;padding:0 18px}
 
 /* Alapalkki: näkyy, kun lisäosa on päällä. Piiloon kirjoittaessa, ettei se kellu näppäimistön päällä. */
 body.navi{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #navi{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#fff;border-top:2px solid var(--reuna);padding-bottom:env(safe-area-inset-bottom)}
-#navi a{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;margin-top:-2px;padding:4px 2px;border-top:4px solid transparent;font:700 14px/1.1 var(--otsikko);color:var(--toissijainen);text-decoration:none;text-align:center}
-#navi .ikoni{font-size:22px;line-height:1}
+#navi a{flex:1;min-width:0;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;margin-top:-2px;padding:4px 2px;border-top:4px solid transparent;font:700 0.824rem/1.1 var(--otsikko);color:var(--toissijainen);text-decoration:none;text-align:center}
+#navi .ikoni{font-size:1.294rem;line-height:1}
 #navi a[aria-current=page]{color:var(--toiminto-reuna);border-top-color:var(--toiminto)}
 body.kirjoittaa #navi{display:none}
 body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(76px + env(safe-area-inset-bottom))}
 
 /* Keskeneräiset työt */
-.paluu{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:0 16px 0 12px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font:700 16px var(--otsikko);color:var(--teksti);text-decoration:none}
+.paluu{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;padding:0 16px 0 12px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font:700 0.941rem var(--otsikko);color:var(--teksti);text-decoration:none}
 .lisaa-rivi{margin-top:12px}
 .sirut{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.siru{min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:22px;font:600 16px var(--otsikko)}
+.siru{min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:22px;font:600 0.941rem var(--otsikko)}
 .siru[aria-pressed=true]{background:var(--sammal-tumma);border-color:var(--sammal-tumma);color:#fff}
 .haku{margin:0 0 14px}
 .ruudukko{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ruudukko>li{background:none;border:0;border-radius:0;margin:0}
 .tyokortti{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--reuna);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none}
 .tyokortti img,.tyokortti .eikuvaa{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--vaneri)}
-.tyokortti .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:48px}
-.tyokortti .nimi{padding:8px 12px 0;font:700 16px/1.3 var(--otsikko);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tyokortti .tila{padding:2px 12px 10px;font-size:14px;color:var(--toissijainen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tyokortti .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:2.824rem}
+.tyokortti .nimi{padding:8px 12px 0;font:700 0.941rem/1.3 var(--otsikko);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tyokortti .tila{padding:2px 12px 10px;font-size:0.824rem;color:var(--toissijainen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turva{margin-top:28px;padding:14px;background:#fff;border:2px dashed var(--reuna);border-radius:16px}
-.turva p{margin:0;font-size:16px}
+.turva p{margin:0;font-size:0.941rem}
 .kansi{display:block;width:100%;padding:0;margin:0 0 14px;border:0;border-radius:18px;overflow:hidden;background:var(--vaneri)}
 .kansi img{display:block;width:100%;max-height:56vh;object-fit:contain}
-.tyonimi{font-size:28px;margin-bottom:4px;overflow-wrap:anywhere}
+.tyonimi{font-size:1.647rem;margin-bottom:4px;overflow-wrap:anywhere}
 .meta{margin:0;color:var(--toissijainen)}
 .polku{display:flex;gap:4px;margin:10px 0 14px}
 .polku span{flex:1;height:8px;border-radius:4px;background:var(--reuna)}
 .polku span.on{background:var(--sammal)}
-.pilleri{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:14px;font-weight:700;font-size:16px}
+.pilleri{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:14px;font-weight:700;font-size:0.941rem}
 .pilleri.jatkoon{background:#E4EFD9;color:var(--sammal-tumma)}
 .pilleri.odottaa{background:#DCEBF3;color:var(--yo)}
 .pilleri.lepaa{background:var(--vaneri);color:var(--toissijainen)}
@@ -100,8 +102,8 @@ body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(76px + env(safe-area-inset-bott
 .seuraava .rivi{margin:12px 0 0}
 .seuraava .rivi button:first-child:not(:only-child){flex:1.6}
 .toiminnot{display:grid;gap:10px;margin:14px 0 0}
-.toiminnot button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:6px 6px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:16px;font-weight:700;line-height:1.15}
-.toiminnot .ikoni{font-size:22px;line-height:1}
+.toiminnot button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:6px 6px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:0.941rem;font-weight:700;line-height:1.15}
+.toiminnot .ikoni{font-size:1.294rem;line-height:1}
 .paneeli{margin-top:12px;padding:14px;background:#fff;border:2px solid var(--reuna);border-radius:16px}
 .paneeli .otsake{margin:0 0 8px;font-weight:700}
 .tiedot{margin:0 0 4px}
@@ -114,7 +116,7 @@ body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(76px + env(safe-area-inset-bott
 .ennen-nyt{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:0 0 14px}
 .ennen-nyt button{display:flex;flex-direction:column;justify-content:flex-start;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
 .ennen-nyt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--vaneri)}
-.ennen-nyt span{display:block;margin-top:4px;font-size:14px;color:var(--toissijainen)}
+.ennen-nyt span{display:block;margin-top:4px;font-size:0.824rem;color:var(--toissijainen)}
 .kenttarivi{margin:0 0 18px}
 textarea.matala{min-height:76px}
 .esikatselu{display:flex;align-items:center;gap:14px;margin:0 0 18px}
@@ -124,59 +126,59 @@ textarea.matala{min-height:76px}
 .poista-linkki{display:block;margin:28px 0 0;padding:0 4px;background:none;border:0;font-weight:700;color:#7E1F0E;text-decoration:underline}
 .jatkoon{display:block;margin:20px 0;padding:14px 16px;background:#E4EFD9;border-radius:16px;color:var(--teksti);text-decoration:none}
 .jatkoon .otsake{display:block;font-weight:700;color:var(--sammal-tumma)}
-.jatkoon .asia{display:block;font:700 19px/1.3 var(--otsikko);overflow-wrap:anywhere}
+.jatkoon .asia{display:block;font:700 1.118rem/1.3 var(--otsikko);overflow-wrap:anywhere}
 .kytkin{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700}
 .kytkin input{width:26px;height:26px;margin:0;accent-color:var(--sammal-tumma)}
 /* Missä on? */
 .piilo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .arki{display:flex;align-items:center;gap:6px}
 .arki-tieto{flex:1;min-width:0}
-.etsi-nappi{flex:none;margin:8px 8px 8px 0;padding:0 14px;background:#fff;border:2px solid var(--toiminto-reuna);border-radius:14px;color:var(--toiminto-reuna);font-size:16px;font-weight:700}
+.etsi-nappi{flex:none;margin:8px 8px 8px 0;padding:0 14px;background:#fff;border:2px solid var(--toiminto-reuna);border-radius:14px;color:var(--toiminto-reuna);font-size:0.941rem;font-weight:700}
 .laatikot li{overflow:hidden}
 .laatikko-rivi{display:flex;align-items:center;gap:12px;padding:10px;color:inherit;text-decoration:none}
 .laatikko-rivi img,.laatikko-rivi .eikuvaa{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--vaneri)}
-.laatikko-rivi .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:32px}
+.laatikko-rivi .eikuvaa{display:flex;align-items:center;justify-content:center;font-size:1.882rem}
 .laatikko-teksti{min-width:0}
 .laatikko-teksti .kirjaus{display:block;font-weight:600;overflow-wrap:anywhere}
-.laatikko-teksti .aika{display:block;font-size:14px;color:var(--toissijainen)}
-.tunnus{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--yo);color:#fff;font:700 14px var(--otsikko);letter-spacing:.04em}
+.laatikko-teksti .aika{display:block;font-size:0.824rem;color:var(--toissijainen)}
+.tunnus{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--yo);color:#fff;font:700 0.824rem var(--otsikko);letter-spacing:.04em}
 .pieni-kansi img{max-height:34vh;object-fit:cover}
 .etsi-kuva{display:block;width:100%;max-height:34vh;object-fit:cover;border-radius:14px;margin:4px 0 10px;background:var(--vaneri)}
-.siru.merkki{min-width:48px;padding:0 10px;font-size:20px}
+.siru.merkki{min-width:48px;padding:0 10px;font-size:1.176rem}
 .lisaa-kentta{display:flex;gap:8px}
 .lisaa-kentta input{flex:1;min-width:0}
-.lisaa-kentta button{flex:none;padding:0 18px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:17px;font-weight:700}
+.lisaa-kentta button{flex:none;padding:0 18px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:1rem;font-weight:700}
 .varoitus{margin:8px 0 0;color:#7E1F0E;font-weight:600}
 /* Kuormasää */
 #saa{margin:0 0 16px}
 #saa .otsake{margin:0 0 8px;font-weight:600;color:var(--toissijainen)}
 .saat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px}
-.saa-nappi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:80px;padding:8px 2px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font:700 15px/1.15 var(--otsikko)}
-.saa-nappi .ikoni{font-size:26px;line-height:1}
-.saa-nappi .kuvaus{font:500 12px/1.2 system-ui,sans-serif;color:var(--toissijainen);text-align:center}
+.saa-nappi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:80px;padding:8px 2px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font:700 0.882rem/1.15 var(--otsikko)}
+.saa-nappi .ikoni{font-size:1.529rem;line-height:1}
+.saa-nappi .kuvaus{font:500 0.706rem/1.2 system-ui,sans-serif;color:var(--toissijainen);text-align:center}
 .saa-nappi[aria-pressed=true]{border-color:var(--yo);background:#DCEBF3}
-.saa-valittu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:22px;font:700 16px var(--otsikko)}
-.saa-valittu .ikoni{font-size:20px}
-.saa-valittu .vaihda{font:500 14px system-ui,sans-serif;color:var(--toissijainen);text-decoration:underline}
+.saa-valittu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:22px;font:700 0.941rem var(--otsikko)}
+.saa-valittu .ikoni{font-size:1.176rem}
+.saa-valittu .vaihda{font:500 0.824rem system-ui,sans-serif;color:var(--toissijainen);text-decoration:underline}
 .saa-vinkki{margin:8px 0 0}
-.linkki{display:block;min-height:44px;margin:10px 0 0;padding:0 4px;background:none;border:0;font-size:16px;font-weight:700;color:var(--toissijainen);text-decoration:underline}
+.linkki{display:block;min-height:44px;margin:10px 0 0;padding:0 4px;background:none;border:0;font-size:0.941rem;font-weight:700;color:var(--toissijainen);text-decoration:underline}
 #myrsky{background:#E9EEF5;border-color:#C9D4E3}
 #myrsky .paluu{margin:4px 0 12px}
 .turva-kortti{margin:20px 0;padding:14px 16px;background:#fff;border:2px dashed var(--reuna);border-radius:16px}
 .turva-kortti .otsake{margin:0 0 6px;font-weight:700}
 .turva-kortti .toinen{margin-top:4px}
-.palaute-nappi{display:block;min-height:44px;margin:24px 0 0;padding:0 16px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:16px;font-weight:700}
+.palaute-nappi{display:block;min-height:44px;margin:24px 0 0;padding:0 16px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-size:0.941rem;font-weight:700}
 #palaute{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,36,32,.45)}
 .palaute-ikkuna{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--pohja);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .palaute-yla{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.palaute-yla h2{margin:0;font-size:22px;color:var(--teksti)}
+.palaute-yla h2{margin:0;font-size:1.294rem;color:var(--teksti)}
 .palaute-yla .sulje{padding:0 14px;background:#fff;border:2px solid var(--reuna);border-radius:14px;font-weight:700}
 /* Mitä syödään? */
 .valinnat{display:grid;gap:10px;margin-top:8px}
 .valinnat button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;min-height:60px;padding:10px 16px;text-align:left;background:#fff;border:2px solid var(--reuna);border-radius:16px}
-.valinnat .ikoni{grid-row:span 2;font-size:28px;line-height:1}
-.valinnat .nimi{font:700 19px var(--otsikko)}
-.valinnat .kuvaus{font-size:14px;color:var(--toissijainen)}
+.valinnat .ikoni{grid-row:span 2;font-size:1.647rem;line-height:1}
+.valinnat .nimi{font:700 1.118rem var(--otsikko)}
+.valinnat .kuvaus{font-size:0.824rem;color:var(--toissijainen)}
 li.piilossa{opacity:.6}
 .muokkaus{padding:10px 14px 12px}
 .muokkaus label{margin:6px 0 4px;font-weight:600}
@@ -184,14 +186,14 @@ li.piilossa{opacity:.6}
 /* Aloitus */
 #aloitus{position:fixed;inset:0;z-index:15;overflow:auto;background:var(--pohja);padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .aloitus-sisus{max-width:528px;margin:0 auto}
-.iso-merkki{font-size:56px;line-height:1;margin:0 0 12px}
+.iso-merkki{font-size:3.294rem;line-height:1;margin:0 0 12px}
 ol.askeleet{margin:18px 0;padding-left:26px}
-ol.askeleet li{background:none;border:0;border-radius:0;margin:0 0 12px;font-size:18px}
+ol.askeleet li{background:none;border:0;border-radius:0;margin:0 0 12px;font-size:1.059rem}
 .lisaosa-kortit{display:grid;gap:10px;margin:16px 0}
 .lisaosa-kortti{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:14px;text-align:left;background:#fff;border:2px solid var(--reuna);border-radius:16px}
-.lisaosa-kortti .ikoni{grid-row:span 2;font-size:30px;line-height:1}
-.lisaosa-kortti .nimi{font:700 18px var(--otsikko)}
-.lisaosa-kortti .kuvaus{font-size:15px;line-height:1.35;color:var(--toissijainen)}
+.lisaosa-kortti .ikoni{grid-row:span 2;font-size:1.765rem;line-height:1}
+.lisaosa-kortti .nimi{font:700 1.059rem var(--otsikko)}
+.lisaosa-kortti .kuvaus{font-size:0.882rem;line-height:1.35;color:var(--toissijainen)}
 .lisaosa-kortti[aria-pressed=true]{border-color:var(--sammal-tumma);background:#E4EFD9;box-shadow:inset 0 0 0 1px var(--sammal-tumma)}
 .lisaosa-kortti[aria-pressed=true] .nimi::after{content:' ✓';color:var(--sammal-tumma)}
 body.aloitus-auki #navi,body.aloitus-auki #ilmoitus{display:none}
@@ -200,13 +202,13 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
 .katsoja-palkki{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .katsoja-palkki.yla{justify-content:space-between}
 #k-kuva{flex:1;min-height:0;width:100%;object-fit:contain}
-#katsoja button{min-height:48px;padding:0 16px;background:#2B2420;border:2px solid #5A4D44;border-radius:14px;color:#fff;font:700 17px var(--otsikko)}
-#k-teksti{flex:1;margin:0;max-height:30vh;overflow:auto;font-size:15px;color:#E8DCC6;overflow-wrap:anywhere}
+#katsoja button{min-height:48px;padding:0 16px;background:#2B2420;border:2px solid #5A4D44;border-radius:14px;color:#fff;font:700 1rem var(--otsikko)}
+#k-teksti{flex:1;margin:0;max-height:30vh;overflow:auto;font-size:0.882rem;color:#E8DCC6;overflow-wrap:anywhere}
 /* 0.6.2: › vie paikkaan, ⋯ avaa valinnat (BETA-014) */
 .sisalto{position:relative}
 a.sisalto,button.sisalto[aria-expanded]{padding-right:42px}
-a.sisalto::after,button.sisalto[aria-expanded]::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:900 22px/1 var(--otsikko);color:var(--toissijainen)}
-a.sisalto::after{content:'›';font-size:26px;color:var(--toiminto-reuna)}
+a.sisalto::after,button.sisalto[aria-expanded]::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:900 1.294rem/1 var(--otsikko);color:var(--toissijainen)}
+a.sisalto::after{content:'›';font-size:1.529rem;color:var(--toiminto-reuna)}
 button.sisalto[aria-expanded]::after{content:'⋯'}
 .merkit{margin:10px 0 0;text-align:center}
 /* Osion näkyvyys: Näkyy / Pienennetty / Piilossa (BETA-015) */
@@ -226,15 +228,15 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 .kopio-kehys:has(> [hidden]){display:none}
 .lisaa-kentta>.kopio-kehys{flex:1;min-width:0}
 .kopio-kehys>input,.kopio-kehys>textarea{padding-right:56px}
-.kopio-nappi{position:absolute;right:4px;bottom:4px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--pohja);font-size:20px;line-height:1}
+.kopio-nappi{position:absolute;right:4px;bottom:4px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--pohja);font-size:1.176rem;line-height:1}
 .kopio-kehys.tyhja .kopio-nappi{display:none}
 /* Haun tyhjennys (BETA-011) */
 .hakukentta{position:relative}
 .hakukentta input{padding-right:56px}
 .hakukentta input::-webkit-search-cancel-button{display:none}
-.tyhjenna{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--pohja);font:700 22px/1 var(--otsikko);color:var(--teksti)}
+.tyhjenna{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--pohja);font:700 1.294rem/1 var(--otsikko);color:var(--teksti)}
 /* Kokkaustila */
-.kokkaus .asia{font-size:30px}
+.kokkaus .asia{font-size:1.765rem}
 .keraa{margin:4px 0 0}
 .keraa li{padding:0 14px}
 .keraa .kytkin{margin:0;padding:6px 0;font-weight:600}
@@ -242,6 +244,35 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 .edistys{display:flex;gap:4px;margin:0 0 12px}
 .edistys span{flex:1;height:8px;border-radius:4px;background:var(--reuna)}
 .edistys span.on{background:var(--sammal)}
+/* 0.6.3: Ostoslista ja Kaupassa-tila (BETA-027) */
+#ostokset .lahde{display:block;font-size:0.824rem;color:var(--toissijainen)}
+.ostos-toiminnot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:4px 0 8px}
+.ostos-toiminnot button,.ostos-toiminnot a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font:700 1rem var(--otsikko);text-decoration:none}
+.ostos-toiminnot button{background:#fff;border:2px solid var(--reuna)}
+.ostos-toiminnot a{background:var(--teksti);color:#fff}
+.ostos-lisaa{margin:0 0 10px}
+.ostos-lisaa[hidden]{display:none}
+.kauppa-lista{margin:14px 0 12px;background:#fff;border:1px solid var(--reuna);border-radius:18px;overflow:hidden}
+.kauppa-lista li{margin:0;border:0;border-bottom:2px solid var(--pohja);border-radius:0}
+.kauppa-lista li:last-child{border-bottom:0}
+.kauppa-rivi{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 16px;background:#fff;border:0;text-align:left;font:800 1.118rem/1.3 var(--otsikko);color:var(--teksti)}
+.kauppa-rivi .ruksi{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:3px solid #8A7660;border-radius:50%;color:#fff;font-size:1.059rem}
+.kauppa-rivi .nimi{flex:1;min-width:0;overflow-wrap:anywhere}
+.kauppa-rivi .tila{font:700 0.824rem system-ui,sans-serif;color:var(--sammal-tumma)}
+.kauppa-rivi[aria-checked=true]{background:#F3F7EF;color:var(--toissijainen)}
+.kauppa-rivi[aria-checked=true] .nimi{text-decoration:line-through;font-weight:700}
+.kauppa-rivi[aria-checked=true] .ruksi{background:var(--sammal-tumma);border-color:var(--sammal-tumma)}
+.kauppa-tyhja{margin:14px 0;padding:18px 16px;background:#fff;border:2px dashed var(--reuna);border-radius:16px}
+/* Alaikkuna (Söin, laatikon poisto) */
+#arkki{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,36,32,.45)}
+#arkki[hidden]{display:none}
+.arkki-ikkuna{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--pohja);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.arkki-ikkuna .palaute-yla{margin-bottom:6px}
+.arkki-ikkuna .otsake{margin:12px 0 6px;font-weight:700}
+.aika-kentta{display:flex;align-items:center;gap:10px;margin:4px 0 0}
+.aika-kentta label{margin:0}
+.aika-kentta input{min-height:48px;padding:0 12px;font:inherit;font-size:1.059rem;font-weight:700;color:inherit;background:#fff;border:2px solid var(--reuna);border-radius:12px}
+.vaara{width:100%;min-height:56px;margin-top:14px;font-size:1.118rem;font-weight:700;color:#fff;background:#9C2A14;border:0;border-bottom:4px solid #6E1C0C;border-radius:16px}
 </style>
 </head>
 <body>
@@ -250,6 +281,8 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
   <h1>Simon</h1>
 
   <section id="saa" aria-label="Kuormasää"></section>
+
+  <a id="kokkaus-jatka" class="jatkoon" href="#syo" hidden></a>
 
   <div class="vihje" id="asennus" hidden>
     <p><strong>Lisää Simon ensin kotinäytölle.</strong></p>
@@ -288,15 +321,16 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 
   <a id="jatkoon" class="jatkoon" href="#kesken" hidden></a>
   <details id="tanaan"><summary></summary><ul></ul><p class="pieni merkit"><span aria-hidden="true">›</span> vie paikkaan · <span aria-hidden="true">⋯</span> avaa valinnat</p><div class="osio-asetus"></div></details>
-  <section id="turva" class="turva-kortti" aria-label="Turvapiste" hidden></section>
+  <details id="ostokset"><summary></summary><ul></ul><form class="ostos-lisaa" hidden><label for="ostos-uusi" class="piilo">Mitä pitää ostaa?</label><div class="lisaa-kentta"><input type="text" id="ostos-uusi" autocomplete="off" enterkeyhint="done" placeholder="Esim. maitoa"><button type="submit">Lisää</button></div></form><div class="ostos-toiminnot"><button type="button" id="ostos-lisaa-nappi">+ Lisää</button><a href="#kauppa">Kaupassa →</a></div><div class="osio-asetus"></div></details>
+  <section id="turva" class="turva-kortti" aria-label="Turvakopio" hidden></section>
   <details id="odottaa"><summary></summary><ul></ul><div class="osio-asetus"></div></details>
   <details id="aiemmat"><summary></summary><ul></ul></details>
 
   <button type="button" class="palaute-nappi" id="palaute-nyt">💬 Palaute tiimille</button>
 
   <details id="turvapiste">
-    <summary>🛟 Turvapiste</summary>
-    <p>Kirjaukset, työt, tavarat ja ruoat kuvineen ovat vain tässä puhelimessa. Turvapiste kokoaa ne yhteen tiedostoon, jonka voit tallentaa esimerkiksi Tiedostoihin. Jos Simon poistuu kotinäytöltä tai puhelin vaihtuu, Tuo palauttaa kaiken.</p>
+    <summary>🛟 Turvakopio</summary>
+    <p>Kirjaukset, työt, tavarat, ruoat ja ostoslista kuvineen ovat vain tässä puhelimessa. Turvakopio kokoaa ne yhteen tiedostoon, jonka voit tallentaa esimerkiksi Tiedostoihin. Jos Simon poistuu kotinäytöltä tai puhelin vaihtuu, Tuo palauttaa kaiken.</p>
     <div class="rivi">
       <button type="button" id="vie">🛟 Tallenna</button>
       <button type="button" id="tuo">Tuo</button>
@@ -304,7 +338,7 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni" id="versio">Versio 0.6.2</p>
+    <p class="pieni" id="versio">Versio 0.6.3</p>
   </details>
 
   <details id="osiot">
@@ -330,6 +364,8 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 
 <main id="syo-nakyma" hidden></main>
 
+<main id="kauppa-nakyma" hidden></main>
+
 <nav id="navi" aria-label="Näkymät" hidden>
   <a href="#" id="navi-nyt"><span class="ikoni" aria-hidden="true">👣</span>Nyt</a>
   <a href="#kesken" id="navi-kesken" aria-label="Keskeneräiset työt"><span class="ikoni" aria-hidden="true">🎨</span>Kesken</a>
@@ -339,6 +375,7 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 
 <div id="palaute" role="dialog" aria-modal="true" aria-labelledby="p-otsikko" hidden></div>
 <section id="aloitus" aria-label="Tervetuloa" hidden></section>
+<div id="arkki" role="dialog" aria-modal="true" aria-labelledby="a-otsikko" hidden></div>
 
 <div id="katsoja" role="dialog" aria-modal="true" aria-label="Kuva" hidden>
   <div class="katsoja-palkki yla">
@@ -360,7 +397,7 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const MUOTO = 4; // varmuuskopion versionumero. 3 = myös työt ja kuvat (zip), 4 = myös Missä on? -tavarat ja laatikot
+const MUOTO = 4; // varmuuskopion versionumero. 3 = myös työt ja kuvat (zip), 4 = myös Missä on? -tavarat ja laatikot. 0.6.3:n ostoslista (ostos) on lisäkenttä, jonka vanhempi Simon ohittaa.
 
 /* Pienet muistettavat (luonnos, edellinen vienti, lisäosat). Saa puuttua. */
 const muisti = {
@@ -544,7 +581,7 @@ function ryhma(id, nimi, rivit){
 }
 
 /* Osion näkyvyys: Näkyy (auki) / Pienennetty (yksi rivi) / Piilossa (BETA-015) */
-const OSIOT = { tanaan: ['Tein tänään', 'auki'], odottaa: ['Odottaa vuoroaan', 'pieni'] };
+const OSIOT = { tanaan: ['Tein tänään', 'auki'], ostokset: ['Ostettavat', 'auki'], odottaa: ['Odottaa vuoroaan', 'pieni'] };
 const OSIO_TILAT = [['auki', 'Näkyy'], ['pieni', 'Pienennetty'], ['piilo', 'Piilossa']];
 const osioTila = id => { const v = muisti.lue('osio.' + id); return OSIO_TILAT.some(t => t[0] === v) ? v : OSIOT[id][1]; };
 const sovellettu = new Map();
@@ -629,19 +666,15 @@ async function suunnitelmaMuuttui(r, jatko = {}){
   let uusi = null, viesti;
   if (jatko.siirra){ rivit.push({ ...r, siirto: paivanPaasta(1), muokattu: nyt }); viesti = 'Siirretty huomiselle 📅'; }
   else { rivit.push({ ...r, tila: 'muuttui', muuttui: nyt, muokattu: nyt }); viesti = 'Kuitattu: suunnitelma muuttui'; }
-  if (jatko.osta){
-    const jono = (await kaikki()).filter(x => !x.poistettu && x.tila === 'odottaa').map(x => x.jono);
-    uusi = { id: crypto.randomUUID(), teksti: '🛒 Osta: ' + jatko.osta, tila: 'odottaa', jono: Math.max(Date.now(), ...jono) + 1, luotu: nyt, muokattu: nyt, poistettu: false };
-    rivit.push(uusi);
-    viesti = `Listalla: Osta ${jatko.osta} 🛒`;
-  }
   try {
     await talleta(rivit);
+    if (jatko.osta){ uusi = await lisaaOstoksiin([jatko.osta], 'suunnitelma muuttui', { hiljaa: true }); viesti = `Ostoslistalla: ${jatko.osta} 🛒`; }
     nollaaOhitukset();
     await piirra();
   } catch { return ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
   const kumoa = async () => {
-    await talleta([{ ...r, muokattu: nytISO() }, ...(uusi ? [{ ...uusi, poistettu: true, muokattu: nytISO() }] : [])]);
+    await talleta([{ ...r, muokattu: nytISO() }]);
+    if (uusi?.uudet.length) await KS.kirjoita({ ostokset: uusi.uudet.map(u => ({ ...u, poistettu: true, muokattu: nytISO() })) });
     await piirra();
   };
   if (jatko.tilalle){
@@ -657,14 +690,14 @@ function muuttuiPaneeli(r){
     e.preventDefault();
     const v = syote.value.trim();
     if (v) suunnitelmaMuuttui(r, { osta: v }); else syote.focus();
-  } }, h('label', {}, 'Mitä pitää ostaa?'), syote, h('button', { type: 'submit', class: 'toinen' }, 'Lisää listaan'));
+  } }, h('label', {}, 'Mitä pitää ostaa?'), syote, h('button', { type: 'submit', class: 'toinen' }, 'Lisää ostoslistalle'));
   const valinta = (ikoni, nimi, kuvaus, f) => h('button', { type: 'button', onclick: f },
     h('span', { class: 'ikoni', 'aria-hidden': 'true' }, ikoni), h('span', { class: 'nimi' }, nimi), h('span', { class: 'kuvaus' }, kuvaus));
   return h('div', { class: 'paneeli muuttui' },
     h('p', { class: 'otsake' }, 'Suunnitelma muuttui. Ei haittaa.'),
     h('p', { class: 'pieni' }, 'Mitä tehdään sen sijaan?'),
     h('div', { class: 'valinnat' },
-      valinta('🛒', 'Lisää ostettavaksi', 'Uusi rivi listaan: Osta …', () => { osta.hidden = !osta.hidden; if (!osta.hidden) syote.focus(); }),
+      valinta('🛒', 'Lisää ostettavaksi', 'Menee ostoslistalle', () => { osta.hidden = !osta.hidden; if (!osta.hidden) syote.focus(); }),
       valinta('🔁', 'Tilalle jotain muuta', 'Kirjoita uusi asia tämän tilalle', () => suunnitelmaMuuttui(r, { tilalle: true })),
       valinta('📅', 'Siirrä huomiselle', 'Näkyy taas huomenna', () => suunnitelmaMuuttui(r, { siirra: true }))),
     osta,
@@ -691,6 +724,7 @@ async function piirra(){
   const tyot = keskenPaalla() ? await tyotNyt().catch(() => ({ tanaan: [], jatkoon: [] })) : { tanaan: [], jatkoon: [] };
   if (missaPaalla()) tyot.tanaan.push(...await missaNyt().catch(() => []));
   if (ruokaPaalla()) tyot.tanaan.push(...await ruokaNyt().catch(() => []));
+  tyot.tanaan.push(...await ostosNyt().catch(() => []));
   tyot.tanaan.push(...saaNyt());
   const taso = saaTaso(), myrsky = taso === 'myrsky' && myrskyOhitus !== pvAvain();
   piirraSaa();
@@ -720,7 +754,9 @@ async function piirra(){
     $('iso').hidden = !uusi.alku;
   }
 
+  naytaKokkausJatko(myrsky);
   naytaJatkoon(tyot.jatkoon);
+  await piirraOstokset(myrsky);
   const kohteet = [
     ...tehdyt.map(r => ({ aika: aika(r), li: riviEl(r, kelloMuoto.format(new Date(aika(r))), [takaisin(r), ...tyoon(r)]) })),
     ...tyot.tanaan.map(x => {
@@ -821,14 +857,20 @@ $('lomake').onsubmit = async e => {
   if (!teksti){ $('teksti').focus(); return; }
   tallentaa = true;
   const nyt = nytISO(), pohja = Date.now();
-  const asiat = teksti.split('\n').map(t => t.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean);
+  const kaikkiAsiat = teksti.split('\n').map(t => t.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean);
+  // "Osta maitoa" tai "🛒 maito" menee ostoslistalle, muut jonoon (BETA-027)
+  const OSTA = /^(?:🛒\s*(?:osta[:\s]\s*)?|osta[:\s]\s*)/iu;
+  const ostot = kaikkiAsiat.filter(t => OSTA.test(t)).map(t => t.replace(OSTA, '').trim()).filter(Boolean);
+  const asiat = kaikkiAsiat.filter(t => !OSTA.test(t) || !t.replace(OSTA, '').trim());
   try {
     await talleta(asiat.map((t, i) => ({ id: crypto.randomUUID(), teksti: t, tila: 'odottaa', jono: pohja + i / 1000, luotu: nyt, muokattu: nyt, poistettu: false })));
+    if (ostot.length) await lisaaOstoksiin(ostot, '', { hiljaa: true });
     $('teksti').value = '';
     muisti.kirjoita('luonnos', '');
     nollaaOhitukset();
     $('teksti').blur();
-    ilmoita(asiat.length > 1 ? `${asiat.length} asiaa tallessa 🛟` : 'Tallessa 🛟');
+    const jonoon = asiat.length > 1 ? `${asiat.length} asiaa tallessa 🛟` : asiat.length ? 'Tallessa 🛟' : '';
+    ilmoita(ostot.length ? [jonoon, `${kpl(ostot.length, 'ostos', 'ostosta')} ostoslistalle 🛒`].filter(Boolean).join(' · ') : jonoon);
     await piirra();
     scrollTo(0, 0);
     pyydaPysyva();
@@ -1575,7 +1617,14 @@ function stashEl(l, s){
   const rivi = h('li', {}, sisus, toimet);
   return rivi;
 }
-async function poistaLaatikko(l){
+async function poistaLaatikko(l, varmistettu = false){
+  // Laatikko, jossa on tavaroita, kysyy ensin (BETA-024). Tyhjä poistuu heti. Kumoa toimii aina.
+  const tavaroita = laatikonTavarat(l.id).length;
+  if (tavaroita && !varmistettu) return avaaArkki(`Poistetaanko ${l.tunnus}?`,
+    h('p', {}, `${[l.tunnus, l.nimi].filter(Boolean).join(' ')} ja sen ${kpl(tavaroita, 'tavara', 'tavaraa')} poistetaan.`),
+    h('p', { class: 'pieni' }, 'Poiston voi vielä kumota hetken ajan.'),
+    h('button', { type: 'button', class: 'vaara', onclick: () => { suljeArkki(); poistaLaatikko(l, true); } }, 'Poista laatikko'),
+    h('button', { type: 'button', class: 'toinen', onclick: suljeArkki }, 'Peru'));
   try {
     if (muokkain){ await muokkain.flush(); muokkain = null; }
     const r = (await KM.hae('laatikot', l.id)) || l, nyt = nytISO(), sisalla = laatikonTavarat(l.id);
@@ -1676,7 +1725,7 @@ async function siivoaM(){
 /* ===================================================================
    0.6.0: Kuormasää, turvapiste, palaute, Mitä syödään? ja aloitus
    =================================================================== */
-const VERSIO = '0.6.2';
+const VERSIO = '0.6.3';
 const pp2 = n => String(n).padStart(2, '0');
 const pvAvain = (d = new Date()) => `${d.getFullYear()}-${pp2(d.getMonth() + 1)}-${pp2(d.getDate())}`;
 const lueJson = (k, oletus) => { try { return JSON.parse(muisti.lue(k)) ?? oletus; } catch { return oletus; } };
@@ -1776,11 +1825,11 @@ function saaNyt(){
   for (const x of s?.teot || []) lista.push({ valinnat: [['Poista', () => poistaTeko(x)]], aika: x.aika,
     teksti: x.t.startsWith('Hengissä') ? '💛 Hengissä ✓' : x.t.startsWith('Tänään riittää') ? '💛 Tänään riittää ✓' : x.t });
   const v = muisti.lue('viety');
-  if (v && new Date(v).toDateString() === new Date().toDateString()) lista.push({ toiminto: avaaTurvapiste, aika: v, teksti: '🛟 Turvapiste tallessa' });
+  if (v && new Date(v).toDateString() === new Date().toDateString()) lista.push({ toiminto: avaaTurvapiste, aika: v, teksti: '🛟 Turvakopio tallessa' });
   return lista;
 }
 
-/* Turvapiste: kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä. */
+/* Turvakopio (ent. Turvapiste, BETA-016): kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä. */
 async function turvaTila(){
   if (kevyt()) return null;
   const nyt = Date.now(), viety = muisti.lue('viety'), ohi = muisti.lue('turva.ohi');
@@ -1798,10 +1847,10 @@ async function piirraTurva(){
   $('turva').hidden = !t;
   if (!t) return;
   aseta($('turva'),
-    h('p', { class: 'otsake' }, '🛟 Turvapisteen aika?'),
+    h('p', { class: 'otsake' }, '🛟 Turvakopion aika?'),
     h('p', {}, `${luetteloksi(t.osat)} turvaan yhdellä napautuksella.`),
     t.eka ? h('p', { class: 'pieni' }, 'Valitse jakovalikosta Tallenna Tiedostoihin, esimerkiksi iCloud Drive tai Drive. Tiedostosta Simonin saa palautettua, vaikka puhelin vaihtuisi.') : null,
-    h('button', { type: 'button', class: 'toinen', onclick: vieKopio }, '🛟 Tallenna turvapiste'),
+    h('button', { type: 'button', class: 'toinen', onclick: vieKopio }, '🛟 Tallenna turvakopio'),
     h('button', { type: 'button', class: 'linkki', onclick: () => {
       muisti.kirjoita('turva.ohi', new Date(Date.now() + 3 * 864e5).toISOString());
       $('turva').hidden = true;
@@ -1919,18 +1968,22 @@ async function syo(nimi, ruoka = ''){
 async function nakymaSyo(){
   const v = viimeksiSyoty(), alku = h('h1', { tabindex: '-1' }, '🍽️ Mitä syödään?');
   const tieto = v ? h('p', { class: 'pieni' }, `Söit viimeksi ${v}.`) : null;
-  const omat = h('a', { class: 'paluu', href: '#syo/omat', style: 'margin-top:20px' }, `📋 Omat ruoat (${elossa(R.ruoat).filter(r => !r.piilossa).length})`);
+  await lataaOs().catch(() => {});
+  const omat = [h('a', { class: 'paluu', href: '#syo/omat', style: 'margin-top:20px' }, `📋 Omat ruoat (${elossa(R.ruoat).filter(r => !r.piilossa).length})`), ' ',
+    h('a', { class: 'paluu', href: '#kauppa', style: 'margin-top:20px' }, `🛒 Ostoslista (${avoimet().length})`)];
+  const jatka = kokkausJatkoon();
   const muu = () => {
     const i = h('input', { type: 'text', placeholder: 'Mitä söit?', 'aria-label': 'Mitä söit?', autocomplete: 'off', enterkeyhint: 'done' });
     const tallenna = () => { const n = i.value.trim(); if (!n) return i.focus(); syo(n); };
     i.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); tallenna(); } };
-    return h('details', {}, h('summary', {}, 'Söin jotain muuta'), i, h('button', { type: 'button', class: 'toinen', onclick: tallenna }, 'Kirjaa'));
+    return h('details', {}, h('summary', {}, 'Söin jotain muuta'), i, h('button', { type: 'button', class: 'toinen', onclick: tallenna }, 'Kirjaa'),
+      h('button', { type: 'button', class: 'linkki', onclick: () => avaaSoin(i.value.trim()) }, 'Söin aiemmin…'));
   };
   if (R.syoty) return nayttoonR(alku, h('section', { class: 'nyt' },
     h('p', { class: 'otsake' }, 'Söit:'), h('p', { class: 'asia' }, R.syoty), h('p', { class: 'iso' }, 'Hyvä! Se lasketaan Tein tänään -listaan. 🎉'),
     h('button', { type: 'button', class: 'paa', onclick: () => { alustaR(); mene('#'); } }, 'Takaisin Nyt-näkymään'),
     h('div', { class: 'rivi' }, h('button', { type: 'button', onclick: () => { alustaR(); nayta(); } }, 'Alusta'))), omat, palauteNappi('Mitä syödään?'));
-  if (R.vaiva === null) return nayttoonR(alku, tieto,
+  if (R.vaiva === null) return nayttoonR(alku, tieto, jatka,
     h('section', { class: 'nyt' },
       h('p', { class: 'otsake' }, 'Paljonko jaksat nyt?'),
       saaTaso() === 'myrsky' || saaTaso() === 'sade' ? h('p', { class: 'iso', style: 'margin-bottom:10px' }, 'Raskas päivä: nollavaivan ruoka riittää ihan hyvin.') : null,
@@ -1991,6 +2044,7 @@ async function nakymaOmatRuoat(){
   const rivi = r => {
     const korjaa = () => muokkaaPaikallaan(li, [{ otsikko: 'Ruoan nimi', arvo: r.nimi }], ([nimi]) => nimi === r.nimi ? nayta() : muuta(r, { nimi }, `Korjattu: ${nimi} 🛟`));
     const toimet = h('div', { class: 'toimet', hidden: true },
+      h('button', { type: 'button', onclick: () => avaaSoin(r.nimi, r.id) }, '🍽️ Söin'),
       h('button', { type: 'button', onclick: () => aloitaKokkaus(r) }, '👩‍🍳 Kokkaa'),
       h('button', { type: 'button', onclick: korjaa }, 'Muokkaa'),
       h('button', { type: 'button', onclick: () => muuta(r, { turva: !r.turva }, r.turva ? 'Ei enää turvaruoka' : `⭐ ${r.nimi} on turvaruoka`) }, r.turva ? 'Ei turvaruoka' : '⭐ Turvaruoka'),
@@ -2007,7 +2061,7 @@ async function nakymaOmatRuoat(){
   nayttoonR(
     paluuLinkki('#syo', '← Mitä syödään?'),
     h('h1', { tabindex: '-1' }, '📋 Omat ruoat'),
-    h('p', { class: 'pieni' }, 'Simon ehdottaa näistä. Turvaruoat ⭐ ensin: samaa saa syödä joka päivä. Piilota ne, jotka eivät maistu. Napauta ruokaa → 👩‍🍳 Kokkaa avaa kokkaustilan.'),
+    h('p', { class: 'pieni' }, 'Simon ehdottaa näistä. Turvaruoat ⭐ ensin: samaa saa syödä joka päivä. Piilota ne, jotka eivät maistu. Napauta ruokaa → 🍽️ Söin kirjaa syödyksi, 👩‍🍳 Kokkaa avaa kokkaustilan.'),
     h('section', { class: 'paneeli', 'aria-label': 'Lisää ruoka' },
       h('label', { for: 'r-nimi' }, 'Lisää oma ruoka'), nimi,
       h('p', { class: 'otsake', style: 'margin:12px 0 6px' }, 'Vaiva'), valinta('Vaiva', [[0, '0 min'], [5, '5 min'], [15, '15 min']], 'vaiva'),
@@ -2023,7 +2077,7 @@ async function ruokaNyt(){
 
 /* Kokkaustila: kerää ensin, vaiheet yksi kerrallaan, näyttö pysyy päällä, lopuksi liesi ja uuni pois.
    Ainekset ja vaiheet ovat ruoan omia tekstejä, yksi rivillä. */
-const KO = { id: null, vaihe: 'keraa', otettu: new Set(), i: 0, lopuksi: new Set(), puuttuu: false };
+const KO = { id: null, vaihe: 'keraa', otettu: new Set(), i: 0, lopuksi: new Set(), puuttuu: false, alku: null };
 const riveiksi = s => (s || '').split('\n').map(x => x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
 const LOPUKSI = [['liesi', '🔥 Liesi pois'], ['uuni', '♨️ Uuni pois'], ['tahteet', '🧊 Tähteet jääkaappiin']];
 let valvoja = null;
@@ -2038,24 +2092,25 @@ async function pidaNaytto(){
 }
 function vapautaNaytto(){ valvoja?.release().catch(() => {}); valvoja = null; }
 function aloitaKokkaus(r){
-  Object.assign(KO, { id: r.id, vaihe: riveiksi(r.ainekset).length ? 'keraa' : 'tee', otettu: new Set(), i: 0, lopuksi: new Set(), puuttuu: false });
+  const k = tallessaKO();
+  if (k?.id === r.id) palautaKO(k); else aloitaAlusta(r); // sama ruoka kesken → jatketaan siitä
   mene(riveiksi(r.ainekset).length || riveiksi(r.vaiheet).length ? `#syo/kokkaa/${r.id}` : `#syo/kokkaa/${r.id}/muokkaa`);
 }
 async function lisaaOstettavaksi(nimet){
-  const nyt = nytISO(), jono = (await kaikki()).filter(x => !x.poistettu && x.tila === 'odottaa').map(x => x.jono), pohja = Math.max(Date.now(), ...jono) + 1;
-  const uudet = nimet.map((n, i) => ({ id: crypto.randomUUID(), teksti: '🛒 Osta: ' + n, tila: 'odottaa', jono: pohja + i / 1000, luotu: nyt, muokattu: nyt, poistettu: false }));
-  await talleta(uudet);
-  ilmoita(uudet.length > 1 ? `${uudet.length} ostettavaa Nyt-listalla 🛒` : `Nyt-listalla: Osta ${nimet[0]} 🛒`,
-    () => talleta(uudet.map(u => ({ ...u, poistettu: true, muokattu: nytISO() }))));
+  try { await lisaaOstoksiin(nimet, 'kokkaus'); } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
 }
 async function nakymaKokkaa(r){
-  if (KO.id !== r.id) Object.assign(KO, { id: r.id, vaihe: riveiksi(r.ainekset).length ? 'keraa' : 'tee', otettu: new Set(), i: 0, lopuksi: new Set(), puuttuu: false });
+  if (KO.id !== r.id){ const k = tallessaKO(); if (k?.id === r.id) palautaKO(k); else aloitaAlusta(r); }
+  tallennaKO(r);
   const ainekset = riveiksi(r.ainekset), vaiheet = riveiksi(r.vaiheet), paalla = await pidaNaytto();
   const yla = [
     paluuLinkki('#syo', '← Mitä syödään?'),
     h('h1', { tabindex: '-1' }, `👩‍🍳 ${r.nimi}`),
     h('p', { class: 'pieni' }, paalla ? '☀️ Näyttö pysyy päällä kokkaustilan ajan.' : 'Näyttö voi sammua tässä selaimessa. Napauta ruutua välillä.')];
-  const muokkaa = h('a', { class: 'paluu', href: `#syo/kokkaa/${r.id}/muokkaa`, style: 'margin-top:20px' }, '✏️ Muokkaa aineksia ja vaiheita');
+  const kesken = KO.vaihe !== (ainekset.length ? 'keraa' : 'tee') || KO.i > 0 || KO.otettu.size > 0;
+  const muokkaa = [h('a', { class: 'paluu', href: `#syo/kokkaa/${r.id}/muokkaa`, style: 'margin-top:20px' }, '✏️ Muokkaa aineksia ja vaiheita'),
+    kesken ? h('button', { type: 'button', class: 'linkki', onclick: () => { aloitaAlusta(r); nayta().then(() => scrollTo(0, 0)); } }, 'Aloita alusta') : null,
+    h('button', { type: 'button', class: 'linkki', onclick: () => { lopetaKO(); mene('#syo'); ilmoita('Kokkaus lopetettu. Ruoka on yhä omissa ruoissa.'); } }, 'Lopeta kokkaus')];
   const siirry = v => { KO.vaihe = v; nayta().then(() => scrollTo(0, 0)); };
   if (KO.vaihe === 'keraa'){
     const puuttuvat = ainekset.filter(a => !KO.otettu.has(a));
@@ -2066,7 +2121,7 @@ async function nakymaKokkaa(r){
       h('button', { type: 'button', class: 'paa', onclick: () => siirry(vaiheet.length ? 'tee' : 'lopuksi') }, puuttuvat.length ? 'Aloitetaan näillä →' : 'Kaikki esillä → Aloitetaan'),
       puuttuvat.length ? h('div', { class: 'rivi' }, h('button', { type: 'button', onclick: () => { KO.puuttuu = !KO.puuttuu; nayta(); } }, '🛒 Jotain puuttuu')) : null,
       KO.puuttuu && puuttuvat.length ? h('div', { class: 'paneeli' },
-        h('p', { class: 'otsake' }, 'Mikä puuttuu? Napauta, niin se menee Nyt-listalle ostettavaksi.'),
+        h('p', { class: 'otsake' }, 'Mikä puuttuu? Napauta, niin se menee ostoslistalle.'),
         h('div', { class: 'sirut' }, puuttuvat.map(a => h('button', { type: 'button', class: 'siru', onclick: () => lisaaOstettavaksi([a]) }, `🛒 ${a}`)))) : null),
       muokkaa);
   }
@@ -2091,7 +2146,7 @@ async function nakymaKokkaa(r){
     h('p', { class: 'asia' }, 'Lopputarkistus'),
     h('ul', { class: 'keraa' }, LOPUKSI.map(([k, n]) => h('li', { class: KO.lopuksi.has(k) ? 'otettu' : null },
       h('label', { class: 'kytkin' }, h('input', { type: 'checkbox', checked: KO.lopuksi.has(k), onchange: e => { e.target.checked ? KO.lopuksi.add(k) : KO.lopuksi.delete(k); nayta(); } }), n)))),
-    h('button', { type: 'button', class: 'paa', onclick: async () => { KO.id = null; vapautaNaytto(); await mene('#syo', true); await syo(r.nimi, r.id); } }, 'Valmis, syödään ✓'),
+    h('button', { type: 'button', class: 'paa', onclick: async () => { lopetaKO(); await mene('#syo', true); await syo(r.nimi, r.id); } }, 'Valmis, syödään ✓'),
     h('div', { class: 'rivi' }, h('button', { type: 'button', onclick: () => siirry(vaiheet.length ? 'tee' : 'keraa') }, '← Takaisin'))), muokkaa);
 }
 async function nakymaKokkaaMuokkaa(r){
@@ -2115,6 +2170,259 @@ async function nakymaKokkaaMuokkaa(r){
     h('div', { class: 'kenttarivi' }, h('label', { for: 'ko-vaiheet' }, 'Vaiheet'), vaiheet),
     h('button', { type: 'button', class: 'paa', onclick: tallenna }, 'Tallenna ja kokkaa →'),
     h('div', { class: 'rivi', style: 'margin-top:12px' }, h('button', { type: 'button', onclick: () => takaisin('#syo/omat') }, 'Peru')));
+}
+
+/* ===================================================================
+   0.6.3: Ostoslista (BETA-027), Söin aiemmin (BETA-028), kokkaus jatkuu (BETA-021) ja alaikkuna
+   =================================================================== */
+/* Alaikkuna: Söin-valinta ja laatikon poiston varmistus */
+function avaaArkki(otsikko, ...sisus){
+  const a = $('arkki');
+  aseta(a, h('div', { class: 'arkki-ikkuna', role: 'document' },
+    h('div', { class: 'palaute-yla' }, h('h2', { id: 'a-otsikko', tabindex: '-1' }, otsikko), h('button', { type: 'button', class: 'sulje', onclick: suljeArkki }, '✕ Sulje')),
+    sisus));
+  $('ilmoitus').hidden = true;
+  a.hidden = false;
+  a.onclick = e => { if (e.target === a) suljeArkki(); };
+  a.querySelector('h2').focus({ preventScroll: true });
+}
+function suljeArkki(){ $('arkki').hidden = true; document.body.classList.remove('kirjoittaa'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('arkki').hidden) suljeArkki(); });
+
+/* Kokkaus jatkuu, vaikka Simon suljetaan kesken (BETA-021). Tallessa puhelimessa 12 tuntia. */
+const KOKKAUS_RAJA = 12 * 36e5;
+function tallennaKO(r){
+  if (!KO.id) return muisti.kirjoita('kokkaus', '');
+  muisti.kirjoita('kokkaus', JSON.stringify({ id: KO.id, nimi: r?.nimi || '', vaihe: KO.vaihe, otettu: [...KO.otettu], i: KO.i, lopuksi: [...KO.lopuksi],
+    alku: KO.alku || nytISO(), paivitetty: nytISO(), vaiheita: riveiksi(r?.vaiheet).length }));
+}
+function tallessaKO(){
+  const k = lueJson('kokkaus', null);
+  return k?.id && kelpoAika(k.paivitetty) && Date.now() - Date.parse(k.paivitetty) < KOKKAUS_RAJA ? k : null;
+}
+function palautaKO(k){
+  Object.assign(KO, { id: k.id, vaihe: ['keraa', 'tee', 'lopuksi'].includes(k.vaihe) ? k.vaihe : 'keraa', otettu: new Set(Array.isArray(k.otettu) ? k.otettu : []),
+    i: Number(k.i) || 0, lopuksi: new Set(Array.isArray(k.lopuksi) ? k.lopuksi : []), puuttuu: false, alku: kelpoAika(k.alku) ? k.alku : nytISO() });
+}
+function aloitaAlusta(r){
+  Object.assign(KO, { id: r.id, vaihe: riveiksi(r.ainekset).length ? 'keraa' : 'tee', otettu: new Set(), i: 0, lopuksi: new Set(), puuttuu: false, alku: nytISO() });
+}
+function lopetaKO(){ KO.id = null; muisti.kirjoita('kokkaus', ''); vapautaNaytto(); }
+function kokkausVaihe(k){
+  return k.vaihe === 'tee' ? (k.vaiheita ? `vaihe ${Math.min(Number(k.i) || 0, k.vaiheita - 1) + 1} / ${k.vaiheita}` : 'kokkaus kesken') : k.vaihe === 'lopuksi' ? 'lopputarkistus' : 'kerää ainekset';
+}
+function kokkausJatkoon(){
+  const k = ruokaPaalla() ? tallessaKO() : null;
+  return k ? h('a', { class: 'jatkoon', href: `#syo/kokkaa/${k.id}` }, h('span', { class: 'otsake' }, '👩‍🍳 Jatka kokkausta'), h('span', { class: 'asia' }, `${k.nimi || 'Ruoka'}: ${kokkausVaihe(k)}`)) : null;
+}
+function naytaKokkausJatko(myrsky){
+  const a = $('kokkaus-jatka'), k = !myrsky && ruokaPaalla() ? tallessaKO() : null;
+  a.hidden = !k;
+  if (!k) return;
+  a.href = `#syo/kokkaa/${k.id}`;
+  a.replaceChildren(el('span', '👩‍🍳 Jatka kokkausta', 'otsake'), el('span', `${k.nimi || 'Ruoka'}: ${kokkausVaihe(k)}`, 'asia'));
+}
+
+/* Söin: nyt tai aiemmin (BETA-028). Aiempi aika: pikavalinta tai kellonaika. Kokkausaikaa ei kirjata. */
+async function kirjaaSyonti(nimi, ruoka, aika){
+  const nyt = nytISO(), x = { id: crypto.randomUUID(), ruoka, nimi, aika, luotu: nyt, muokattu: nyt, poistettu: false };
+  await KR.kirjoita({ syonnit: [x] });
+  pyydaPysyva();
+  return x;
+}
+function avaaSoin(nimi = '', ruoka = ''){
+  const tila = { milloin: 'nyt', pika: null, kello: false };
+  const pp = n => String(n).padStart(2, '0'), ehdotus = new Date(Date.now() - 60 * 6e4);
+  ehdotus.setMinutes(ehdotus.getMinutes() - ehdotus.getMinutes() % 5);
+  const nimiKentta = nimi ? null : h('input', { type: 'text', id: 'soin-nimi', placeholder: 'Mitä söit?', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': 'Mitä söit?' });
+  const kello = h('input', { type: 'time', id: 'soin-kello', value: `${pp(ehdotus.getHours())}:${pp(ehdotus.getMinutes())}` });
+  const milloin = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Milloin söit?' });
+  const pikat = h('div', { class: 'sirut', role: 'group', 'aria-label': 'Kuinka kauan sitten?' });
+  const aiemmin = h('div', { hidden: true }, h('p', { class: 'otsake' }, 'Kuinka kauan sitten?'), pikat,
+    h('div', { class: 'aika-kentta' }, h('label', { for: 'soin-kello' }, 'Tai kellonaika'), kello));
+  const piirraV = () => {
+    aseta(milloin, [['nyt', 'Nyt'], ['aiemmin', 'Aiemmin']].map(([k, n]) => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(tila.milloin === k),
+      onclick: () => { tila.milloin = k; aiemmin.hidden = k !== 'aiemmin'; piirraV(); } }, n)));
+    aseta(pikat, [[30, '30 min sitten'], [60, '1 h sitten'], [120, '2 h sitten']].map(([m, n]) => h('button', { type: 'button', class: 'siru', 'aria-pressed': String(tila.pika === m),
+      onclick: () => { tila.pika = tila.pika === m ? null : m; tila.kello = false; piirraV(); } }, n)));
+  };
+  kello.oninput = () => { tila.kello = true; tila.pika = null; piirraV(); };
+  const aikaNyt = () => {
+    if (tila.milloin === 'nyt') return nytISO();
+    if (tila.pika) return new Date(Date.now() - tila.pika * 6e4).toISOString();
+    const [hh, mm] = (kello.value || '').split(':').map(Number);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+    const d = new Date(); d.setHours(hh, mm, 0, 0);
+    if (d.getTime() > Date.now() + 6e4) d.setDate(d.getDate() - 1); // esim. klo 0.30 kirjattu ilta-ateria on eiliseltä
+    return d.toISOString();
+  };
+  const kirjaa = async () => {
+    const n = nimi || nimiKentta.value.trim();
+    if (!n) return nimiKentta.focus();
+    const aika = aikaNyt();
+    if (!aika) return kello.focus();
+    try {
+      const x = await kirjaaSyonti(n, ruoka, aika);
+      suljeArkki();
+      await nayta();
+      const d = new Date(aika), paiva = d.toDateString() === new Date().toDateString() ? '' : 'eilen ';
+      ilmoita(tila.milloin === 'nyt' ? `Söin: ${n} ✓ Hyvää ruokahalua 🍽️` : `Söin: ${n} ✓ Kirjattu ${paiva}klo ${kelloMuoto.format(d)} 🍽️`, async () => {
+        await KR.kirjoita({ syonnit: [{ ...x, poistettu: true, muokattu: nytISO() }] });
+        await nayta();
+      });
+    } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+  };
+  if (nimiKentta) nimiKentta.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); kirjaa(); } };
+  piirraV();
+  avaaArkki(nimi ? `🍽️ Söin: ${nimi}` : '🍽️ Söin',
+    nimiKentta ? [h('label', { for: 'soin-nimi' }, 'Mitä söit?'), nimiKentta] : null,
+    h('p', { class: 'otsake' }, 'Milloin?'), milloin, aiemmin,
+    h('button', { type: 'button', class: 'paa', onclick: kirjaa }, 'Kirjaa syödyksi'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Näkyy Tein tänään -listassa ja Söit viimeksi -tiedossa. Kokkausaikaa ei kirjata.'));
+  if (nimiKentta) nimiKentta.focus();
+}
+
+/* Ostoslista: oma kanta simon-ostos. Kaikkien käytössä, myös ilman Mitä syödään? -lisäosaa. */
+const KS = teeKanta('simon-ostos', ['ostokset']);
+const OS = { lista: [] };
+async function lataaOs(){ OS.lista = elossa(await KS.kaikki('ostokset')); }
+const avoimet = () => OS.lista.filter(o => !o.ostettu).sort((a, b) => a.luotu.localeCompare(b.luotu));
+function uusiOstos(nimi, lahde = '', aika = nytISO()){
+  return { id: crypto.randomUUID(), nimi, lahde, korissa: false, ostettu: null, luotu: aika, muokattu: aika, poistettu: false };
+}
+/* Lisää ostoslistalle. Sama asia ei tule kahdesti, jos se on jo listalla ostamatta. */
+async function lisaaOstoksiin(nimet, lahde = '', { hiljaa = false } = {}){
+  await lataaOs();
+  const jo = new Set(avoimet().map(o => avain(o.nimi)));
+  const uudet = uniikit(nimet).filter(n => !jo.has(avain(n))).map(n => uusiOstos(n, lahde));
+  if (uudet.length) await KS.kirjoita({ ostokset: uudet });
+  pyydaPysyva();
+  const kumoa = async () => { await KS.kirjoita({ ostokset: uudet.map(u => ({ ...u, poistettu: true, muokattu: nytISO() })) }); await nayta(); };
+  if (!hiljaa) ilmoita(!uudet.length ? `${nimet[0]} on jo ostoslistalla 🛒` : uudet.length > 1 ? `${uudet.length} ostettavaa ostoslistalla 🛒` : `Ostoslistalla: ${uudet[0].nimi} 🛒`,
+    uudet.length ? kumoa : undefined);
+  return { uudet, kumoa };
+}
+async function muutaOs(o, muutos, viesti){
+  try {
+    await KS.kirjoita({ ostokset: [{ ...o, ...muutos, muokattu: nytISO() }] });
+    await nayta();
+    ilmoita(viesti, async () => { await KS.kirjoita({ ostokset: [{ ...o, muokattu: nytISO() }] }); await nayta(); });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+function ostosRivi(o){
+  const li = el('li');
+  const sisus = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' },
+    h('span', { class: 'kirjaus' }, o.nimi), o.lahde || o.korissa ? h('span', { class: 'lahde' }, [o.korissa ? 'korissa' : null, o.lahde].filter(Boolean).join(' · ')) : null);
+  const korjaa = () => muokkaaPaikallaan(li, [{ otsikko: 'Mitä pitää ostaa?', arvo: o.nimi }], ([nimi]) => nimi === o.nimi ? nayta() : muutaOs(o, { nimi }, `Korjattu: ${nimi} 🛟`));
+  const toimet = h('div', { class: 'toimet', hidden: true },
+    h('button', { type: 'button', onclick: () => muutaOs(o, { ostettu: nytISO(), korissa: true }, `Ostettu: ${o.nimi} ✓`) }, 'Ostettu ✓'),
+    h('button', { type: 'button', onclick: korjaa }, 'Muokkaa'),
+    h('button', { type: 'button', onclick: () => muutaOs(o, { poistettu: true }, `${o.nimi} pois listalta`) }, 'Poista'));
+  sisus.onclick = () => avaaToimet(sisus, toimet);
+  li.append(sisus, toimet);
+  return li;
+}
+async function piirraOstokset(myrsky){
+  const d = $('ostokset');
+  await lataaOs().catch(() => {});
+  const auki = avoimet();
+  d.querySelector('summary').textContent = `🛒 Ostettavat (${auki.length})`;
+  d.querySelector('ul').replaceChildren(...auki.map(ostosRivi));
+  sovellaOsio('ostokset', 1); // näkyy tyhjänäkin, jotta listalle voi lisätä
+  if (myrsky) d.hidden = true;
+}
+$('ostos-lisaa-nappi').onclick = () => {
+  const f = $('ostokset').querySelector('.ostos-lisaa');
+  f.hidden = !f.hidden;
+  $('ostos-lisaa-nappi').textContent = f.hidden ? '+ Lisää' : '✕ Sulje';
+  if (!f.hidden) $('ostos-uusi').focus();
+};
+$('ostokset').querySelector('.ostos-lisaa').onsubmit = async e => {
+  e.preventDefault();
+  const nimet = $('ostos-uusi').value.split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+  if (!nimet.length) return $('ostos-uusi').focus();
+  try {
+    await lisaaOstoksiin(nimet);
+    $('ostos-uusi').value = '';
+    await piirra();
+    $('ostos-uusi').focus();
+  } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+};
+/* Tein tänään: yksi rivi jokaista kauppakäyntiä kohden */
+async function ostosNyt(){
+  const tanaan = new Date().toDateString(), ryhmat = new Map();
+  for (const o of elossa(await KS.kaikki('ostokset'))){
+    if (!o.ostettu || new Date(o.ostettu).toDateString() !== tanaan) continue;
+    ryhmat.set(o.ostettu, [...(ryhmat.get(o.ostettu) || []), o.nimi]);
+  }
+  return [...ryhmat].map(([aika, nimet]) => ({ href: '#kauppa', aika, teksti: `🛒 Ostettu: ${luetteloksi(nimet)}` }));
+}
+/* Kerran: 0.6.2:n "🛒 Osta: …" -rivit Nyt-jonosta ostoslistalle */
+async function siirraOstokset(){
+  if (muisti.lue('ostos.siirretty') === '1') return;
+  const vanhat = (await kaikki()).filter(r => !r.poistettu && r.tila === 'odottaa' && /^🛒\s*Osta:\s*/.test(r.teksti));
+  if (vanhat.length){
+    const nyt = nytISO();
+    await KS.kirjoita({ ostokset: vanhat.map(r => uusiOstos(r.teksti.replace(/^🛒\s*Osta:\s*/, '').trim() || r.teksti, '', r.luotu)) });
+    await talleta(vanhat.map(r => ({ ...r, poistettu: true, muokattu: nyt })));
+  }
+  muisti.kirjoita('ostos.siirretty', '1');
+}
+const ostosTeksti = lista => ['Ostoslista', ...lista.map(o => '• ' + o.nimi)].join('\n');
+async function kopioiOstokset(lista){
+  try { await navigator.clipboard.writeText(ostosTeksti(lista)); ilmoita('Ostoslista kopioitu 📋'); }
+  catch { ilmoita('Kopiointi ei onnistunut.'); }
+}
+async function jaaOstokset(lista){
+  if (!navigator.share) return kopioiOstokset(lista);
+  try { await navigator.share({ title: 'Ostoslista', text: ostosTeksti(lista) }); }
+  catch (e) { if (e?.name !== 'AbortError') kopioiOstokset(lista); }
+}
+/* Kaupassa: isot rivit, napautus = korissa, näyttö pysyy päällä. Valmis poistaa korissa olleet listalta. */
+const nayttoonKa = (...lapset) => aseta($('kauppa-nakyma'), ...lapset);
+async function nakymaKauppa(){
+  await lataaOs();
+  const paalla = await pidaNaytto(), auki = avoimet();
+  const jaljella = auki.filter(o => !o.korissa), korissa = auki.filter(o => o.korissa);
+  const rivi = o => h('li', {}, h('button', { type: 'button', class: 'kauppa-rivi', role: 'checkbox', 'aria-checked': String(!!o.korissa), onclick: async () => {
+    try { await KS.kirjoita({ ostokset: [{ ...o, korissa: !o.korissa, muokattu: nytISO() }] }); await nayta(); }
+    catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+  } }, h('span', { class: 'ruksi', 'aria-hidden': 'true' }, o.korissa ? '✓' : ''), h('span', { class: 'nimi' }, o.nimi), o.korissa ? h('span', { class: 'tila' }, 'korissa') : null));
+  const lisays = h('input', { type: 'text', id: 'kauppa-lisaa', placeholder: 'Lisää unohtunut…', autocomplete: 'off', enterkeyhint: 'done' });
+  const lisaa = async () => {
+    const nimet = lisays.value.split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+    if (!nimet.length) return lisays.focus();
+    try { await lisaaOstoksiin(nimet); await nayta(); $('kauppa-lisaa')?.focus(); }
+    catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+  };
+  lisays.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); lisaa(); } };
+  const valmis = async () => {
+    if (!korissa.length) return;
+    const aika = nytISO();
+    try {
+      await KS.kirjoita({ ostokset: korissa.map(o => ({ ...o, ostettu: aika, muokattu: aika })) });
+      await nayta();
+      ilmoita(`Ostettu ${kpl(korissa.length, 'asia', 'asiaa')} 🛒 ${jaljella.length ? kpl(jaljella.length, 'jäi', 'jäi') + ' listalle.' : 'Lista on tyhjä.'}`, async () => {
+        await KS.kirjoita({ ostokset: korissa.map(o => ({ ...o, muokattu: nytISO() })) });
+        await nayta();
+      });
+    } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+  };
+  nayttoonKa(
+    paluuLinkki('#', '← Nyt'),
+    h('h1', { tabindex: '-1' }, '🛒 Kaupassa'),
+    h('p', { class: 'pieni' }, [paalla ? '☀️ Näyttö pysyy päällä' : null, auki.length ? `${korissa.length} / ${auki.length} korissa` : null].filter(Boolean).join(' · ') || 'Ostoslista'),
+    auki.length ? h('ul', { class: 'kauppa-lista' }, [...jaljella, ...korissa].map(rivi))
+      : h('div', { class: 'kauppa-tyhja' }, h('p', {}, 'Ostoslista on tyhjä. 🎉'), h('p', { class: 'pieni', style: 'margin:0' }, 'Lisää alta, Nyt-näkymästä tai kirjoittamalla Mitä päässä pyörii? -kenttään "Osta maitoa".')),
+    h('label', { for: 'kauppa-lisaa', class: 'piilo' }, 'Lisää ostoslistalle'),
+    h('div', { class: 'lisaa-kentta' }, lisays, h('button', { type: 'button', onclick: lisaa }, 'Lisää')),
+    auki.length ? [
+      h('button', { type: 'button', class: 'paa', disabled: !korissa.length, onclick: valmis }, korissa.length ? `Valmis – ${korissa.length} pois listalta` : 'Napauta ostetut koriin'),
+      h('p', { class: 'pieni', style: 'margin-top:8px;text-align:center' }, jaljella.length && korissa.length ? `Ostamatta jääneet ${jaljella.length} jäävät listalle. Kumoa toimii.` : 'Ostamatta jääneet jäävät listalle. Kumoa toimii.'),
+      h('div', { class: 'rivi' },
+        h('button', { type: 'button', onclick: () => kopioiOstokset(jaljella.length ? jaljella : auki) }, '📋 Kopioi'),
+        h('button', { type: 'button', onclick: () => jaaOstokset(jaljella.length ? jaljella : auki) }, '↗️ Jaa lista'))] : null,
+    palauteNappi('Kaupassa'));
 }
 
 /* Aloitus uudelle käyttäjälle: kolme ruutua ja lisäosien valinta. Vanhat käyttäjät ohitetaan. */
@@ -2171,7 +2479,7 @@ function naytaAloitus(vaihe){
   scrollTo(0, 0);
 }
 
-/* Reititys: #kesken…, #missa, #syo[/omat], #missa/tavara/<id>[/etsi|/laitoin|/muokkaa], #missa/laatikko/<id>[/muokkaa] */
+/* Reititys: #kauppa, #kesken…, #missa, #syo[/omat], #missa/tavara/<id>[/etsi|/laitoin|/muokkaa], #missa/laatikko/<id>[/muokkaa] */
 let naytetty = null, muokkain = null, korvaus = false, siirtoja = 0;
 const vieritys = new Map(), pino = [];
 function kirjaa(avain){
@@ -2199,7 +2507,7 @@ let naytaJono = Promise.resolve();
 function nayta(){ return naytaJono = naytaJono.then(naytaNyt, naytaNyt); }
 async function naytaNyt(){
   const avain = location.hash.replace(/^#\/?/, '');
-  const osat = avain.split('/').filter(Boolean), osa = ['kesken', 'missa', 'syo'].includes(osat[0]) ? osat[0] : 'nyt', kesken = osa === 'kesken';
+  const osat = avain.split('/').filter(Boolean), osa = ['kesken', 'missa', 'syo', 'kauppa'].includes(osat[0]) ? osat[0] : 'nyt', kesken = osa === 'kesken';
   if ((kesken && !keskenPaalla()) || (osa === 'missa' && !missaPaalla()) || (osa === 'syo' && !ruokaPaalla())){ location.replace('#'); return; }
   const sama = avain === naytetty, y = scrollY;
   if (!sama && naytetty !== null) vieritys.set(naytetty, y);
@@ -2212,14 +2520,20 @@ async function naytaNyt(){
   if (!sama) vapautaIsot();
   if (!sama) kirjaa(avain);
   naytetty = avain;
-  if (osat[1] !== 'kokkaa' || osat[3]) vapautaNaytto();
+  if (!(osa === 'syo' && osat[1] === 'kokkaa' && !osat[3]) && osa !== 'kauppa') vapautaNaytto();
+  if (!sama) suljeArkki();
   $('nyt-nakyma').hidden = osa !== 'nyt';
   $('kesken-nakyma').hidden = !kesken;
   $('missa-nakyma').hidden = osa !== 'missa';
   $('syo-nakyma').hidden = osa !== 'syo';
+  $('kauppa-nakyma').hidden = osa !== 'kauppa';
   paivitaNavi(osa);
   try {
     if (osa === 'nyt') await piirra();
+    else if (osa === 'kauppa'){
+      await nakymaKauppa();
+      if (!sama) $('kauppa-nakyma').querySelector('h1')?.focus({ preventScroll: true });
+    }
     else if (osa === 'syo'){
       await lataaR();
       const ruoka = osat[1] === 'kokkaa' && R.ruoat.find(x => x.id === osat[2] && !x.poistettu);
@@ -2845,7 +3159,7 @@ async function purettu(t){
 
 function naytaEdellinen(){
   const v = muisti.lue('viety');
-  $('edellinen').textContent = v ? 'Edellinen turvapiste: ' + paivanNimi(new Date(v)) + ' klo ' + kelloMuoto.format(new Date(v)) : 'Turvapistettä ei ole vielä tallennettu.';
+  $('edellinen').textContent = v ? 'Edellinen turvakopio: ' + paivanNimi(new Date(v)) + ' klo ' + kelloMuoto.format(new Date(v)) : 'Turvakopiota ei ole vielä tallennettu.';
 }
 let vie = false;
 async function vieKopio(){
@@ -2867,8 +3181,8 @@ async function vieKopio(){
       tiedostot.push({ nimi: `kuvat/${k.id}.jpg`, data: new Uint8Array(iso.data) }, { nimi: `kuvat/${k.id}-pieni.jpg`, data: new Uint8Array(pieni) });
     }
     const missa = await missaKopioon(tiedostot);
-    const [ruoat, syonnit] = await Promise.all([KR.kaikki('ruoat'), KR.kaikki('syonnit')]);
-    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta, missa, ruoka: { ruoat, syonnit }, saat: saatKaikki() }, null, 2);
+    const [ruoat, syonnit, ostokset] = await Promise.all([KR.kaikki('ruoat'), KR.kaikki('syonnit'), KS.kaikki('ostokset')]);
+    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta, missa, ruoka: { ruoat, syonnit }, ostos: { ostokset }, saat: saatKaikki() }, null, 2);
     tiedostot.unshift({ nimi: 'simon.json', data: new TextEncoder().encode(json) });
     await jaa(new File([teeZip(tiedostot)], nimi, { type: 'application/zip' }), () => {
       muisti.kirjoita('viety', nyt.toISOString());
@@ -2965,6 +3279,15 @@ const SIISTI_R = {
     turva: r.turva === true, piilossa: r.piilossa === true, oma: r.oma === true, ainekset: tekstiK(r.ainekset), vaiheet: tekstiK(r.vaiheet) }) : null,
   syonnit: r => tekstiK(r.nimi).trim() ? ({ ...perus(r), nimi: r.nimi, ruoka: tekstiK(r.ruoka), aika: aikaT(r.aika, isoAika(r.luotu)) }) : null,
 };
+const siistiOstos = r => tekstiK(r.nimi).trim() ? ({ ...perus(r), nimi: r.nimi, lahde: tekstiK(r.lahde), korissa: r.korissa === true, ostettu: aikaT(r.ostettu, null) }) : null;
+async function tuoOstos(m, tulos){
+  const sis = Array.isArray(m.ostokset) ? m.ostokset : [], omat = new Map((await KS.kaikki('ostokset')).map(x => [x.id, x]));
+  const ehjat = sis.filter(kelpaaK).map(siistiOstos);
+  tulos.rikki += sis.length - ehjat.filter(Boolean).length;
+  const uudet = ehjat.filter(r => r && uudempi(omat, r));
+  await KS.kirjoita({ ostokset: uudet });
+  tulos.ostokset = uudet.filter(x => !x.poistettu && !x.ostettu).length;
+}
 async function tuoRuoka(m, tulos){
   const omat = await KR.tilannekuva(['ruoat', 'syonnit']), muutokset = {};
   for (const [store, siisti] of Object.entries(SIISTI_R)){
@@ -3021,7 +3344,7 @@ async function tuoKopio(data, tiedostot){
       ...(kelpoAika(r.muuttui) ? { muuttui: isoAika(r.muuttui) } : {}), ...(kelpoAika(r.siirto) ? { siirto: isoAika(r.siirto) } : {}),
       ...(typeof r.tyo === 'string' ? { tyo: r.tyo } : {}) }))
     .filter(r => uudempi(nykyiset, r));
-  const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0, laatikot: 0, tavarat: 0 };
+  const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0, laatikot: 0, tavarat: 0, ostokset: 0 };
   if (Array.isArray(data.tyot) || Array.isArray(data.pisteet)){
     const [omatT, omatP, omatK] = await Promise.all([kaikkiK('tyot'), kaikkiK('pisteet'), avaimetK('kuvat')]);
     const tMap = new Map(omatT.map(x => [x.id, x])), pMap = new Map(omatP.map(x => [x.id, x])), kSet = new Set(omatK);
@@ -3045,6 +3368,7 @@ async function tuoKopio(data, tiedostot){
   }
   if (data.missa && typeof data.missa === 'object') await tuoMissa(data.missa, tiedostot, tulos);
   if (data.ruoka && typeof data.ruoka === 'object') await tuoRuoka(data.ruoka, tulos);
+  if (data.ostos && typeof data.ostos === 'object') await tuoOstos(data.ostos, tulos);
   if (data.saat && typeof data.saat === 'object') tuoSaat(data.saat);
   await talleta(loki);
   return tulos;
@@ -3072,7 +3396,7 @@ $('tiedosto').onchange = async () => {
     pikkuUrl.clear();
     await nayta();
     const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.laatikot && kpl(t.laatikot, 'laatikko', 'laatikkoa'),
-      t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
+      t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.ostokset && kpl(t.ostokset, 'ostos', 'ostosta'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
     const huom = [t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
     ilmoita((osat.length ? 'Tuotu: ' + osat.join(', ') : 'Kaikki oli jo tallessa') + (huom ? '. ' + huom : ' 🛟'));
   } catch { ilmoita('Tuonti keskeytyi. Kokeile uudestaan: mitään ei kirjoiteta yli.'); }
@@ -3160,10 +3484,10 @@ naytaEdellinen();
 window.addEventListener('hashchange', () => { siirtoja++; nayta().catch(() => {}); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ muokkain?.flush().catch(() => {}); return; }
-  if (naytetty === '' || naytetty === 'kesken' || naytetty === 'missa' || naytetty === 'syo' || /^syo\/kokkaa\/[^/]+$/.test(naytetty)) nayta().catch(() => {});
+  if (naytetty === '' || naytetty === 'kesken' || naytetty === 'missa' || naytetty === 'syo' || naytetty === 'kauppa' || /^syo\/kokkaa\/[^/]+$/.test(naytetty)) nayta().catch(() => {});
 });
 if (!muisti.lue('ensikaytto')) muisti.kirjoita('ensikaytto', nytISO());
-nayta().catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
+siirraOstokset().catch(() => {}).then(() => nayta()).catch(() => ilmoita('Kirjauksia ei saatu auki. Sulje Simon ja avaa uudestaan.'));
 tarkistaAloitus().catch(() => {});
 setTimeout(() => siivoaK().catch(() => {}), 4000);
 setTimeout(() => siivoaM().catch(() => {}), 6000);

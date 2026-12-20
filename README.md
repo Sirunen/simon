@@ -4,12 +4,19 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.2)
+## Mukana (0.6.3)
 
 - **Nyt**: *Mitä päässä pyörii?* → *Tee vain tämä* → Tehty! / Ei nyt / En pääse alkuun, sekä *Tein tänään*.
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
-- **Turvapiste**: rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
+- **Turvakopio** (ent. Turvapiste, BETA-016): rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
 - **Palaute tiimille**: tyyppi, teksti ja fiilis puhelimen jakovalikon kautta. Ei palvelinta, ei kirjauksia eikä kuvia.
+- **0.6.3: ostoslista ja korjaukset**
+  - *Ostoslista* (BETA-027): Nyt-näkymässä osio *🛒 Ostettavat* (Näkyy / Pienennetty / Piilossa), *+ Lisää* ja *Kaupassa →*. Ruoka-välilehdeltä linkki samaan listaan. *Mitä päässä pyörii?* -kentän rivit "Osta …" ja "🛒 …" menevät ostoslistalle. *Suunnitelma muuttui → Lisää ostettavaksi* ja kokkaustilan puuttuvat ainekset menevät listalle, ja rivillä näkyy, mistä ne tulivat. 0.6.2:n "🛒 Osta: …" -rivit siirtyvät listalle kerran päivityksen yhteydessä. Sama asia ei tule kahdesti.
+  - *Kaupassa*: isot rivit, napautus = korissa, näyttö pysyy päällä. *Valmis* poistaa korissa olleet listalta (Tein tänään: *🛒 Ostettu: …*), ostamatta jääneet jäävät. Kumoa toimii. *Kopioi* ja *Jaa lista* tekstinä.
+  - *Söin* (BETA-028): omien ruokien valinnoissa *🍽️ Söin*, ja *Söin jotain muuta* → *Söin aiemmin…*. Valinta *Nyt* tai *Aiemmin* (30 min / 1 h / 2 h sitten tai kellonaika). Kokkausaikaa ei kirjata.
+  - *Kokkaus jatkuu* (BETA-021): vaihe, kerätyt ainekset ja aloitusaika tallessa puhelimessa 12 tuntia. Nyt-näkymässä ja Ruoassa *Jatka kokkausta: Ruoka, vaihe 3 / 6*. Kokkaustilassa *Aloita alusta* ja *Lopeta kokkaus*.
+  - *Tekstikoko* (BETA-022): iPhonella perusfontti tulee järjestelmän tekstikoosta (`-apple-system-body`), muut koot ovat rem-yksiköitä. Muualla perus on 17 px kuten ennen.
+  - *Laatikon poisto* (BETA-024): laatikko, jossa on tavaroita, kysyy ensin (*Poistetaanko B003? … ja sen 7 tavaraa*). Tyhjä poistuu heti. Kumoa toimii aina.
 - **0.6.2: beta-palautteen korjaukset**
   - *Ei nyt* siirtää asian jonon perälle. Kun koko jono on ohitettu, Simon pysähtyy: *Pienin mahdollinen*, *Tauko 15 min* tai *Tänään riittää*. Ohituksia ei lasketa näkyviin (BETA-017).
   - *Suunnitelma muuttui*: kuittaus ilman epäonnistumista, jatkona *Lisää ostettavaksi*, *Tilalle jotain muuta* tai *Siirrä huomiselle* (BETA-013).
@@ -26,7 +33,7 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
   - *Stash*: laatikot (B001, B002…) kuvalla, paikalla ja hakusanoilla. Tavarat kirjataan laatikkoon. Kun laatikko siirtyy, sen tavarat kulkevat mukana.
   - Yksi haku kaikesta: arkitavarat, Stash ja keskeneräiset työt. Työkortti kertoo laatikkoviitteen (B001) nykyisen paikan. Löydöt ja Stash-työ näkyvät *Tein tänään* -listassa.
 - **Lisäosa: Mitä syödään?**: ensin jaksaminen (0 / 5 / 15 min), sitten lämmin vai kylmä, sitten yksi ehdotus kerrallaan. Omat ruoat ja turvaruoat ⭐ ensin, *Söit viimeksi* hiljaisena tietona.
-- **Turvapisteen tiedosto** (muoto 4): *Tallenna* tekee zip-tiedoston (`simon.json` + `kuvat/`), mukana myös ruoat ja sää. *Tuo* hyväksyy zipin ja vanhat .json-kopiot. Tuonti lisää nykyisten joukkoon eikä kirjoita yli vanhemmalla.
+- **Turvakopion tiedosto** (muoto 4): *Tallenna* tekee zip-tiedoston (`simon.json` + `kuvat/`), mukana myös ruoat, sää ja 0.6.3:sta ostoslista (`ostos`, lisäkenttä, jonka vanhempi Simon ohittaa). *Tuo* hyväksyy zipin ja vanhat .json-kopiot. Tuonti lisää nykyisten joukkoon eikä kirjoita yli vanhemmalla.
 
 ## Rakenne
 
@@ -37,6 +44,8 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
   - `simon-tyot` → `tyot`, `pisteet` (tallennuspisteet), `kuvat` (pikkukuva 640 px) ja `isot` (2048 px).
   - `simon-missa` → `tavarat`, `havainnot` (löytyi / laitoin), `laatikot`, `stash` (laatikoiden tavarat), `kuvat` ja `isot`.
   - `simon-ruoka` → `ruoat` (myös kokkaustilan `ainekset` ja `vaiheet`) ja `syonnit`.
+  - `simon-ostos` → `ostokset` (0.6.3): `nimi`, `lahde`, `korissa`, `ostettu` (aika, kun Valmis kaupassa).
+  - Kesken oleva kokkaus on `localStorage`ssa (`simon.kokkaus`, 12 h).
   - Kuormasää ja pienet asetukset ovat selaimen `localStorage`ssa (`simon.*`), myös osioiden näkyvyys (`simon.osio.*`), tauko ja *Ei nyt* -kierros.
   - Lokin rivin tila voi olla `odottaa`, `tehty` tai `muuttui` (0.6.2). `siirto` = päivä, jolloin siirretty asia palaa jonoon.
   - Jokaisella lisäosalla on oma kanta, joten ne eivät koske lokiin eivätkä toisiinsa.
