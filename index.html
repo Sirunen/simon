@@ -404,23 +404,23 @@ box-shadow:0 6px 0 var(--toiminto-reuna),0 10px 18px rgba(90,30,8,.28),0 0 0 cal
 #nyt .linkki{margin-top:4px}
 #nyt #pilko,#nyt #muuttui-paneeli{text-align:left}
 /* Päivän laatikot */
-.laatikot{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin:6px 0 14px}
-.laatikot:empty{display:none}
-.laatikko{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;padding:8px 4px;border-radius:20px;border:1.5px solid var(--nappi-reuna);background:var(--pohja);
+.pv-laatikot{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin:6px 0 14px}
+.pv-laatikot:empty{display:none}
+.pv-laatikko{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;padding:8px 4px;border-radius:20px;border:1.5px solid var(--nappi-reuna);background:var(--pohja);
 box-shadow:4px 4px 10px var(--sävy,rgba(146,116,78,.32)),-4px -4px 10px rgba(255,253,248,.95);color:var(--teksti);font:inherit}
-html[data-syvyys=tasainen] .laatikko{box-shadow:none}
-.laatikko:active{box-shadow:var(--v-sisa)}
-.laatikko .luku{font:650 1.647rem/1.1 var(--otsikko)}
-.laatikko .nimi{font-size:.765rem;font-weight:800;color:var(--toissijainen);text-align:center;line-height:1.15}
-.laatikko.tehty{background:#EEF3E6;--sävy:rgba(96,124,70,.30)}
-.laatikko.tehty svg{color:var(--sammal-tumma)}
-.laatikko.osto{background:#F8E7DA;--sävy:rgba(169,67,26,.24)}
-.laatikko.osto svg{color:var(--toiminto-reuna)}
-.laatikko.jono svg{color:var(--toissijainen)}
-.laatikot.rivina{display:flex;justify-content:center;gap:18px;min-height:52px;padding:0 16px;border-radius:18px;border:1.5px solid var(--nappi-reuna);background:var(--pohja);box-shadow:var(--v)}
-.laatikot.rivina .laatikko{flex-direction:row;gap:5px;min-height:52px;padding:0 6px;border:0;background:none;box-shadow:none;border-radius:12px}
-.laatikot.rivina .luku{font:800 1rem var(--otsikko)}
-.laatikot.rivina .nimi{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-syvyys=tasainen] .pv-laatikko{box-shadow:none}
+.pv-laatikko:active{box-shadow:var(--v-sisa)}
+.pv-laatikko .luku{font:650 1.647rem/1.1 var(--otsikko)}
+.pv-laatikko .nimi{font-size:.765rem;font-weight:800;color:var(--toissijainen);text-align:center;line-height:1.15}
+.pv-laatikko.tehty{background:#EEF3E6;--sävy:rgba(96,124,70,.30)}
+.pv-laatikko.tehty svg{color:var(--sammal-tumma)}
+.pv-laatikko.osto{background:#F8E7DA;--sävy:rgba(169,67,26,.24)}
+.pv-laatikko.osto svg{color:var(--toiminto-reuna)}
+.pv-laatikko.jono svg{color:var(--toissijainen)}
+.pv-laatikot.rivina{display:flex;justify-content:center;gap:18px;min-height:52px;padding:0 16px;border-radius:18px;border:1.5px solid var(--nappi-reuna);background:var(--pohja);box-shadow:var(--v)}
+.pv-laatikot.rivina .pv-laatikko{flex-direction:row;gap:5px;min-height:52px;padding:0 6px;border:0;background:none;box-shadow:none;border-radius:12px}
+.pv-laatikot.rivina .luku{font:800 1rem var(--otsikko)}
+.pv-laatikot.rivina .nimi{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nappi{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;font:800 1rem var(--otsikko)}
 .nappi.leveä{width:100%;margin:0 0 14px}
 .lomake-napit{display:flex;align-items:center;gap:10px}
@@ -520,7 +520,7 @@ html[data-syvyys=tasainen] .laatikko{box-shadow:none}
 .esittely-kortti h1{margin:0;font-size:1.647rem;line-height:1.15}
 .esittely-kortti p{margin:0;font-weight:700;color:var(--toissijainen)}
 .esittely-kuva{min-height:200px;width:100%;display:flex;align-items:center;justify-content:center}
-.esittely-kuva .laatikot{width:100%;margin:0}
+.esittely-kuva .pv-laatikot{width:100%;margin:0}
 .esittely-kuva .kaivo{margin:0}
 .esittely-kuva .lapset{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .esittely-kuva .lapset span{padding:6px 12px;border-radius:999px;border:1.5px solid var(--nappi-reuna);background:var(--kentta);font-size:.765rem;font-weight:800}
@@ -534,6 +534,10 @@ body.esittely-auki #navi,body.esittely-auki #ilmoitus{display:none}
 .ylarivi .vesi,#saa-pilleri{display:flex;align-items:center;margin:0}
 .myrsky .pienet button:active{box-shadow:var(--v-sisa)}
 html[data-syvyys=tasainen] .kaivo{border:1.5px solid var(--viiva)}
+/* 0.6.8: napin teksti ei maalaudu pitkällä painalluksella */
+button,.simo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tunto-piilo{position:fixed;left:-20px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.kytkin.vipu.asetus-rivi{padding:8px 14px;margin:0}
 /* Alapalkki pehmeänä */
 #navi{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;gap:6px;padding:6px;border:0;border-radius:22px;background:var(--pohja);box-shadow:var(--v-iso),0 0 0 1.5px rgba(151,131,105,.35)}
 #navi a{min-height:52px;margin:0;border:0;border-radius:16px;font-weight:800;font-size:.706rem}
@@ -587,7 +591,7 @@ body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(84px + env(safe-area-inset-bott
 
   <section class="nyt" id="tauko" aria-live="polite" hidden></section>
 
-  <div id="laatikot" class="laatikot" role="group" aria-label="Päivän laatikot"></div>
+  <div id="laatikot" class="pv-laatikot" role="group" aria-label="Päivän laatikot"></div>
 
   <button type="button" class="nappi leveä" id="avaa-lomake"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>Ota pois päästä</button>
   <form id="lomake" hidden>
@@ -616,7 +620,7 @@ body.navi:not(.kirjoittaa) #ilmoitus{bottom:calc(84px + env(safe-area-inset-bott
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni" id="versio">Versio 0.6.7</p>
+    <p class="pieni" id="versio">Versio 0.6.8</p>
   </details>
 
   <details id="poistetut">
@@ -2133,7 +2137,7 @@ async function siivoaM(){
 /* ===================================================================
    0.6.0: Kuormasää, turvapiste, palaute, Mitä syödään? ja aloitus
    =================================================================== */
-const VERSIO = '0.6.7';
+const VERSIO = '0.6.8';
 const pp2 = n => String(n).padStart(2, '0');
 const pvAvain = (d = new Date()) => `${d.getFullYear()}-${pp2(d.getMonth() + 1)}-${pp2(d.getDate())}`;
 const lueJson = (k, oletus) => { try { return JSON.parse(muisti.lue(k)) ?? oletus; } catch { return oletus; } };
@@ -2237,7 +2241,7 @@ function ajatusTalteen(){
 function piirraMyrsky(){
   const s = saaTanaan() || {}, tehty = t => (s.teot || []).some(x => x.t === t), hengissa = tehty('Hengissä ✓');
   const simo = simoNappi(hengissa ? 'Hengissä ✓' : 'Hengissä', { painettu: hengissa });
-  if (!hengissa) simo.onclick = () => { painuu(simo); kirjaaTeko('Hengissä ✓'); };
+  if (!hengissa) simo.onclick = () => { painuu(simo); tunto(); kirjaaTeko('Hengissä ✓'); };
   aseta($('myrsky'),
     h('p', { class: 'otsake' }, 'Myrskypäivä · tänään riittää tämä'),
     h('div', { class: 'kaivo' }, simo),
@@ -4316,6 +4320,36 @@ function simoNappi(teksti, { painettu = false, koriste = false } = {}){
 function painuu(b){ b.classList.add('painuu'); setTimeout(() => b.classList.remove('painuu'), 180); }
 document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone näyttää :active-tilan vasta tällä
 $('tehty').addEventListener('pointerdown', () => painuu($('tehty')));
+/* 0.6.8: Simo-napin tuntuma. Värinä oletuksena päällä, ääni pois. iPhone (iOS 18+) värähtää kytkimen kautta, Android vibrate-kutsulla. */
+const varinaPaalla = () => muisti.lue('varina') !== '0', aaniPaalla = () => muisti.lue('aani') === '1';
+const tuntoKytkin = (() => {
+  const i = h('input', { type: 'checkbox', id: 'tunto-kytkin', tabindex: '-1' });
+  i.setAttribute('switch', '');
+  const l = h('label', { for: 'tunto-kytkin', class: 'tunto-piilo', 'aria-hidden': 'true' }, i);
+  document.body.append(l);
+  return l;
+})();
+let aaniKonteksti = null;
+function pop(){
+  try {
+    aaniKonteksti ||= new (window.AudioContext || window.webkitAudioContext)();
+    const c = aaniKonteksti, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    c.resume?.();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(620, t);
+    o.frequency.exponentialRampToValueAtTime(310, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + 0.18);
+  } catch {}
+}
+function tunto(){
+  if (varinaPaalla()){ if (navigator.vibrate) navigator.vibrate(14); else tuntoKytkin.click(); }
+  if (aaniPaalla()) pop();
+}
+$('tehty').addEventListener('click', tunto);
 $('riittaa-nappi').onclick = tanaanRiittaa;
 
 /* Ota pois päästä: kirjoituskenttä aukeaa napista. Luonnos säilyy, vaikka kentän sulkee. */
@@ -4353,7 +4387,7 @@ function piirraLaatikot(rivina){
   const nakyvat = LAATIKOT.filter(([id]) => osioTila(id) !== 'piilo'), l = $('laatikot');
   l.classList.toggle('rivina', rivina);
   l.style.setProperty('--n', nakyvat.length);
-  aseta(l, nakyvat.map(([id, nimi, , luokka, ik]) => h('button', { type: 'button', class: 'laatikko ' + luokka, 'data-laatikko': id, 'aria-label': `${nimi}: ${laskut[id]}`, onclick: () => avaaLaatikko(id) },
+  aseta(l, nakyvat.map(([id, nimi, , luokka, ik]) => h('button', { type: 'button', class: 'pv-laatikko ' + luokka, 'data-laatikko': id, 'aria-label': `${nimi}: ${laskut[id]}`, onclick: () => avaaLaatikko(id) },
     kuvake(ik, rivina ? 18 : 22), h('span', { class: 'luku' }, String(laskut[id])), h('span', { class: 'nimi' }, nimi))));
   piirraLaatikkoArkki();
 }
@@ -4461,6 +4495,12 @@ function piirraUlkoasu(){
       valinta('C', 'Päivän virta', 'Koko päivä listana, nykyinen korostettuna'),
       h('button', { type: 'button', class: 'valinta-rivi', disabled: true }, h('span', { class: 'merkki', 'aria-hidden': 'true' }),
         h('span', { class: 'teksti' }, h('span', { class: 'nimi' }, 'Ohjauspaneeli'), h('span', { class: 'kuvaus' }, 'Kaikki osiot ruudukossa · tulossa myöhemmin')))),
+    h('p', { class: 'ryhma-otsake' }, 'Simo-napin tuntuma'),
+    h('div', { class: 'ryhma' },
+      [['varina', 'Värinä', varinaPaalla()], ['aani', 'Ääni (pieni pop)', aaniPaalla()]].map(([avain, nimi, on]) => h('label', { class: 'kytkin vipu asetus-rivi' },
+        h('span', { class: 'nimi' }, nimi), h('span', { class: 'tila', 'aria-hidden': 'true' }),
+        h('input', { type: 'checkbox', role: 'switch', checked: on, onchange: e => { muisti.kirjoita(avain, e.target.checked ? '1' : '0'); if (e.target.checked) tunto(); } })))),
+    h('p', { class: 'pieni', style: 'margin:8px 4px 0' }, 'iPhonessa värinä toimii iOS 18:sta alkaen. Äänetön tila voi mykistää äänen.'),
     h('p', { class: 'ryhma-otsake' }, 'Varjojen syvyys'),
     h('div', { class: 'segmentti', role: 'group', 'aria-label': 'Varjojen syvyys' }, SYVYYDET.map(([k, n]) =>
       h('button', { type: 'button', 'aria-pressed': String(syvyys() === k), onclick: () => { muisti.kirjoita('syvyys', k); sovellaSyvyys(); piirraUlkoasu(); } }, n))),
@@ -4564,12 +4604,12 @@ function suljeEsittely(){
 }
 function naytaEsittely(n){
   const e = $('esittely');
-  const pieniLaatikko = (luokka, ik, luku, nimi) => h('div', { class: 'laatikko ' + luokka }, kuvake(ik, 22), h('span', { class: 'luku' }, luku), h('span', { class: 'nimi' }, nimi));
+  const pieniLaatikko = (luokka, ik, luku, nimi) => h('div', { class: 'pv-laatikko ' + luokka }, kuvake(ik, 22), h('span', { class: 'luku' }, luku), h('span', { class: 'nimi' }, nimi));
   const KORTIT = [
     ['Uusi Simo-nappi', 'Paina isoa nappia, kun asia on tehty. Ei nyt ja En pääse alkuun ovat sen alla kuten ennenkin.',
       () => h('div', { class: 'kaivo', style: '--koko:200px' }, simoNappi('Tehty!', { koriste: true }))],
     ['Päivä kolmessa laatikossa', 'Tein tänään, Ostettavat ja Jonossa. Napauta laatikkoa, niin lista aukeaa. Aiemmat löytyvät nyt Eilen ja viikko -näkymästä.',
-      () => h('div', { class: 'laatikot', style: '--n:3', 'aria-hidden': 'true' }, pieniLaatikko('tehty', IK.rasti, '3', 'Tein tänään'), pieniLaatikko('osto', IK.kori, '2', 'Ostettavat'), pieniLaatikko('jono', IK.kello, '2', 'Jonossa'))],
+      () => h('div', { class: 'pv-laatikot', style: '--n:3', 'aria-hidden': 'true' }, pieniLaatikko('tehty', IK.rasti, '3', 'Tein tänään'), pieniLaatikko('osto', IK.kori, '2', 'Ostettavat'), pieniLaatikko('jono', IK.kello, '2', 'Jonossa'))],
     ['Asetukset rattaan takana', 'Turvakopio, poistetut, lisäosat ja ulkoasu muuttivat tänne. Mitään ei kadonnut, ja kaikki tietosi ovat tallessa.',
       () => h('div', {}, h('div', { class: 'iso-ratas' }, kuvake(IK.ratas, 48)), h('div', { class: 'lapset', 'aria-hidden': 'true' }, ['Turvakopio', 'Viimeksi poistetut', 'Lisäosat', 'Ulkoasu', 'Palaute tiimille'].map(t => h('span', {}, t))))],
   ];

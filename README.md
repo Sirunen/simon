@@ -4,7 +4,12 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.7)
+## Mukana (0.6.8)
+
+- **0.6.8: korjausversio**
+  - Missä on? -näkymän Stash-laatikot venyivät kapeiksi sarakkeiksi (0.6.7:n päivän laatikoiden tyyli osui samannimiseen listaan). Korjattu omilla nimillä.
+  - Simo-napin tuntuma: värinä (oletuksena päällä; iPhone iOS 18+, Android) ja valinnainen pieni ääni. Asetukset → Ulkoasu → *Simo-napin tuntuma*.
+  - Nappien teksti ei maalaudu pitkällä painalluksella.
 
 - **0.6.7: Soft UI** (vaneri + pehmeä syvyys, *claude/simon-ulkoasu-soft-ui.md*)
   - Reuna 1,5 px #978369, omasävyiset varjot vain korteissa ja napeissa. Valittu = painunut + tumma reuna + väri + ✓. Kytkimet *Päällä / Pois*. Pehmeä alapalkki.
