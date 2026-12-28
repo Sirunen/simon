@@ -2164,27 +2164,90 @@ async function nakymaKokkaa(r){
     h('button', { type: 'button', class: 'paa', onclick: async () => { lopetaKO(); await mene('#syo', true); await syo(r.nimi, r.id); } }, 'Valmis, syödään ✓'),
     h('div', { class: 'rivi' }, h('button', { type: 'button', onclick: () => siirry(vaiheet.length ? 'tee' : 'keraa') }, '← Takaisin'))), muokkaa);
 }
+/* 0.6.4: ainekset ja vaiheet riveinä kuten Muokkaa listaa (BETA-032): ≡ raahaus, ↑ ↓, Muokkaa, Poista.
+   Muutokset tallentuvat heti, Kumoa toimii. Muokkaa tekstinä jää varalle isoille muutoksille ja liittämiselle. */
+let ohjeTekstina = false;
+async function tallennaOhje(r, muutos, viesti){
+  const ennen = { ...r };
+  await KR.kirjoita({ ruoat: [{ ...r, ...muutos, muokattu: nytISO() }] });
+  await nayta();
+  ilmoita(viesti, async () => { await KR.kirjoita({ ruoat: [{ ...ennen, muokattu: nytISO() }] }); await nayta(); });
+}
+function ohjeLista(r, kentta, nimi, paikka){
+  const lista = riveiksi(r[kentta]);
+  const talleta = (uusi, viesti) => tallennaOhje(r, { [kentta]: uusi.join('\n') }, viesti);
+  const siirra = async (i, suunta) => {
+    const jono = [...lista], [x] = jono.splice(i, 1);
+    jono.splice(i + suunta, 0, x);
+    try {
+      await talleta(jono, 'Järjestys tallessa 🛟');
+      $('syo-nakyma').querySelector(`[data-ohje="${kentta}-${i + suunta}"] .sisalto`)?.click(); // valinnat pysyvät auki, jotta voi siirtää lisää
+    } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+  };
+  const rivi = (x, i) => {
+    const li = h('li', { 'data-ohje': `${kentta}-${i}` });
+    const teksti = h('button', { type: 'button', class: 'sisalto', 'aria-expanded': 'false' },
+      kentta === 'vaiheet' ? h('span', { class: 'aika' }, `Vaihe ${i + 1}`) : null, h('span', { class: 'kirjaus' }, x));
+    const toimet = h('div', { class: 'toimet', hidden: true },
+      h('button', { type: 'button', onclick: () => muokkaaPaikallaan(li, [{ otsikko: nimi, arvo: x }], ([n]) => {
+        const v = n.trim();
+        if (!v || v === x) return nayta();
+        const uusi = [...lista]; uusi[i] = v;
+        return talleta(uusi, `Korjattu: ${v} 🛟`);
+      }) }, 'Muokkaa'),
+      h('button', { type: 'button', onclick: () => { const uusi = [...lista]; uusi.splice(i, 1); talleta(uusi, `${x} poistettu`); } }, 'Poista'),
+      h('button', { type: 'button', disabled: i === 0, 'aria-label': 'Siirrä ylös', onclick: () => siirra(i, -1) }, '↑'),
+      h('button', { type: 'button', disabled: i === lista.length - 1, 'aria-label': 'Siirrä alas', onclick: () => siirra(i, 1) }, '↓'));
+    teksti.onclick = () => avaaToimet(teksti, toimet);
+    return aseta(li, h('div', { class: 'ylarivi' }, teksti, h('span', { class: 'kahva', 'aria-hidden': 'true' }, '≡')), toimet);
+  };
+  const syote = h('input', { type: 'text', id: `ko-uusi-${kentta}`, placeholder: paikka, autocomplete: 'off', enterkeyhint: 'done' });
+  const lisaa = h('form', { onsubmit: async e => {
+    e.preventDefault();
+    const v = syote.value.trim();
+    if (!v) return syote.focus();
+    try {
+      await talleta([...lista, v], `Lisätty: ${v}`);
+      $(`ko-uusi-${kentta}`)?.focus();
+    } catch { ilmoita('Ei onnistunut. Teksti on yhä kentässä.'); }
+  } }, h('label', { for: `ko-uusi-${kentta}`, class: 'piilo' }, `Lisää ${nimi.toLocaleLowerCase('fi')}`),
+    h('div', { class: 'lisaa-kentta' }, syote, h('button', { type: 'submit' }, 'Lisää')));
+  return [
+    h('h2', {}, `${kentta === 'ainekset' ? '🧺' : '👣'} ${kentta === 'ainekset' ? 'Ainekset' : 'Vaiheet'}${lista.length ? ` · ${lista.length}` : ''}`),
+    lista.length ? raahaus(h('ul', { class: 'muokkaa-lista' }, lista.map(rivi)), lista, jono => talleta(jono, 'Järjestys tallessa 🛟')) : null,
+    lisaa];
+}
 async function nakymaKokkaaMuokkaa(r){
+  const yla = [paluuLinkki('#syo', '← Mitä syödään?'), h('h1', { tabindex: '-1' }, `👩‍🍳 ${r.nimi}`)];
+  const vaihda = () => { ohjeTekstina = !ohjeTekstina; nayta().then(() => scrollTo(0, 0)); };
+  const kokkaa = h('button', { type: 'button', class: 'paa', onclick: async () => { ohjeTekstina = false; KO.id = null; await mene(`#syo/kokkaa/${r.id}`, true); } }, 'Valmis, kokataan →');
+  if (!ohjeTekstina) return nayttoonR(yla,
+    h('p', { class: 'pieni' }, 'Raahaa kahvasta ≡ eri kohtaan. Napauta riviä, niin voit muokata, poistaa tai siirtää nuolilla. Muutokset tallentuvat heti.'),
+    ohjeLista(r, 'ainekset', 'Aines', 'Esim. tortillat'),
+    ohjeLista(r, 'vaiheet', 'Vaihe', 'Esim. ruskista jauheliha'),
+    kokkaa,
+    h('div', { class: 'rivi', style: 'margin-top:12px' },
+      h('button', { type: 'button', onclick: vaihda }, '📝 Muokkaa tekstinä'),
+      h('button', { type: 'button', onclick: () => { ohjeTekstina = false; takaisin('#syo/omat'); } }, 'Omat ruoat')));
   const ainekset = h('textarea', { id: 'ko-ainekset', class: 'matala', placeholder: 'Tortillat\nJauheliha\nSalsa\nJuusto', autocomplete: 'off' });
   const vaiheet = h('textarea', { id: 'ko-vaiheet', placeholder: 'Ruskista jauheliha pannulla\nLisää mausteet ja vähän vettä\nLämmitä tortillat\nKokoa ja rullaa', autocomplete: 'off' });
-  ainekset.value = r.ainekset || '';
-  vaiheet.value = r.vaiheet || '';
+  ainekset.value = riveiksi(r.ainekset).join('\n');
+  vaiheet.value = riveiksi(r.vaiheet).join('\n');
   const tallenna = async () => {
     try {
       await KR.kirjoita({ ruoat: [{ ...r, ainekset: ainekset.value.trim(), vaiheet: vaiheet.value.trim(), muokattu: nytISO() }] });
-      KO.id = null;
-      await mene(`#syo/kokkaa/${r.id}`, true);
-      ilmoita('Tallessa 🛟 Kokkaustila on valmis.');
+      ohjeTekstina = false;
+      await nayta();
+      scrollTo(0, 0);
+      ilmoita('Tallessa 🛟');
     } catch { ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.'); }
   };
-  nayttoonR(
-    paluuLinkki('#syo', '← Mitä syödään?'),
-    h('h1', { tabindex: '-1' }, `👩‍🍳 ${r.nimi}`),
-    h('p', { class: 'pieni' }, 'Kirjoita yksi asia per rivi. Kokkaustila näyttää ensin ainekset keräiltäviksi ja sitten vaiheet yksi kerrallaan. Kumpikin saa jäädä tyhjäksi.'),
+  nayttoonR(yla,
+    h('p', { class: 'pieni' }, 'Yksi asia per rivi. Tähän voi myös liittää valmiin listan.'),
     h('div', { class: 'kenttarivi' }, h('label', { for: 'ko-ainekset' }, 'Ainekset'), ainekset),
     h('div', { class: 'kenttarivi' }, h('label', { for: 'ko-vaiheet' }, 'Vaiheet'), vaiheet),
-    h('button', { type: 'button', class: 'paa', onclick: tallenna }, 'Tallenna ja kokkaa →'),
-    h('div', { class: 'rivi', style: 'margin-top:12px' }, h('button', { type: 'button', onclick: () => takaisin('#syo/omat') }, 'Peru')));
+    h('button', { type: 'button', class: 'paa', onclick: tallenna }, 'Tallenna'),
+    h('div', { class: 'rivi', style: 'margin-top:12px' }, h('button', { type: 'button', onclick: vaihda }, 'Peru, takaisin riveihin')));
 }
 
 /* ===================================================================
@@ -2507,7 +2570,7 @@ async function jarjestaOstokset(lista, viesti = 'Järjestys tallessa 🛟'){
   await nayta();
   ilmoita(viesti, async () => { await KS.kirjoita({ ostokset: lista.map(o => ({ ...ennen.get(o.id), jarjestys: paikka(ennen.get(o.id)), muokattu: nytISO() })) }); await nayta(); });
 }
-function raahaus(ul, lista){
+function raahaus(ul, lista, jarjesta = jarjestaOstokset){
   let r = null;
   const paivita = () => {
     const dy = r.y + scrollY - r.alkuY;
@@ -2540,7 +2603,7 @@ function raahaus(ul, lista){
     const jono = [...lista], [o] = jono.splice(i, 1);
     jono.splice(uusi, 0, o);
     ul.insertBefore(li, rivit[uusi > i ? uusi + 1 : uusi] || null); // heti paikalleen, tallennus perässä
-    jarjestaOstokset(jono).catch(() => { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); nayta(); });
+    jarjesta(jono).catch(() => { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); nayta(); });
   };
   ul.addEventListener('pointerdown', e => {
     const kahva = e.target.closest?.('.kahva');

@@ -13,6 +13,7 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
 - **0.6.4: ostoslista paremmaksi**
   - *Liitä lista* (BETA-029): toisen puhelimen *Jaa lista* -teksti kopioidaan ja liitetään, ja jokaisesta rivistä tulee ostos. Omat säilyvät, mikään ei tuplaannu. Kertakopio, ei synkronointi. Monirivinen liitos lisäyskenttään avaa saman ikkunan.
   - *Muokkaa listaa* (`#kauppa/muokkaa`): järjestys raahaamalla kahvasta ≡ tai ↑ ↓, muokkaus ja poisto. Kauppatilassa napautus = koriin kuten ennen. Kumoa toimii.
+  - Kokkaustilan *Muokkaa aineksia ja vaiheita* (BETA-032): samat rivit kuin Muokkaa listaa (≡, ↑ ↓, Muokkaa, Poista, lisäys alla). Muutokset tallentuvat heti, Kumoa toimii. *Muokkaa tekstinä* isoille muutoksille ja liittämiselle.
   - *Ostit ennen* (BETA-031): usein ostetut (vähintään kahtena päivänä) ja aiemmat kauppareissut päivittäin, *Lisää kaikki* tai yksittäin. *Poista ehdotuksia* piilottaa tuotteen.
   - Pilkku numerossa ("1,5 l maitoa") ei enää katkaise ostosta.
 - **0.6.3: ostoslista ja korjaukset**
