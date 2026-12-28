@@ -66,7 +66,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:34px;border-radius:11px;ba
 .sheet h1,#end h1{margin:0;font-size:34px;font-weight:800;line-height:1.05}.sheet h2{margin:26px 0 8px;font-size:20px;font-weight:800}
 .sheet p{margin:0 auto 12px;color:var(--soft)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg button{min-height:56px;padding:4px}.seg [aria-pressed=true]{background:#1F3F63;color:#fff;border-color:var(--ink);box-shadow:inset 0 4px 6px #0006;transform:translateY(3px)}
+.seg button{min-height:56px;padding:4px;line-height:1.15}.seg small{display:block;font-size:12px;font-weight:700;opacity:.8}.seg [aria-pressed=true]{background:#1F3F63;color:#fff;border-color:var(--ink);box-shadow:inset 0 4px 6px #0006;transform:translateY(3px)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #DCCDB4}.row button{min-width:92px;flex:none}
 .row [aria-pressed=true]{background:#3E5A34;color:#fff;border-color:#24361E;box-shadow:inset 0 4px 6px #0005}
 .vol{position:relative}.vol::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--edge)}
@@ -81,7 +81,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:34px;border-radius:11px;ba
 <h2 id="vl">Äänenvoimakkuus</h2><div class="vol"><input id="vol" type="range" min="5" max="100" value="65" aria-labelledby="vl"></div>
 <p>Kova räminäkin pysyy valitun rajan alla. Ei kuulu mitään? Tarkista puhelimen äänenvoimakkuus ja äänetön tila.</p>
 <div class="row"><span>Soi myös, kun puhelin on äänettömällä</span><button id="loud"></button></div>
-<h2>Sävelten tunnelma</h2><div class="seg" id="scales"></div><p style="margin-top:12px">Vaihto muuttaa myös jo soivat kerrokset. Kaikki sävelet sopivat aina yhteen.</p>
+<h2>Sävelten tunnelma</h2><div class="seg" id="scales"></div><p style="margin-top:12px">Vaihto muuttaa myös jo soivat kerrokset. Näissä kolmessa kaikki sävelet sopivat aina yhteen.</p>
+<h2>Rohkeammat skaalat</h2><div class="seg" id="scales2"></div><p style="margin-top:12px">Enemmän säveliä, joten välillä kuuluu jännite. Sekin on ihan oikeaa musiikkia.</p>
+<h2>Murinan ääni</h2><div class="seg" id="murs"></div>
+<h2>Murinan efektit</h2><div id="fxs"></div><p style="margin-top:8px">Efektit voi yhdistellä. Ne jäävät soittoon talteen, myös MP3:een.</p>
 <h2>Aistit</h2><div class="row"><span>Liike: värähtely ja puulastut</span><button id="motion"></button></div><div class="row" id="hapr"><span>Tuntopalaute: pieni värinä</span><button id="hap"></button></div></section>
 
 <section id="own" class="sheet" hidden aria-label="Omat soitot"><div class="top"><h1>Omat soitot</h1><button data-close>Takaisin</button></div>
@@ -97,16 +100,26 @@ const INS={
   kielet:{n:'Kielet',c:'#1F3F63',h:'Vedä sormella kielten yli. Vääriä säveliä ei ole.',i:'<path d="M3 5h22M3 12h22M3 19h22M8 2v20M20 2v20"/>'},
   kalimba:{n:'Kalimba',c:'#8E3A1B',h:'Näpäytä tai liu’uta. Matalin ääni on keskellä.',i:'<path d="M3 5h22M7 2v13M14 2v20M21 2v13"/>'},
   rummut:{n:'Rummut',c:'#3E5A34',h:'Hakkaa. Mitä tiheämmin, sitä isompi ääni.',i:'<path d="M3 3h9v7H3zM16 3h9v7h-9zM3 14h9v7H3zM16 14h9v7h-9z"/>'},
-  murina:{n:'Murina',c:'#4B2747',h:'Paina ja liikuta sormea. Ylhäällä se karjuu.',i:'<path d="M2 12l4-7 4 14 4-16 4 16 4-11 4 4"/>'}};
+  murina:{n:'Murina',c:'#4B2747',h:'Paina ja liikuta sormea. Ylhäällä se karjuu. Ääni ja efektit: Säädöt.',i:'<path d="M2 12l4-7 4 14 4-16 4 16 4-11 4 4"/>'}};
 const PADS=[['Basso','#E2622B','#A9431A'],['Tomi','#F2C14E','#B08520'],['Virveli','#F4ECDF','#B9A584'],['Taputus','#93BBD3','#4F7D99'],['Pelti','#C5CF8E','#7F8B45'],['Kapula','#E0AE78','#A17442']];
-const SC={haikea:['Haikea',[0,3,5,7,10]],valoisa:['Valoisa',[0,2,4,7,9]],outo:['Salainen',[0,1,5,7,8]]};
-const S=Object.assign({ins:'kielet',tone:70,vol:65,scale:'haikea',motion:!matchMedia('(prefers-reduced-motion:reduce)').matches,hap:true,loud:false,seen:{}},mem.get('asetus',{}));
+const SC={haikea:['Haikea','molli-pentatoninen',[0,3,5,7,10]],valoisa:['Valoisa','duuri-pentatoninen',[0,2,4,7,9]],outo:['Salainen','japanilainen in',[0,1,5,7,8]],
+  bluesm:['Blues-molli','6 säveltä',[0,3,5,6,7,10],1],bluesd:['Blues-duuri','6 säveltä',[0,2,3,4,7,9],1],hira:['Hirajōshi','japanilainen',[0,2,3,7,8],1],
+  duuri:['Duuri','7 säveltä',[0,2,4,5,7,9,11],1],molli:['Molli','7 säveltä',[0,2,3,5,7,8,10],1],dorinen:['Dorinen','funk ja jazz',[0,2,3,5,7,9,10],1]};
+/* Murinan äänet ja efektit (0.6.8). r = pohjasävel, w = aallot, m = kertoimet, no = kohina, lp = suodin, lf = väre */
+const MV={karhu:{n:'Karhu',r:38,w:['sawtooth','sawtooth','triangle'],m:[1,1.009,2],sub:.8,o:1,no:.5,n0:0,lp:260,lpo:4.2,q:5,lf:[2.5,24],ld:.42,l0:0,lft:'triangle'},
+  lohikaare:{n:'Lohikäärme',r:26,w:['sawtooth','square','sawtooth'],m:[1,.5,1.498],sub:.6,o:1,no:.9,n0:.05,lp:170,lpo:4.6,q:8,lf:[1.4,12],ld:.5,l0:0,lft:'triangle'},
+  kehrays:{n:'Kehräys',r:38,w:['triangle','sine','triangle'],m:[.5,1.003,1],sub:.45,o:1.2,no:.18,n0:.05,lp:240,lpo:2.4,q:2,lf:[24,6],ld:.75,l0:.55,lft:'sine'},
+  robotti:{n:'Robotti',r:45,w:['square','square','sawtooth'],m:[1,1.5,2.01],sub:.45,o:.7,no:.04,n0:0,lp:520,lpo:3.2,q:13,lf:[8,22],ld:.32,l0:.1,lft:'square'},
+  tuuli:{n:'Tuuli',r:50,w:['sine','sine','sine'],m:[1,2,3],sub:.1,o:.12,no:1.5,n0:.25,lp:650,lpo:3.4,q:10,lf:[.5,4],ld:.25,l0:.1,lft:'sine'}};
+const FX=[['kaiku','Kaiku'],['vibrato','Väre (vibrato)'],['saro','Särö'],['okt','Oktaavi alas']];
+const S=Object.assign({ins:'kielet',tone:70,vol:65,scale:'haikea',mur:'karhu',fx:{},motion:!matchMedia('(prefers-reduced-motion:reduce)').matches,hap:true,loud:false,seen:{}},mem.get('asetus',{}));
+if(!MV[S.mur])S.mur='karhu';if(!S.fx||typeof S.fx!=='object')S.fx={};
 if(!INS[S.ins])S.ins='kielet';if(!SC[S.scale])S.scale='haikea';
 const saveSet=()=>mem.set('asetus',S);
 
 /* ---------- Ääni ---------- */
 let ac,B,energy=0,enT=0;
-const freq=(root,d,sc=S.scale)=>440*2**((root+12*Math.floor(d/5)+SC[sc][1][d%5]-69)/12);
+const freq=(root,d,sc=S.scale)=>{const a=(SC[sc]||SC.haikea)[2],n=a.length;return 440*2**((root+12*Math.floor(d/n)+a[d%n]-69)/12)};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const NOISE=(()=>{const a=new Float32Array(88200);for(let i=0;i<a.length;i++)a[i]=rnd()*2-1;return a})();
 const buf=(d,ch=1)=>{const b=new AudioBuffer({length:d[0].length,numberOfChannels:ch,sampleRate:44100});d.forEach((x,i)=>b.copyToChannel(x,i));return b};
@@ -139,13 +152,16 @@ function voice(b,e,t,sc){const c=b.c,s=e.s,v=e.v,out=c.createGain();t=Math.max(t
      ()=>{for(const q of[0,.011,.024])hiss(b,t+q,'bandpass',1500,1.1,.7*v,q?.15*l:.02,out)},
      ()=>{hiss(b,t,'highpass',6200,.8,.3*v,.75*l,out);osc(b,t,'square',3170,3170,.025*v,.35,out);osc(b,t,'square',4430,4430,.02*v,.3,out)},
      ()=>{osc(b,t,'sine',880,830,.55*v,.09,out);osc(b,t,'sine',2210,2100,.2*v,.045,out)}][e.d]();send(b,out,s,.8)}}
-function growl(b,t,s){const c=b.c,o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),n=c.createBufferSource(),ng=c.createGain(),lp=c.createBiquadFilter(),am=c.createGain(),tr=c.createGain(),lf=c.createOscillator(),ld=c.createGain(),sg=c.createGain();
-  o1.type=o2.type='sawtooth';o3.type='triangle';n.buffer=noiseBuf();n.loop=true;ng.gain.value=0;lp.type='lowpass';lp.Q.value=5;lp.frequency.value=200;sg.gain.value=.8;am.gain.value=0;tr.gain.value=1;ld.gain.value=0;lf.type='triangle';
-  o1.connect(lp);o2.connect(lp);o3.connect(sg).connect(lp);n.connect(ng).connect(lp);lp.connect(am).connect(tr);lf.connect(ld).connect(tr.gain);send(b,tr,s,.8);
-  const all=[o1,o2,o3,n,lf];all.forEach(o=>o.start(t));let first=true;
-  return{set(t,x,y,sc){const f=freq(38,cl(x*8|0,0,7),sc),T=first?.001:.045,p=(q,v,k=T)=>q.setTargetAtTime(v,t,k);first=false;p(o1.frequency,f);p(o2.frequency,f*1.009);p(o3.frequency,f*2);p(lf.frequency,2.5+y*y*24,.05);p(ld.gain,.42*y,.05);p(lp.frequency,260*2**(y*4.2),.05);p(ng.gain,.5*y*y,.05);p(am.gain,.07+.3*y,.035)},
-    stop(t){am.gain.cancelScheduledValues(t);am.gain.setTargetAtTime(0,t,.09);all.forEach(o=>{try{o.stop(t+.8)}catch{}})}}}
-const playGrowl=(b,e,t,sc)=>{const g=growl(b,t,e.s);for(const[d,x,y]of e.p)g.set(t+d,x,y,sc);g.stop(t+e.l);return g};
+function growl(b,t,s,mv='karhu',fx={}){const P=MV[mv]||MV.karhu,c=b.c,o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),n=c.createBufferSource(),ng=c.createGain(),lp=c.createBiquadFilter(),og=c.createGain(),am=c.createGain(),tr=c.createGain(),lf=c.createOscillator(),ld=c.createGain(),sg=c.createGain();
+  o1.type=P.w[0];o2.type=P.w[1];o3.type=P.w[2];n.buffer=noiseBuf();n.loop=true;ng.gain.value=0;lp.type='lowpass';lp.Q.value=P.q;lp.frequency.value=200;sg.gain.value=P.sub;og.gain.value=P.o;am.gain.value=0;tr.gain.value=1;ld.gain.value=0;lf.type=P.lft;
+  o1.connect(og);o2.connect(og);o3.connect(sg).connect(og);og.connect(lp);n.connect(ng).connect(lp);lp.connect(am).connect(tr);lf.connect(ld).connect(tr.gain);send(b,tr,fx.saro?Math.min(s,.12):s,fx.saro?1:.8);
+  const all=[o1,o2,o3,n,lf];
+  if(fx.vibrato){const v=c.createOscillator(),vg=c.createGain();v.frequency.value=5.6;vg.gain.value=38;v.connect(vg);for(const o of[o1,o2,o3])vg.connect(o.detune);all.push(v)}
+  if(fx.kaiku){const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.32;fb.gain.value=.42;wet.gain.value=.5;tr.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet);wet.connect(b.clean);wet.connect(b.rev)}
+  all.forEach(o=>o.start(t));let first=true;const ok=fx.okt?.5:1;
+  return{set(t,x,y,sc){const f=freq(P.r,cl(x*8|0,0,7),sc)*ok,T=first?.001:.045,p=(q,v,k=T)=>q.setTargetAtTime(v,t,k);first=false;p(o1.frequency,f*P.m[0]);p(o2.frequency,f*P.m[1]);p(o3.frequency,f*P.m[2]);p(lf.frequency,P.lf[0]+y*y*P.lf[1],.05);p(ld.gain,Math.min(.95,P.ld*(P.l0+y)),.05);p(lp.frequency,P.lp*2**(y*P.lpo),.05);p(ng.gain,P.no*(P.n0+y*y),.05);p(am.gain,.07+.3*y,.035)},
+    stop(t){am.gain.cancelScheduledValues(t);am.gain.setTargetAtTime(0,t,.09);all.forEach(o=>{try{o.stop(t+(fx.kaiku?2.4:.8))}catch{}})}}}
+const playGrowl=(b,e,t,sc)=>{const g=growl(b,t,e.s,e.m,e.x||{});for(const[d,x,y]of e.p)g.set(t+d,x,y,sc);g.stop(t+e.l);return g};
 const volOf=v=>(v/100)**1.6*1.5;
 // Äänetön tila (iPhone): hiljainen ääniraita siirtää soiton mediaääneksi. Vain käyttäjän omasta valinnasta.
 let quiet;function sess(){try{if(navigator.audioSession)navigator.audioSession.type=S.loud?'playback':'auto'}catch{}
@@ -258,14 +274,14 @@ C.onpointerdown=e=>{if(e.button>0||!R)return;e.preventDefault();wake();try{C.set
   else if(S.ins==='kalimba'){f.k=cl((x-R.x-4)/((R.w-8)/9)|0,0,8);press[DEG[f.k]]=1;pl(DEG[f.k],.8)}
   else if(S.ins==='rummut'){const i=cl(((y-R.y)/R.h*3)|0,0,2)*2+(x>R.x+R.w/2?1:0);hit('rummut',i,1,x,y)}
   else beginG(f,nx(x),ny(y));kick()};
-function beginG(f,x,y){f.x=x;f.y=y;f.p=0;f.t0=ac.currentTime;f.g=growl(B,f.t0,tone());f.s=tone();f.pts=[[0,r3(x),r3(y)]];f.g.set(f.t0,x,y,S.scale);buzz(12)}
+function beginG(f,x,y){f.x=x;f.y=y;f.p=0;f.t0=ac.currentTime;f.m=S.mur;f.x={...S.fx};f.g=growl(B,f.t0,tone(),f.m,f.x);f.s=tone();f.pts=[[0,r3(x),r3(y)]];f.g.set(f.t0,x,y,S.scale);buzz(12)}
 C.onpointermove=e=>{const f=F.get(e.pointerId);if(!f)return;const[x,y]=pos(e),ms=Math.max(4,e.timeStamp-f.pt);
   if(S.ins==='kielet'){const v=.45+Math.abs(y-f.py)/ms*.32,a=[];for(let d=0;d<9;d++){const s=strY(d);if((f.py<s&&y>=s)||(f.py>s&&y<=s))a.push(d)}if(y>f.py)a.reverse();a.forEach(d=>pl(d,v))}
   else if(S.ins==='kalimba'){const k=cl((x-R.x-4)/((R.w-8)/9)|0,0,8);if(k!==f.k){press[DEG[f.k]]=0;f.k=k;press[DEG[k]]=1;pl(DEG[k],.7)}}
   else if(f.g){f.x=nx(x);f.y=ny(y);const n=ac.currentTime,d=n-f.t0;f.g.set(n,f.x,f.y,S.scale);if(d-f.pts[f.pts.length-1][0]>.04)f.pts.push([r3(d),r3(f.x),r3(f.y)]);if(d>16)lift(e.pointerId)}
   f.px=x;f.py=y;f.pt=e.timeStamp};
 function lift(id){const f=F.get(id);if(!f)return;F.delete(id);if(f.k!=null)press[DEG[f.k]]=0;
-  if(f.g){const n=ac.currentTime,l=Math.max(.12,n-f.t0);f.g.stop(n);const e={i:'murina',t:f.t0,l:r3(l),p:f.pts,s:f.s};ghosts.push({e:{...e,l:0,p:[[0,f.x,f.y]]},t0:now()-1,p:f.p});rec(e)}kick(2.5)}
+  if(f.g){const n=ac.currentTime,l=Math.max(.12,n-f.t0);f.g.stop(n);const e={i:'murina',t:f.t0,l:r3(l),p:f.pts,s:f.s,m:f.m};if(Object.values(f.x||{}).some(Boolean))e.x=f.x;ghosts.push({e:{...e,l:0,p:[[0,f.x,f.y]]},t0:now()-1,p:f.p});rec(e)}kick(2.5)}
 C.onpointerup=C.onpointercancel=C.onlostpointercapture=e=>lift(e.pointerId);
 const dropFingers=()=>{for(const k of[...F.keys()])lift(k)};
 addEventListener('keydown',e=>{const d=+e.key-1;if(!(d>=0&&d<9)||e.repeat||e.target.tagName==='INPUT'||!$('set').hidden||!$('own').hidden||!$('end').hidden||e.ctrlKey||e.metaKey||!R)return;wake();
@@ -297,7 +313,15 @@ $('keep').onclick=()=>saved?fresh():toast(store()?'Tallessa. Uusi-napista alkaa 
 $('tone').value=S.tone;$('tone').oninput=e=>{S.tone=+e.target.value;saveSet()};
 $('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(B)B.V.gain.setTargetAtTime(volOf(S.vol),ac.currentTime,.03);saveSet()};
 $('vol').onchange=()=>{wake();voice(B,{i:'kielet',d:5,v:.8,s:tone()},ac.currentTime,S.scale)};
-$('scales').innerHTML=Object.entries(SC).map(([k,v])=>`<button id="sc-${k}">${v[0]}</button>`).join('');
+$('scales').innerHTML=Object.entries(SC).filter(([,v])=>!v[3]).map(([k,v])=>`<button id="sc-${k}">${v[0]}<small>${v[1]}</small></button>`).join('');
+$('scales2').innerHTML=Object.entries(SC).filter(([,v])=>v[3]).map(([k,v])=>`<button id="sc-${k}">${v[0]}<small>${v[1]}</small></button>`).join('');
+$('murs').innerHTML=Object.entries(MV).map(([k,v])=>`<button id="mv-${k}">${v.n}</button>`).join('');
+$('fxs').innerHTML=FX.map(([k,n])=>`<div class="row"><span>${n}</span><button id="fx-${k}"></button></div>`).join('');
+const kokeileMurina=()=>{wake();const g=growl(B,ac.currentTime,tone(),S.mur,S.fx),n=ac.currentTime;[[0,.25,.3],[.25,.5,.65],[.5,.75,.85]].forEach(([d,x,y])=>g.set(n+d,x,y,S.scale));g.stop(n+.9)};
+const setMur=k=>{S.mur=k;for(const q in MV)press2($('mv-'+q),q===k);saveSet()};
+for(const k in MV)$('mv-'+k).onclick=()=>{setMur(k);kokeileMurina()};
+for(const[k]of FX){const b=$('fx-'+k),f=()=>{press2(b,!!S.fx[k]);b.textContent=S.fx[k]?'Päällä':'Pois'};b.onclick=()=>{S.fx={...S.fx,[k]:!S.fx[k]};saveSet();f();kokeileMurina()};f()}
+setMur(S.mur);
 const setScale=k=>{S.scale=k;for(const q in SC)press2($('sc-'+q),q===k);saveSet()};
 for(const k in SC)$('sc-'+k).onclick=()=>{setScale(k);if(song.layers.length){saved=false;keepNow();ui()}wake();if(!on)[0,2,4,5].forEach((d,i)=>voice(B,{i:'kalimba',d,v:.8,s:tone()},ac.currentTime+i*.13,k))};
 const sw=(id,k)=>{const b=$(id),f=()=>{press2(b,S[k]);b.textContent=S[k]?'Päällä':'Pois'};b.onclick=()=>{S[k]=!S[k];saveSet();f();if(k==='hap')buzz(30)};f()};sw('motion','motion');sw('loud','loud');$('loud').addEventListener('click',()=>{sess();wake();voice(B,{i:'kalimba',d:5,v:.8,s:tone()},ac.currentTime,S.scale)});sw('hap','hap');$('hapr').hidden=!navigator.vibrate;

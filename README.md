@@ -10,6 +10,7 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
   - Missä on? -näkymän Stash-laatikot venyivät kapeiksi sarakkeiksi (0.6.7:n päivän laatikoiden tyyli osui samannimiseen listaan). Korjattu omilla nimillä.
   - Simo-napin tuntuma: värinä (oletuksena päällä; iPhone iOS 18+, Android) ja valinnainen pieni ääni. Asetukset → Ulkoasu → *Simo-napin tuntuma*.
   - Nappien teksti ei maalaudu pitkällä painalluksella.
+  - **Soittolauta:** murinalle viisi ääntä (Karhu, Lohikäärme, Kehräys, Robotti, Tuuli) ja yhdisteltävät efektit (kaiku, väre, särö, oktaavi alas). Skaaloihin musiikkinimet ja *Rohkeammat skaalat*: blues-molli, blues-duuri, hirajōshi, duuri, molli, dorinen. Valinnat tallentuvat soittoon ja MP3:een, vanhat soitot soivat ennallaan.
 
 - **0.6.7: Soft UI** (vaneri + pehmeä syvyys, *claude/simon-ulkoasu-soft-ui.md*)
   - Reuna 1,5 px #978369, omasävyiset varjot vain korteissa ja napeissa. Valittu = painunut + tumma reuna + väri + ✓. Kytkimet *Päällä / Pois*. Pehmeä alapalkki.
