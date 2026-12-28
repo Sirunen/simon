@@ -10,12 +10,15 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
 - **Turvakopio** (ent. Turvapiste, BETA-016): rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
 - **Palaute tiimille**: tyyppi, teksti ja fiilis puhelimen jakovalikon kautta. Ei palvelinta, ei kirjauksia eikä kuvia.
-- **0.6.4: ostoslista paremmaksi**
+- **0.6.4: ostoslista paremmaksi ja korjausversio**
   - *Liitä lista* (BETA-029): toisen puhelimen *Jaa lista* -teksti kopioidaan ja liitetään, ja jokaisesta rivistä tulee ostos. Omat säilyvät, mikään ei tuplaannu. Kertakopio, ei synkronointi. Monirivinen liitos lisäyskenttään avaa saman ikkunan.
   - *Muokkaa listaa* (`#kauppa/muokkaa`): järjestys raahaamalla kahvasta ≡ tai ↑ ↓, muokkaus ja poisto. Kauppatilassa napautus = koriin kuten ennen. Kumoa toimii.
   - Kokkaustilan *Muokkaa aineksia ja vaiheita* (BETA-032): samat rivit kuin Muokkaa listaa (≡, ↑ ↓, Muokkaa, Poista, lisäys alla). Muutokset tallentuvat heti, Kumoa toimii. *Muokkaa tekstinä* isoille muutoksille ja liittämiselle.
   - *Ostit ennen* (BETA-031): usein ostetut (vähintään kahtena päivänä) ja aiemmat kauppareissut päivittäin, *Lisää kaikki* tai yksittäin. *Poista ehdotuksia* piilottaa tuotteen.
   - Pilkku numerossa ("1,5 l maitoa") ei enää katkaise ostosta.
+  - 💧 *Join lasin vettä* Nyt-näkymässä, Tein tänään näyttää päivän määrän yhtenä rivinä. Myrskypäivänä vesi myrskykortin sirusta.
+  - Parannusraportin (22.12.) korjaukset: kesken oleva teksti säilyy, kun käy toisessa sovelluksessa · Turvakopiokortti laskee myös ruoat, ostokset, havainnot ja muokkaukset · myrskypäivänä *Ota yksi ajatus talteen* ja *Söin jotain* päivittää *Söit viimeksi* · sateella pieni alku kortilla ja listat pienennettyinä · *🗑️ Viimeksi poistetut* (7 pv, Palauta) · keskeneräisen työn poistoon varmistus.
+  - Napin ja kentän reuna `--nappi-reuna` #8A7660 (4,3:1). Tyylien värit muuttujiin (`:root`).
 - **0.6.3: ostoslista ja korjaukset**
   - *Ostoslista* (BETA-027): Nyt-näkymässä osio *🛒 Ostettavat* (Näkyy / Pienennetty / Piilossa), *+ Lisää* ja *Kaupassa →*. Ruoka-välilehdeltä linkki samaan listaan. *Mitä päässä pyörii?* -kentän rivit "Osta …" ja "🛒 …" menevät ostoslistalle. *Suunnitelma muuttui → Lisää ostettavaksi* ja kokkaustilan puuttuvat ainekset menevät listalle, ja rivillä näkyy, mistä ne tulivat. 0.6.2:n "🛒 Osta: …" -rivit siirtyvät listalle kerran päivityksen yhteydessä. Sama asia ei tule kahdesti.
   - *Kaupassa*: isot rivit, napautus = korissa, näyttö pysyy päällä. *Valmis* poistaa korissa olleet listalta (Tein tänään: *🛒 Ostettu: …*), ostamatta jääneet jäävät. Kumoa toimii. *Kopioi* ja *Jaa lista* tekstinä.
