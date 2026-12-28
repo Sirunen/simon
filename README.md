@@ -4,7 +4,19 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.6)
+## Mukana (0.6.7)
+
+- **0.6.7: Soft UI** (vaneri + pehmeä syvyys, *claude/simon-ulkoasu-soft-ui.md*)
+  - Reuna 1,5 px #978369, omasävyiset varjot vain korteissa ja napeissa. Valittu = painunut + tumma reuna + väri + ✓. Kytkimet *Päällä / Pois*. Pehmeä alapalkki.
+  - **Nyt yhteen ruutuun:** yläriville Simon, vesimittari, sää-pilleri ja ratas. *Tee vain tämä · 1 / 3*, iso painuva **Simo-nappi** (= Tehty!), *Sitten: …*, Ei nyt → / En pääse alkuun, Suunnitelma muuttui.
+  - **Kolme laatikkoa:** Tein tänään, Ostettavat, Jonossa. Napautus avaa alaikkunan välilehtineen (Ostettavat: lista, lisäys, *Kaupassa →*, *Ostit ennen ›*).
+  - **+ Ota pois päästä** avaa kirjoituskentän. Luonnos säilyy, vaikka kentän sulkee. Tyhjällä jonolla kenttä on heti auki.
+  - **Sade:** *Pieni alku riittää*, Ei nyt → / Tänään riittää, laatikot yhtenä rivinä. **Myrsky:** sininen *Hengissä*-nappi, Join vettä / Söin jotain / Lepäsin, *Ota yksi ajatus talteen*.
+  - **Vesimittari** (BETA-034): lasi täyttyy napautuksista. Tavoitetta ei näytetä, mittari vain kasvaa. Kumoa toimii.
+  - **Asetukset ⚙️:** Tiedot (Turvakopio, Viimeksi poistetut), Simon sinulle (Nyt-näkymä: mitkä laatikot näkyvät, Lisäosat, Ulkoasu), Tiimi (Palaute tiimille), versio.
+  - **Ulkoasu:** aloitusnäkymä *Yksi asia kerrallaan* (oletus) tai *Päivän virta*, varjojen syvyys Tasainen / Kevyt / Normaali / Syvä. Ohjauspaneeli ja teemat myöhemmin.
+  - **Päivän virta** (#virta): tehdyt, nyt ja jono samassa listassa. **Eilen ja viikko** (#viikko): 7 päivää säineen ja pisteineen, päivän napautus näyttää asiat. Aiemmat siirtyivät tänne (yli viikon vanhat: *Vanhemmat*).
+  - **Mikä muuttui?** Kolme korttia kerran päivityksen jälkeen, *Ohita*. Uusi käyttäjä näkee aloituksen, ei esittelyä.
 
 - **Nyt**: *Mitä päässä pyörii?* → *Tee vain tämä* → Tehty! / Ei nyt / En pääse alkuun, sekä *Tein tänään*.
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
@@ -17,7 +29,7 @@ Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio roo
   - Kaupassa näyttö pysyy päällä, vaikka kentässä on tekstiä sovellusta vaihdettaessa.
   - *maito* ja *maitoa* ovat sama ostos. Kaksi samaa laatikkotunnusta näytetään molemmat, ja tuonti huomauttaa niistä.
 - **0.6.5: lisäosa Soittolauta** 🎶 (Lisäosat, oletuksena pois)
-  - Oma sivu `soittolauta.html`: kielet, kalimba, rummut ja murina, Ärhäkkä–Pehmeä, *Toista äskeinen*, Omat soitot ja *Riittää*. Linkki vesinapin vieressä ja myrskykortissa (*Soita hetki*), ← palaa Simoniin.
+  - Oma sivu `soittolauta.html`: kielet, kalimba, rummut ja murina, Ärhäkkä–Pehmeä, *Toista äskeinen*, Omat soitot ja *Riittää*. Linkki Nyt-näkymän alalaidassa ja myrskykortissa (*Soita hetki*), ← palaa Simoniin.
   - Omat soitot selaimen `localStorage`ssa (`soitto-omat`, `soitto-asetus`), mukana Turvakopiossa (kenttä `soitto`, tuonti lisää puuttuvat).
   - *Lataa äänenä*: MP3 puhelimen jakovalikkoon tai lataukseksi. MP3-kooderi `vendor/lamejs` (lamejs 1.2.1, LGPL-3.0, muuttamattomana, ks. `vendor/lamejs/LICENSE`).
   - Toimii ilman verkkoa: `sw.js` (välimuisti `simon-v2`) tallentaa myös Soittolaudan ja MP3-kooderin. Ei ulkoisia fontteja eikä muita verkkohakuja.

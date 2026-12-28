@@ -1,5 +1,5 @@
 // Simon toimii ilman verkkoa: näytetään tallennettu kopio ja haetaan uusi taustalla.
-const KOPIO = 'simon-v2';
+const KOPIO = 'simon-v3';
 const TIEDOSTOT = ['./', 'index.html', 'soittolauta.html', 'vendor/lamejs/lame.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 // Sivut, joilla on oma osoite. Muut siirtymät näyttävät Simonin pääsivun.
 const SIVUT = ['soittolauta.html'];
