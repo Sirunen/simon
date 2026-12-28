@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<title>Soittolauta · Simon</title>
+<meta name="theme-color" content="#F4ECDF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Lämmin vaneri + soft UI: painettavalla on aina reuna, valittu on painunut + täytetty + merkitty */
+:root{color-scheme:light;--bg:#F4ECDF;--card:#FFFAF1;--ink:#2B2420;--soft:#5A4D44;--edge:#8A7660;--hot:#A9431A;--hot2:#7D2F10}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 12px;border:2px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 #CDBB9F;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #CDBB9F}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.main{background:var(--hot);border-color:var(--hot2);color:#fff;box-shadow:0 5px 0 var(--hot2)}
+button.main:active:not(:disabled){box-shadow:0 2px 0 var(--hot2)}
+button:disabled{background:#EADFCD;border-color:#A8977F;color:var(--soft);box-shadow:none;cursor:default}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;max-width:820px;margin:auto;display:flex;flex-direction:column;gap:9px;padding:8px 10px max(12px,env(safe-area-inset-bottom,0px))}
+header{display:flex;gap:8px}header button,header a{padding:0 14px;white-space:nowrap}
+header a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:800;border:2px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 #CDBB9F;text-decoration:none;padding:0 12px}header #enough{margin-left:auto}
+#stage{position:relative;flex:1;min-height:200px}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;border-radius:22px}
+</style></head><body>
+<div id="app">
+<header><a id="simon" href="./" aria-label="Takaisin Simoniin">←</a><button id="openset">Säädöt</button><button id="openown">Omat soitot</button><button id="enough">Riittää</button></header>
+<style>
+.note{position:absolute;left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 48px);padding:10px 16px;border-radius:16px;background:var(--bg);border:2px solid var(--edge);text-align:center;line-height:1.3}
+#hint{bottom:26px;pointer-events:none}
+#toast{top:26px;display:flex;align-items:center;gap:12px;z-index:1;pointer-events:none}#toast button{flex:none;min-height:44px;pointer-events:auto}
+</style>
+<div id="stage"><canvas id="c" tabindex="0" role="application" aria-label="Soittolauta. Kosketa tai vedä sormella. Näppäimistöllä soittavat numerot 1–9."></canvas><div id="hint" class="note"></div><div id="toast" class="note" role="status" hidden><span id="tt"></span><button id="undo">Kumoa</button></div></div>
+<style>
+#layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px;height:46px}
+#layers i{border:2px dashed #A8977F;border-radius:14px;height:44px}
+#layers button{padding:0 4px;font-size:14px;line-height:1.1;color:#fff}
+#layers button span{display:block;font-weight:500;font-size:13px}
+#layers button.mute{background:var(--card)!important;color:var(--ink);box-shadow:none}
+#layers #pop{background:var(--card);color:var(--ink);padding:0 12px}
+#tonebox{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700;font-size:15px}
+#tw{position:relative;height:44px}#tw svg{position:absolute;inset:0;width:100%;height:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:38px;border-radius:11px;background:#E2622B;border:2px solid var(--hot2);box-shadow:0 4px 0 var(--hot)}
+input[type=range]::-moz-range-thumb{width:26px;height:34px;border-radius:11px;background:#E2622B;border:2px solid var(--hot2);box-shadow:0 4px 0 var(--hot)}
+#act{display:flex;gap:8px}#act button{min-height:52px}#act .main{flex:1;font-size:17px;line-height:1.15}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:3px}
+#tabs button{padding:6px 2px 5px;font-size:14px;line-height:1.2;position:relative}
+#tabs svg{display:block;margin:0 auto 2px;width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-pressed=true]{color:#fff;border-color:var(--ink);box-shadow:inset 0 4px 6px #0006;transform:translateY(3px)}
+#tabs [aria-pressed=true]::before{content:"✓";position:absolute;right:7px;top:2px;font-size:14px}
+@media(max-width:359px){header{font-size:15px}#layers button{font-size:12px}#layers #pop{padding:0 8px}#act button{padding:0 8px;font-size:15px}#tabs button{font-size:13px}}
+</style>
+<div id="layers" role="group" aria-label="Kerrokset"></div>
+<div id="tonebox"><span>Ärhäkkä</span><div id="tw"><svg aria-hidden="true"><path id="wave" fill="none" stroke="#8A7660" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><input id="tone" type="range" min="0" max="100" value="70" aria-label="Soinnin sävy ärhäkästä pehmeään"></div><span>Pehmeä</span></div>
+<div id="act"><button class="main" id="grab"></button><button id="pause"></button><button id="keep">Talteen</button></div>
+<div id="tabs" role="group" aria-label="Soitin"></div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:3;overflow-y:auto;background:var(--bg);padding:16px 16px 48px}
+.sheet>*{max-width:560px;margin-inline:auto}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sheet h1,#end h1{margin:0;font-size:34px;font-weight:800;line-height:1.05}.sheet h2{margin:26px 0 8px;font-size:20px;font-weight:800}
+.sheet p{margin:0 auto 12px;color:var(--soft)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:56px;padding:4px}.seg [aria-pressed=true]{background:#1F3F63;color:#fff;border-color:var(--ink);box-shadow:inset 0 4px 6px #0006;transform:translateY(3px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #DCCDB4}.row button{min-width:92px;flex:none}
+.row [aria-pressed=true]{background:#3E5A34;color:#fff;border-color:#24361E;box-shadow:inset 0 4px 6px #0005}
+.vol{position:relative}.vol::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--edge)}
+.song{border:2px solid var(--edge);border-radius:18px;background:var(--card);padding:12px;margin-bottom:12px}
+.song input{width:100%;font:800 18px/1.3 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--edge);padding:6px 2px;-webkit-user-select:text;user-select:text}
+.song p{margin:6px 2px 10px}.song div{display:flex;flex-wrap:wrap;gap:8px 8px}.song .main{flex:1 1 100%}.song button{flex:1}
+.wide{width:100%;min-height:52px;margin-bottom:14px}
+#end{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
+#end p{margin:0 0 12px;max-width:300px;color:var(--soft)}#end button{width:260px;min-height:52px}
+</style>
+<section id="set" class="sheet" hidden aria-label="Säädöt"><div class="top"><h1>Säädöt</h1><button data-close>Takaisin</button></div>
+<h2 id="vl">Äänenvoimakkuus</h2><div class="vol"><input id="vol" type="range" min="5" max="100" value="65" aria-labelledby="vl"></div>
+<p>Kova räminäkin pysyy valitun rajan alla. Ei kuulu mitään? Tarkista puhelimen äänenvoimakkuus ja äänetön tila.</p>
+<div class="row"><span>Soi myös, kun puhelin on äänettömällä</span><button id="loud"></button></div>
+<h2>Sävelten tunnelma</h2><div class="seg" id="scales"></div><p style="margin-top:12px">Vaihto muuttaa myös jo soivat kerrokset. Kaikki sävelet sopivat aina yhteen.</p>
+<h2>Aistit</h2><div class="row"><span>Liike: värähtely ja puulastut</span><button id="motion"></button></div><div class="row" id="hapr"><span>Tuntopalaute: pieni värinä</span><button id="hap"></button></div></section>
+
+<section id="own" class="sheet" hidden aria-label="Omat soitot"><div class="top"><h1>Omat soitot</h1><button data-close>Takaisin</button></div>
+<p id="ownp"></p><button class="wide" id="fresh">Aloita uusi soitto</button><div id="songs"></div><button class="wide" id="demo">Kuuntele esimerkki</button></section>
+
+<main id="end" hidden><h1>Hyvä.</h1><p id="endp"></p><button class="main" id="again">Soita vielä</button></main>
+
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),r3=v=>Math.round(v*1000)/1000;
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('soitto-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('soitto-'+k,JSON.stringify(v));return true}catch{return false}}};
+const INS={
+  kielet:{n:'Kielet',c:'#1F3F63',h:'Vedä sormella kielten yli. Vääriä säveliä ei ole.',i:'<path d="M3 5h22M3 12h22M3 19h22M8 2v20M20 2v20"/>'},
+  kalimba:{n:'Kalimba',c:'#8E3A1B',h:'Näpäytä tai liu’uta. Matalin ääni on keskellä.',i:'<path d="M3 5h22M7 2v13M14 2v20M21 2v13"/>'},
+  rummut:{n:'Rummut',c:'#3E5A34',h:'Hakkaa. Mitä tiheämmin, sitä isompi ääni.',i:'<path d="M3 3h9v7H3zM16 3h9v7h-9zM3 14h9v7H3zM16 14h9v7h-9z"/>'},
+  murina:{n:'Murina',c:'#4B2747',h:'Paina ja liikuta sormea. Ylhäällä se karjuu.',i:'<path d="M2 12l4-7 4 14 4-16 4 16 4-11 4 4"/>'}};
+const PADS=[['Basso','#E2622B','#A9431A'],['Tomi','#F2C14E','#B08520'],['Virveli','#F4ECDF','#B9A584'],['Taputus','#93BBD3','#4F7D99'],['Pelti','#C5CF8E','#7F8B45'],['Kapula','#E0AE78','#A17442']];
+const SC={haikea:['Haikea',[0,3,5,7,10]],valoisa:['Valoisa',[0,2,4,7,9]],outo:['Salainen',[0,1,5,7,8]]};
+const S=Object.assign({ins:'kielet',tone:70,vol:65,scale:'haikea',motion:!matchMedia('(prefers-reduced-motion:reduce)').matches,hap:true,loud:false,seen:{}},mem.get('asetus',{}));
+if(!INS[S.ins])S.ins='kielet';if(!SC[S.scale])S.scale='haikea';
+const saveSet=()=>mem.set('asetus',S);
+
+/* ---------- Ääni ---------- */
+let ac,B,energy=0,enT=0;
+const freq=(root,d,sc=S.scale)=>440*2**((root+12*Math.floor(d/5)+SC[sc][1][d%5]-69)/12);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const NOISE=(()=>{const a=new Float32Array(88200);for(let i=0;i<a.length;i++)a[i]=rnd()*2-1;return a})();
+const buf=(d,ch=1)=>{const b=new AudioBuffer({length:d[0].length,numberOfChannels:ch,sampleRate:44100});d.forEach((x,i)=>b.copyToChannel(x,i));return b};
+let nb;const irs={};const noiseBuf=()=>nb||(nb=buf([NOISE]));
+const IR=sr=>{if(irs[sr])return irs[sr];const n=sr*2|0,ch=[0,1].map(()=>{const a=new Float32Array(n);let y=0;for(let i=0;i<n;i++){const k=.55-.4*i/n;y+=k*((rnd()*2-1)*Math.exp(-i/(sr*.35))-y);a[i]=y}return a});const b=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:sr});ch.forEach((x,i)=>b.copyToChannel(x,i));return irs[sr]=b};
+function bus(c,out,vol){ // puhdas, särö ja kaiku -> rajoitin -> voimakkuus
+  const G=v=>{const g=c.createGain();g.gain.value=v;return g},clean=G(1),dirt=G(3.2),rev=G(1),sum=G(.8),sh=c.createWaveShaper(),lp=c.createBiquadFilter(),cv=c.createConvolver(),lim=c.createDynamicsCompressor(),V=G(vol),F=G(1);
+  const k=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;k[i]=Math.tanh(x*3.5)*.9+.1*Math.sin(x*9)}sh.curve=k;sh.oversample='2x';
+  lp.type='lowpass';lp.frequency.value=4200;try{cv.buffer=IR(c.sampleRate)}catch{}lim.threshold.value=-16;lim.ratio.value=14;lim.knee.value=8;lim.attack.value=.002;lim.release.value=.16;
+  const dOut=G(.34);clean.connect(sum);dirt.connect(sh).connect(lp).connect(dOut).connect(sum);dOut.connect(rev);rev.connect(cv).connect(sum);sum.connect(lim).connect(V).connect(F).connect(out);
+  return{c,clean,dirt,rev,V,F}}
+function send(b,node,s,lv=1){for(const[t,g]of[[b.clean,(.25+.75*s)*lv],[b.dirt,(1-s)**1.3*lv],[b.rev,(.06+.3*s)*lv]]){if(g<.01)continue;const x=b.c.createGain();x.gain.value=g;node.connect(x).connect(t)}}
+const env=(c,t,v,a,d)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g};
+function osc(b,t,type,f0,f1,v,d,out,a=.002){const c=b.c,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);const g=env(c,t,v,a,d);o.connect(g).connect(out);o.start(t);o.stop(t+a+d+.05)}
+function hiss(b,t,type,f,q,v,d,out){const c=b.c,o=c.createBufferSource(),l=c.createBiquadFilter();o.buffer=noiseBuf();l.type=type;l.frequency.value=f;l.Q.value=q;const g=env(c,t,v,.001,d);o.connect(l).connect(g).connect(out);o.start(t,(f*.00037+t*.31)%1);o.stop(t+d+.05)}
+const KS=new Map();
+function pluck(f,br){ // näppäilty kieli: kohinapurske kiertää viivelinjassa
+  const N=Math.round(44100/f-.5),key=N+'|'+br;let k=KS.get(key);if(k)return k;
+  const L=44100*2.9|0,a=new Float32Array(L),g=Math.exp(-6.9/(f*(2.2+br*.7)));let y=0,m=0;const sm=[.16,.38,.8][br];
+  for(let i=0;i<N;i++){y+=sm*((rnd()*2-1)-y);a[i]=y;m+=y}m/=N;let pk=0;for(let i=0;i<N;i++){a[i]-=m;pk=Math.max(pk,Math.abs(a[i]))}for(let i=0;i<N;i++)a[i]/=pk;
+  for(let i=N;i<L;i++)a[i]=g*.5*(a[i-N]+(i>N?a[i-N-1]:0));for(let i=0;i<2000;i++)a[L-1-i]*=i/2000;
+  k={b:buf([a]),r:f*(N+.5)/44100};KS.set(key,k);return k}
+function voice(b,e,t,sc){const c=b.c,s=e.s,v=e.v,out=c.createGain();t=Math.max(t,c.currentTime);
+  if(e.i==='kielet'){const k=pluck(freq(50,e.d,sc),s<.34?2:s<.75?1:0),o=c.createBufferSource();o.buffer=k.b;o.playbackRate.value=k.r;out.gain.value=.55*v;o.connect(out);o.start(t);send(b,out,s)}
+  else if(e.i==='kalimba'){const f=freq(62,e.d,sc);osc(b,t,'sine',f,f,.42*v,1.7,out,.003);osc(b,t,'sine',f*5.42,f*5.42,.07*v,.14,out);if(s<.6)osc(b,t,'sawtooth',f*1.004,f,.16*v*(1-s),.6,out);hiss(b,t,'bandpass',2600,1.5,.16*v,.025,out);send(b,out,s,.95)}
+  else if(e.i==='rummut'){const l=1+.5*(1-s);
+    [()=>{osc(b,t,'sine',170,46,1*v,.42*l,out);osc(b,t,'triangle',320,80,.35*v,.09,out);hiss(b,t,'lowpass',1800,.7,.3*v,.02,out)},
+     ()=>{osc(b,t,'sine',260,118,.8*v,.38*l,out);osc(b,t,'triangle',390,180,.2*v,.12,out)},
+     ()=>{osc(b,t,'triangle',235,170,.4*v,.13,out);hiss(b,t,'highpass',1500,.6,.5*v,.17*l,out)},
+     ()=>{for(const q of[0,.011,.024])hiss(b,t+q,'bandpass',1500,1.1,.7*v,q?.15*l:.02,out)},
+     ()=>{hiss(b,t,'highpass',6200,.8,.3*v,.75*l,out);osc(b,t,'square',3170,3170,.025*v,.35,out);osc(b,t,'square',4430,4430,.02*v,.3,out)},
+     ()=>{osc(b,t,'sine',880,830,.55*v,.09,out);osc(b,t,'sine',2210,2100,.2*v,.045,out)}][e.d]();send(b,out,s,.8)}}
+function growl(b,t,s){const c=b.c,o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),n=c.createBufferSource(),ng=c.createGain(),lp=c.createBiquadFilter(),am=c.createGain(),tr=c.createGain(),lf=c.createOscillator(),ld=c.createGain(),sg=c.createGain();
+  o1.type=o2.type='sawtooth';o3.type='triangle';n.buffer=noiseBuf();n.loop=true;ng.gain.value=0;lp.type='lowpass';lp.Q.value=5;lp.frequency.value=200;sg.gain.value=.8;am.gain.value=0;tr.gain.value=1;ld.gain.value=0;lf.type='triangle';
+  o1.connect(lp);o2.connect(lp);o3.connect(sg).connect(lp);n.connect(ng).connect(lp);lp.connect(am).connect(tr);lf.connect(ld).connect(tr.gain);send(b,tr,s,.8);
+  const all=[o1,o2,o3,n,lf];all.forEach(o=>o.start(t));let first=true;
+  return{set(t,x,y,sc){const f=freq(38,cl(x*8|0,0,7),sc),T=first?.001:.045,p=(q,v,k=T)=>q.setTargetAtTime(v,t,k);first=false;p(o1.frequency,f);p(o2.frequency,f*1.009);p(o3.frequency,f*2);p(lf.frequency,2.5+y*y*24,.05);p(ld.gain,.42*y,.05);p(lp.frequency,260*2**(y*4.2),.05);p(ng.gain,.5*y*y,.05);p(am.gain,.07+.3*y,.035)},
+    stop(t){am.gain.cancelScheduledValues(t);am.gain.setTargetAtTime(0,t,.09);all.forEach(o=>{try{o.stop(t+.8)}catch{}})}}}
+const playGrowl=(b,e,t,sc)=>{const g=growl(b,t,e.s);for(const[d,x,y]of e.p)g.set(t+d,x,y,sc);g.stop(t+e.l);return g};
+const volOf=v=>(v/100)**1.6*1.5;
+// Äänetön tila (iPhone): hiljainen ääniraita siirtää soiton mediaääneksi. Vain käyttäjän omasta valinnasta.
+let quiet;function sess(){try{if(navigator.audioSession)navigator.audioSession.type=S.loud?'playback':'auto'}catch{}
+  if(S.loud){if(!quiet){const n=4000,v=new DataView(new ArrayBuffer(44+n)),w=(p,x)=>[...x].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+      quiet=new Audio(URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'})));quiet.loop=true}
+    if(quiet.paused&&!document.hidden)quiet.play().catch(()=>{})}else quiet?.pause()}
+let beat=-1,stuck=0;setInterval(()=>{if(!ac||ac.state!=='running'||document.hidden){stuck=0;beat=-1;return}stuck=ac.currentTime===beat?stuck+1:0;beat=ac.currentTime},500);
+let wt;function wake(){if(ac&&(ac.state==='closed'||stuck>2)){try{ac.close()}catch{}ac=null;on=false;grow=[];vis=[];tape=[];stuck=0;uiKey=''}if(!ac){sess();ac=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});B=bus(ac,ac.destination,volOf(S.vol))}
+  if(ac.state!=='running'){ac.resume().catch(()=>{});clearTimeout(wt);wt=setTimeout(()=>{if(ac.state!=='running'&&!document.hidden&&!F.size&&$('end').hidden)toast('Ääni ei käynnistynyt. Napauta lautaa uudelleen.')},1200)}return ac}
+for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,()=>{if(ac&&S.loud&&$('end').hidden)sess();if(ac&&ac.state!=='running'&&!document.hidden&&$('end').hidden)ac.resume().catch(()=>{})},true);
+
+/* ---------- Soitto, muisti ja silmukka ---------- */
+let tape=[],song={len:0,layers:[]},on=false,L0=0,from=0,phase=0,saved=true,vis=[],grow=[],lastPlay=0;
+const tone=()=>S.tone/100;
+function buzz(ms){if(S.hap&&navigator.vibrate)try{navigator.vibrate(ms)}catch{}}
+function rec(e){tape.push(e);if($('undo').hidden)$('toast').hidden=true;lastPlay=performance.now();if(tape.length>600)tape.shift();if(!S.seen[S.ins]){S.seen[S.ins]=1;saveSet();$('hint').hidden=true}ui()}
+function hit(i,d,v,px,py){wake();const n=ac.currentTime;if(i==='rummut'){energy=energy*Math.exp(-(n-enT)/1.1)+.13;enT=n;energy=Math.min(1,energy);v=.5+.5*energy}
+  const e={i,d,v:r3(v),s:tone(),t:n};voice(B,e,n,S.scale);show(e,px,py);rec(e);buzz(i==='rummut'?18:8)}
+const end=e=>e.t+(e.l||0);
+function phrase(){ // viimeisin yhtenäinen pätkä: tauko yli 2,5 s katkaisee
+  const a=[...tape].sort((x,y)=>x.t-y.t);if(!a.length)return[];let i=a.length-1,stop=end(a[i]);
+  while(i>0&&a[i].t-end(a[i-1])<2.5&&stop-a[i-1].t<20)i--;return a.slice(i)}
+const strip=(e,t)=>{const x={...e,t:r3(t),s:r3(e.s)};return x};
+function grab(){wake();$('toast').hidden=true;const p=phrase();if(!p.length||song.layers.length>=4)return;const n=ac.currentTime;tape=[];
+  if(!song.layers.length){const t0=p[0].t,gaps=p.slice(1).map((e,i)=>e.t-p[i].t).filter(g=>g>.12).sort((a,b)=>a-b),mid=gaps.length?gaps[gaps.length>>1]:.8,last=p[p.length-1];
+    song.len=r3(Math.max(1,last.t-t0+cl(mid,.2,1.6),...p.map(e=>end(e)-t0+.1)));song.layers=[mk(p.map(e=>strip(e,e.t-t0)))];start(0)}
+  else{ // pidempi pätkä ei katkea: silmukka pitenee kokonaisina kierroksina ja vanhat kerrokset toistuvat sen sisällä
+    const old=song.len,t0=on?L0+Math.floor((p[0].t-L0)/old)*old:p[0].t,span=Math.max(...p.map(end))-t0,k=Math.max(1,Math.ceil(span/old-.12)),len=r3(old*k);
+    if(k>1)for(const l of song.layers)l.ev=Array.from({length:k},(_,j)=>l.ev.map(e=>({...e,t:r3(e.t+j*old)}))).flat();
+    song.len=len;song.layers.push(mk(p.map(e=>strip(e,(e.t-t0)%len))));
+    if(on)L0=t0+Math.floor((ac.currentTime-t0)/len)*len;else start(0)}
+  song.demo=false;saved=false;keepNow();ui()}
+function mk(ev){const k={};for(const e of ev)k[e.i]=(k[e.i]||0)+(e.l?6:1);return{i:Object.keys(k).sort((a,b)=>k[b]-k[a])[0],m:false,ev}}
+function start(ph){if(!song.layers.length)return;wake();B.F.gain.cancelScheduledValues(0);B.F.gain.value=1;L0=ac.currentTime+.06-ph;from=ac.currentTime+.06;on=true;tick();ui();kick()}
+function halt(){if(!on)return;on=false;const n=ac.currentTime;phase=(((n-L0)%song.len)+song.len)%song.len;for(const g of grow)if(g.end>n)g.g.stop(n);grow=[];vis=[];ui()}
+function tick(){if(!on)return;const n=ac.currentTime,to=n+.2;if(from<n-.4)from=n;if(to<=from)return;
+  for(const l of song.layers)if(!l.m)for(const e of l.ev)for(let t=L0+e.t+Math.ceil((from-L0-e.t)/song.len-1e-7)*song.len;t<to-1e-6;t+=song.len){
+    if(e.i==='murina')grow.push({g:playGrowl(B,e,t,S.scale),end:t+e.l});else voice(B,e,t,S.scale);vis.push({e,t})}
+  from=to;grow=grow.filter(g=>g.end>n)}
+setInterval(tick,40);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){dropFingers();halt();quiet?.pause()}});
+const keepNow=()=>mem.set('nyt',{...song,scale:S.scale,saved});
+{const s=mem.get('nyt');if(s?.layers?.length&&s.len>0){song={len:s.len,layers:s.layers,demo:s.demo};saved=!!s.saved}}
+
+/* ---------- Piirto: maalattu vanerilauta ---------- */
+const C=$('c'),g=C.getContext('2d');let W=0,H=0,D=1,R,bgC={},hotT=0,raf=0,lastT=0;
+const amp=new Float32Array(9),amT=new Float64Array(9),press=new Float32Array(9),padP=new Float32Array(6),chips=[],F=new Map(),ghosts=[];
+const now=()=>performance.now()/1000,kick=(s=2.5)=>{hotT=Math.max(hotT,now()+s);if(!raf)raf=requestAnimationFrame(frame)};
+const rr=(x,X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+function grain(x,X,Y,w,h,n,dark,lite,sd){seed=sd;x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();for(let i=0;i<n;i++){const y=Y+h*rnd(),a=3+rnd()*7,k=.004+rnd()*.007,p=rnd()*9;x.strokeStyle=rnd()<.6?dark:lite;x.lineWidth=.6+rnd()*2;x.beginPath();for(let u=0;u<=w+12;u+=12){const v=y+Math.sin(u*k+p)*a+Math.sin(u*k*2.7+p*2)*a*.35;u?x.lineTo(X+u,v):x.moveTo(X+u,v)}x.stroke()}x.restore()}
+function board(){const k=S.ins;if(bgC[k])return bgC[k];const o=document.createElement('canvas'),q=INS[k].c;o.width=W*D;o.height=H*D;const x=o.getContext('2d');x.scale(D,D);
+  rr(x,0,0,W,H,22);x.clip();x.fillStyle='#B98F5C';x.fillRect(0,0,W,H);for(let i=0;i<3;i++){x.fillStyle=i%2?'#7A5631':'#D9B888';x.fillRect(0,H-9+i*3,W,3)}
+  rr(x,0,0,W,H-9,22);x.fillStyle='#E6CB9E';x.fill();x.save();x.clip();grain(x,0,0,W,H,40,'#C39B6455','#F5E3C455',11);x.restore();
+  rr(x,R.x-2,R.y-2,R.w+4,R.h+4,15);x.fillStyle='#0005';x.fill();rr(x,R.x,R.y,R.w,R.h,13);x.save();x.clip();x.fillStyle=q;x.fillRect(R.x,R.y,R.w,R.h);
+  if(k!=='murina')grain(x,R.x,R.y,R.w,R.h,70,'#0000002b','#ffffff17',29);
+  if(k==='kielet'){x.fillStyle='#0E2237';for(const m of[-1,1]){x.beginPath();const cx=R.x+R.w/2+m*R.w*.13,h=R.h*.3,cy=R.y+R.h/2,w=R.w*.055;x.moveTo(cx+m*w,cy-h);x.bezierCurveTo(cx-m*w*2.4,cy-h*.4,cx+m*w*3.4,cy+h*.1,cx-m*w,cy+h);x.bezierCurveTo(cx+m*w*1,cy+h*.1,cx-m*w*4.2,cy-h*.3,cx+m*w,cy-h);x.fill()}}
+  if(k==='murina'){x.fillStyle='#F4ECDF';x.font='700 14px ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif';}
+  x.restore();return bgC[k]=o}
+const strY=d=>R.y+R.h*(8-d+.62)/9.24,ORD=[4,3,5,2,6,1,7,0,8],DEG=[];ORD.forEach((p,d)=>DEG[p]=d);
+const tine=p=>{const w=(R.w-8)/9;return{x:R.x+4+p*w,w,b:R.y+R.h*(.95-.052*DEG[p])}};
+const pad=i=>{const m=12,w=(R.w-m*3)/2,h=(R.h-m*4-6)/3;return{x:R.x+m+(i%2)*(w+m),y:R.y+m+(i>>1)*(h+m),w,h}};
+function show(e,px,py){const t=now();if(e.i==='murina'){ghosts.push({e,t0:t,p:0});kick(e.l+2);return}
+  if(e.i!==S.ins)return;if(e.i==='rummut'){padP[e.d]=1;const q=pad(e.d);if(S.motion){const n=4+e.v*8|0;for(let i=0;i<n;i++){const a=-Math.PI*(.1+.8*Math.random()),v=(120+260*Math.random())*(.5+e.v*.6);chips.push({x:px??q.x+q.w/2,y:py??q.y+q.h/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,w:(Math.random()-.5)*14,z:6+Math.random()*9,k:.8+Math.random()*2.4,t,c:Math.random()<.5?'#F6E3BF':'#E6B878'})}if(chips.length>90)chips.splice(0,chips.length-90)}}
+  else{amp[e.d]=Math.max(.35,e.v);amT[e.d]=t}kick()}
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k|0);
+function frame(){raf=0;const t=now(),dt=Math.min(.05,t-lastT);lastT=t;if(!W)return;
+  if(ac&&vis.length){const n=ac.currentTime;vis=vis.filter(v=>{if(v.t>n)return true;show(v.e);return false})}
+  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.drawImage(board(),0,0,W,H);
+  ({kielet:drawStrings,kalimba:drawTines,rummut:drawPads,murina:drawGrowl})[S.ins](t,dt);
+  if(on||F.size||t<hotT)raf=requestAnimationFrame(frame)}
+function drawStrings(t){const x0=R.x+13,x1=R.x+R.w-13,w=x1-x0;
+  for(let d=8;d>=0;d--){const y=strY(d),lw=1.8+(8-d)*.55,a=amp[d]*Math.exp(-(t-amT[d])*2.1),root=d%5===0,col=root?'#F2C14E':'#F6E9D2';
+    g.strokeStyle='#0006';g.lineWidth=lw;g.beginPath();g.moveTo(x0,y+5);g.lineTo(x1,y+5);g.stroke();
+    if(a>.012){const A=S.motion?a*13:0;if(A){g.fillStyle=root?'#F2C14E40':'#F6E9D238';g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo(x0+w/2,y-A*2,x1,y);g.quadraticCurveTo(x0+w/2,y+A*2,x0,y);g.fill()}
+      g.strokeStyle='#E2622B';g.globalAlpha=Math.min(1,a*1.6);g.lineWidth=lw+5;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();g.globalAlpha=1;
+      const p=(t-amT[d])*(70+d*9);g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let i=0;i<=24;i++){const u=i/24,v=y+A*(Math.sin(Math.PI*u)*Math.cos(p)+.4*Math.sin(2*Math.PI*u)*Math.cos(p*2.02)+.2*Math.sin(3*Math.PI*u)*Math.cos(p*3.05));i?g.lineTo(x0+u*w,v):g.moveTo(x0,y)}g.stroke()}
+    else{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}}
+  for(const x of[R.x,R.x+R.w-20]){g.fillStyle='#7A5631';rr(g,x,R.y,20,R.h,6);g.fill();g.fillStyle='#E6CB9E';rr(g,x,R.y,20,R.h-5,6);g.fill();for(let d=0;d<9;d++){g.fillStyle='#7A5631';rr(g,x+5,strY(d)-5,10,10,3);g.fill()}}}
+function drawTines(t){const top=R.y+R.h*.05,br=R.y+R.h*.17;
+  for(let p=0;p<9;p++){const d=DEG[p],q=tine(p),a=amp[d]*Math.exp(-(t-amT[d])*3),dn=press[d],A=S.motion?a*Math.cos((t-amT[d])*(60+d*8)):0,x=q.x+4,w=q.w-8,b=q.b+A*7+dn*4;
+    g.fillStyle='#0005';rr(g,x+2+3*(1-dn),top+5,w,b-top,[4,4,w/2.4,w/2.4]);g.fill();
+    const l=g.createLinearGradient(0,br,0,b);l.addColorStop(0,'#C9A36C');l.addColorStop(1,a>.03||dn?'#FFF6E2':'#F0DDB8');g.fillStyle=l;rr(g,x,top,w,b-top,[4,4,w/2.4,w/2.4]);g.fill();g.lineWidth=2;g.strokeStyle='#4A1C0A';g.stroke();
+    g.save();g.clip();g.fillStyle=d%5===0?'#F2C14E':a>.03?'#E2622B':'#DDBB85';g.globalAlpha=d%5===0?1:.9;g.fillRect(x,b-R.h*.085,w,R.h*.1);g.globalAlpha=1;g.fillStyle='#4A1C0A';g.fillRect(x,b-R.h*.085,w,2);g.restore()}
+  g.fillStyle='#4A1C0A';rr(g,R.x,br+5,R.w,16,4);g.fill();g.fillStyle='#E6CB9E';rr(g,R.x,br,R.w,16,4);g.fill();g.strokeStyle='#4A1C0A';g.lineWidth=2;g.stroke()}
+function drawPads(t,dt){for(let i=0;i<6;i++){const q=pad(i),[n,c,l]=PADS[i],p=padP[i];padP[i]=p<.02?0:p*Math.exp(-dt*9);const y=q.y+p*7;
+    g.fillStyle='#0004';rr(g,q.x-3,q.y+4,q.w+6,q.h+9,16);g.fill();g.fillStyle=l;rr(g,q.x,q.y+8,q.w,q.h,14);g.fill();
+    g.fillStyle=c;rr(g,q.x,y,q.w,q.h,14);g.fill();g.save();g.clip();g.strokeStyle='#2B242022';g.lineWidth=1.6;for(let j=1;j<7;j++){g.beginPath();for(let u=0;u<=q.w+16;u+=16)g.lineTo(q.x+u,y+q.h*j/7+Math.sin(u*.02+j*1.7+i)*7);g.stroke()}if(p>.05){g.fillStyle='#fff';g.globalAlpha=p*.35;g.fillRect(q.x,y,q.w,q.h);g.globalAlpha=1}g.restore();
+    g.lineWidth=2;g.strokeStyle='#1C2B16';rr(g,q.x,y,q.w,q.h,14);g.stroke();g.fillStyle='#2B2420';g.font='800 18px ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif';g.fillText(n,q.x+14,y+q.h-15)}
+  for(let i=chips.length-1;i>=0;i--){const c=chips[i],k=(t-c.t)/1.1;if(k>1){chips.splice(i,1);continue}c.vy+=620*dt;c.vx*=1-dt*1.2;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.w*dt;g.globalAlpha=1-k*k;g.strokeStyle=c.c;g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(c.x,c.y,c.z,c.r,c.r+c.k);g.stroke()}g.globalAlpha=1;g.lineCap='butt'}
+function drawGrowl(t,dt){const pts=[];for(const f of F.values())if(f.g){f.p=Math.min(1,(f.p||0)+dt*7);pts.push(f)}
+  for(let i=ghosts.length-1;i>=0;i--){const q=ghosts[i],e=q.e,u=t-q.t0;let j=0;while(j<e.p.length-1&&e.p[j+1][0]<=u)j++;const a=e.p[j],b=e.p[Math.min(j+1,e.p.length-1)],k=b[0]>a[0]?cl((u-a[0])/(b[0]-a[0])):0;q.x=a[1]+(b[1]-a[1])*k;q.y=a[2]+(b[2]-a[2])*k;q.p=u<e.l?Math.min(q.dead?0:1,q.p+dt*7):q.p-dt*1.3;if(q.p<=0&&u>e.l){ghosts.splice(i,1);continue}pts.push(q)}
+  g.save();rr(g,R.x,R.y,R.w,R.h,13);g.clip();const n=Math.round(R.h/11),A=[214,160,150],Z=[255,190,90];
+  for(let i=-1;i<=n;i++){const y0=R.y+(i+.5)*R.h/n;let hot=0;g.beginPath();
+    for(let u=0;u<=R.w+9;u+=9){const x=R.x+u;let y=y0+Math.sin(u*.011+i*.23)*7+Math.sin(u*.027+i*.51)*2.4;
+      for(const f of pts){const fx=R.x+f.x*R.w,fy=R.y+(1-f.y)*R.h,dx=(x-fx)/(R.w*.17),e=Math.exp(-dx*dx),d=y0-fy;y+=f.p*e*58*(d/(Math.abs(d)+16))*Math.exp(-Math.abs(d)/130);
+        if(S.motion)y+=f.p*f.y*7*Math.exp(-dx*dx*.35-Math.abs(d)/150)*Math.sin(u*.09+t*(18+f.y*30)+i);hot=Math.max(hot,f.p*Math.exp(-Math.abs(d)/110))}
+      u?g.lineTo(x,y):g.moveTo(x,y)}
+    g.strokeStyle=`rgba(${mix(A,Z,hot)},${.5+.5*hot})`;g.lineWidth=1.6+((i*7)%5+5)%5*.45+hot*2;g.stroke()}
+  g.restore()}
+function size(){const b=C.getBoundingClientRect();if(!b.width||!b.height)return;W=b.width;H=b.height;D=Math.min(2.5,devicePixelRatio||1);C.width=W*D;C.height=H*D;R={x:12,y:12,w:W-24,h:H-33};bgC={};wave();kick(.1)}
+const ro=new ResizeObserver(size);ro.observe($('stage'));
+function wave(){const w=$('tw').clientWidth,n=160;let p='';for(let i=0;i<=n;i++){const u=i/n,s=Math.sin(u*u*20+u*52),z=Math.asin(s)/1.57,k=cl(u*1.5-.2);p+=(i?'L':'M')+(u*w).toFixed(1)+' '+(22+(z*(1-k)*13+s*k*7)).toFixed(1)}$('wave').setAttribute('d',p)}
+
+/* ---------- Sormet ---------- */
+const pos=e=>{const b=C.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},deb=new Float64Array(9);
+const nx=x=>cl((x-R.x)/R.w,0,.999),ny=y=>cl(1-(y-R.y)/R.h);
+function pl(d,v,x,y){const t=now();if(t-deb[d]<.07)return;deb[d]=t;hit(S.ins,d,cl(v,.4,1),x,y)}
+C.onpointerdown=e=>{if(e.button>0||!R)return;e.preventDefault();wake();try{C.setPointerCapture(e.pointerId)}catch{}const[x,y]=pos(e),f={px:x,py:y,pt:e.timeStamp};F.set(e.pointerId,f);
+  if(S.ins==='kielet'){let b=0;for(let d=1;d<9;d++)if(Math.abs(strY(d)-y)<Math.abs(strY(b)-y))b=d;pl(b,.7)}
+  else if(S.ins==='kalimba'){f.k=cl((x-R.x-4)/((R.w-8)/9)|0,0,8);press[DEG[f.k]]=1;pl(DEG[f.k],.8)}
+  else if(S.ins==='rummut'){const i=cl(((y-R.y)/R.h*3)|0,0,2)*2+(x>R.x+R.w/2?1:0);hit('rummut',i,1,x,y)}
+  else beginG(f,nx(x),ny(y));kick()};
+function beginG(f,x,y){f.x=x;f.y=y;f.p=0;f.t0=ac.currentTime;f.g=growl(B,f.t0,tone());f.s=tone();f.pts=[[0,r3(x),r3(y)]];f.g.set(f.t0,x,y,S.scale);buzz(12)}
+C.onpointermove=e=>{const f=F.get(e.pointerId);if(!f)return;const[x,y]=pos(e),ms=Math.max(4,e.timeStamp-f.pt);
+  if(S.ins==='kielet'){const v=.45+Math.abs(y-f.py)/ms*.32,a=[];for(let d=0;d<9;d++){const s=strY(d);if((f.py<s&&y>=s)||(f.py>s&&y<=s))a.push(d)}if(y>f.py)a.reverse();a.forEach(d=>pl(d,v))}
+  else if(S.ins==='kalimba'){const k=cl((x-R.x-4)/((R.w-8)/9)|0,0,8);if(k!==f.k){press[DEG[f.k]]=0;f.k=k;press[DEG[k]]=1;pl(DEG[k],.7)}}
+  else if(f.g){f.x=nx(x);f.y=ny(y);const n=ac.currentTime,d=n-f.t0;f.g.set(n,f.x,f.y,S.scale);if(d-f.pts[f.pts.length-1][0]>.04)f.pts.push([r3(d),r3(f.x),r3(f.y)]);if(d>16)lift(e.pointerId)}
+  f.px=x;f.py=y;f.pt=e.timeStamp};
+function lift(id){const f=F.get(id);if(!f)return;F.delete(id);if(f.k!=null)press[DEG[f.k]]=0;
+  if(f.g){const n=ac.currentTime,l=Math.max(.12,n-f.t0);f.g.stop(n);const e={i:'murina',t:f.t0,l:r3(l),p:f.pts,s:f.s};ghosts.push({e:{...e,l:0,p:[[0,f.x,f.y]]},t0:now()-1,p:f.p});rec(e)}kick(2.5)}
+C.onpointerup=C.onpointercancel=C.onlostpointercapture=e=>lift(e.pointerId);
+const dropFingers=()=>{for(const k of[...F.keys()])lift(k)};
+addEventListener('keydown',e=>{const d=+e.key-1;if(!(d>=0&&d<9)||e.repeat||e.target.tagName==='INPUT'||!$('set').hidden||!$('own').hidden||!$('end').hidden||e.ctrlKey||e.metaKey||!R)return;wake();
+  if(S.ins==='murina'){const f={};F.set('k'+d,f);beginG(f,cl(d/8+.05,0,.99),.6);kick()}else if(S.ins!=='rummut')hit(S.ins,d,.8);else if(d<6)hit('rummut',d,1)});
+addEventListener('keyup',e=>lift('k'+(+e.key-1)));
+
+/* ---------- Napit ---------- */
+function press2(b,v){b.setAttribute('aria-pressed',v)}
+$('tabs').innerHTML=Object.entries(INS).map(([k,v])=>`<button id="s-${k}"><svg viewBox="0 0 28 24" aria-hidden="true">${v.i}</svg>${v.n}</button>`).join('');
+for(const k in INS)$('s-'+k).onclick=()=>{dropFingers();S.ins=k;amp.fill(0);chips.length=0;ghosts.length=0;saveSet();tabs();kick()};
+function tabs(){for(const k in INS){const b=$('s-'+k),a=k===S.ins;press2(b,a);b.style.background=a?INS[k].c:''}$('hint').textContent=INS[S.ins].h;$('hint').hidden=!!S.seen[S.ins]}
+let uiKey='';
+function ui(){const n=song.layers.length,p=tape.length>0,key=[n,p,on,saved,song.layers.map(l=>l.i+l.m)].join();if(key===uiKey)return;uiKey=key;
+  const G=$('grab');G.disabled=!p||n>=4;G.textContent=n>=4?'Lauta on täynnä':!p?(n?'Soita päälle':'Soita jotain'):n?'Lisää äskeinen':'Toista äskeinen';
+  $('pause').hidden=$('keep').hidden=!n;$('pause').textContent=on?'Tauko':'Jatka';$('keep').textContent=saved?'Uusi':'Talteen';$('keep').setAttribute('aria-label',saved?'Soitto on tallessa. Aloita uusi soitto':'Tallenna soitto');
+  const L=$('layers');L.replaceChildren(...[0,1,2,3].map(i=>{const l=song.layers[i];if(!l)return document.createElement('i');const b=document.createElement('button'),s=document.createElement('span');b.textContent=INS[l.i].n;s.textContent=l.m?'Hiljaa':'Soi';b.append(s);b.className=l.m?'mute':'';b.style.background=INS[l.i].c;b.setAttribute('aria-label',`Kerros ${i+1}, ${INS[l.i].n}, ${l.m?'hiljaa':'soi'}`);b.onclick=()=>{l.m=!l.m;saved=false;keepNow();ui()};return b}));
+  if(n){const b=document.createElement('button');b.id='pop';b.textContent='Poista';b.setAttribute('aria-label','Poista viimeinen kerros');b.onclick=pop;L.append(b)}}
+function pop(){const l=song.layers.pop(),len=song.len,was=on;if(!song.layers.length){halt();song.len=0;tape=[]}saved=!song.layers.length;keepNow();ui();
+  toast(`${INS[l.i].n} poistettu.`,()=>{song.layers.push(l);song.len=len;saved=false;if(was&&!on)start(0);keepNow();ui()})}
+let tm;function toast(s,undo){$('tt').textContent=s;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?6000:4500)}
+$('grab').onclick=grab;
+$('pause').onclick=()=>{if(on){halt()}else start(phase%song.len||0)};
+setInterval(()=>{if(!S.seen.muisti&&!song.layers.length&&tape.length>3&&performance.now()-lastPlay>1300&&!F.size&&$('end').hidden){S.seen.muisti=1;saveSet();toast('Muistan, mitä äsken soitit. Paina Toista äskeinen.')}},400);
+let songs=mem.get('omat',[]);if(!Array.isArray(songs))songs=[];
+const DAY=['Sunnuntai','Maanantai','Tiistai','Keskiviikko','Torstai','Perjantai','Lauantai'];
+const nm=n=>{let k=1,x=n;while(songs.some(s=>s.name===x))x=`${n} (${++k})`;return x};
+function store(){const d=new Date();songs.unshift({id:'s'+Date.now(),name:nm(`${DAY[d.getDay()]} ${d.getHours()}.${String(d.getMinutes()).padStart(2,'0')}`),len:song.len,scale:S.scale,layers:JSON.parse(JSON.stringify(song.layers))});const ok=mem.set('omat',songs);song.demo=false;saved=true;keepNow();ui();return ok}
+$('keep').onclick=()=>saved?fresh():toast(store()?'Tallessa. Uusi-napista alkaa tyhjä lauta.':'Tämä selain ei anna tallentaa. Soitto toimii, mutta katoaa suljettaessa.');
+$('tone').value=S.tone;$('tone').oninput=e=>{S.tone=+e.target.value;saveSet()};
+$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(B)B.V.gain.setTargetAtTime(volOf(S.vol),ac.currentTime,.03);saveSet()};
+$('vol').onchange=()=>{wake();voice(B,{i:'kielet',d:5,v:.8,s:tone()},ac.currentTime,S.scale)};
+$('scales').innerHTML=Object.entries(SC).map(([k,v])=>`<button id="sc-${k}">${v[0]}</button>`).join('');
+const setScale=k=>{S.scale=k;for(const q in SC)press2($('sc-'+q),q===k);saveSet()};
+for(const k in SC)$('sc-'+k).onclick=()=>{setScale(k);if(song.layers.length){saved=false;keepNow();ui()}wake();if(!on)[0,2,4,5].forEach((d,i)=>voice(B,{i:'kalimba',d,v:.8,s:tone()},ac.currentTime+i*.13,k))};
+const sw=(id,k)=>{const b=$(id),f=()=>{press2(b,S[k]);b.textContent=S[k]?'Päällä':'Pois'};b.onclick=()=>{S[k]=!S[k];saveSet();f();if(k==='hap')buzz(30)};f()};sw('motion','motion');sw('loud','loud');$('loud').addEventListener('click',()=>{sess();wake();voice(B,{i:'kalimba',d:5,v:.8,s:tone()},ac.currentTime,S.scale)});sw('hap','hap');$('hapr').hidden=!navigator.vibrate;
+$('openset').onclick=()=>{dropFingers();$('set').hidden=false;$('set').scrollTop=0};$('openown').onclick=()=>{dropFingers();$('own').hidden=false;$('own').scrollTop=0;list()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
+addEventListener('keydown',e=>{if(e.key==='Escape')$('set').hidden=$('own').hidden=true});
+/* Simonissa: puhelimen jakovalikko (Tallenna Tiedostoihin, AirDrop…) tai tavallinen lataus */
+const dl={async save({filename,data}){const f=new File([data],filename,{type:data.type||'audio/mpeg'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:filename});return}catch(e){if(e?.name==='AbortError')throw{code:'declined'}}}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e4)}};
+function list(m){$('ownp').textContent=m||(songs.length?'Soitot ovat vain tässä laitteessa. Nimen voi vaihtaa napauttamalla.':'Täällä ei ole vielä mitään. Kun jokin pätkä soi, paina Talteen.');$('fresh').hidden=!song.layers.length;$('demo').hidden=songs.length>2;
+  $('songs').replaceChildren(...songs.map(s=>{const a=document.createElement('article'),i=document.createElement('input'),p=document.createElement('p'),d=document.createElement('div'),bt=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=()=>f(b);d.append(b)};
+    a.className='song';i.value=s.name;i.maxLength=40;i.id='n-'+s.id;i.setAttribute('aria-label','Soiton nimi');i.onchange=()=>{s.name=i.value.trim()||s.name;i.value=s.name;mem.set('omat',songs)};
+    p.textContent=`${s.layers.length} ${s.layers.length===1?'kerros':'kerrosta'} · ${Math.round(s.len)} s · ${SC[s.scale]?.[0]||''}`;
+    bt('Soita ja jatka',()=>load(s),'main');if(dl)bt('Lataa äänenä',b=>mp3(s,b));
+    bt('Poista',()=>{const k=songs.indexOf(s);songs.splice(k,1);mem.set('omat',songs);list();toast(`${s.name} poistettu.`,()=>{songs.splice(k,0,s);mem.set('omat',songs)});$('own').hidden=true});a.append(i,p,d);return a}))}
+function load(s,demo){const keep=!saved&&!song.demo&&song.layers.length;halt();if(keep)store();setScale(SC[s.scale]?s.scale:'haikea');song={len:s.len,layers:JSON.parse(JSON.stringify(s.layers)),demo};tape=[];saved=!demo;uiKey='';$('own').hidden=true;keepNow();start(0);if(keep)toast('Edellinen soittosi meni talteen.')}
+const fresh=()=>{const keep=!saved&&!song.demo;halt();if(keep)store();song={len:0,layers:[]};tape=[];saved=true;phase=0;uiKey='';keepNow();ui();$('own').hidden=true;toast(keep?'Edellinen soittosi meni talteen.':'Tyhjä lauta. Edellinen on Omissa soitoissa.')};$('fresh').onclick=fresh;
+$('demo').onclick=()=>{const k=(i,t,d,v=.75,s=.85)=>({i,t,d,v,s}),m=[0,2,4,5,4,2,3,1,0,2,4,6,5,4,2,1];
+  load({len:8,scale:'haikea',layers:[mk(m.map((d,i)=>k('kalimba',i*.5,d))),mk([0,2,4,6].map(t=>k('rummut',t,0,.6)).concat([1,3,5,7].map(t=>k('rummut',t,5,.45)))),mk([[0,[0,2,4]],[4,[1,3,5]]].flatMap(([t,a])=>a.map((d,i)=>k('kielet',t+i*.05,d,.7))))]},true)};
+const LAME='vendor/lamejs/lame.min.js'; // lamejs 1.2.1, LGPL-3.0, mukana sellaisenaan (vendor/lamejs/LICENSE)
+const lame=()=>window.lamejs?Promise.resolve():new Promise((r,x)=>{const t=document.createElement('script');t.src=LAME;t.onload=r;t.onerror=()=>{t.remove();x({code:'verkko'})};document.head.append(t)});
+const WHY={declined:'Lataus peruttiin. Soitto on yhä tallessa.',verkko:'Äänityökalu ei latautunut. Avaa Soittolauta kerran verkossa, niin se toimii jatkossa ilmankin.',rate_limited:'Edellinen latauskysymys on vielä auki. Odota hetki ja kokeile uudelleen.',host_unavailable:'Tämä selain ei osaa tallentaa tiedostoja.'};
+async function mp3(s,b){b.disabled=true;b.textContent='Tehdään…';try{await lame();const reps=Math.max(1,Math.min(Math.ceil(16/s.len),Math.floor(60/s.len)||1)),T=reps*s.len+2.6,sr=44100,o=new OfflineAudioContext(2,Math.ceil(T*sr),sr),q=bus(o,o.destination,.9);
+    for(const l of s.layers)if(!l.m)for(const e of l.ev)for(let r=0;r<reps;r++){const t=.02+r*s.len+e.t;e.i==='murina'?playGrowl(q,e,t,s.scale):voice(q,e,t,s.scale)}
+    const a=await o.startRendering(),n=a.length,ch=[0,1].map(i=>{const f=a.getChannelData(i),d=new Int16Array(n);for(let j=0;j<n;j++)d[j]=cl(f[j],-1,1)*32767;return d}),m=new lamejs.Mp3Encoder(2,sr,160),out=[];
+    for(let i=0,c=0;i<n;i+=1152){const x=m.encodeBuffer(ch[0].subarray(i,i+1152),ch[1].subarray(i,i+1152));if(x.length)out.push(new Uint8Array(x));if(++c%60===0){b.textContent=`Tehdään ${Math.round(i/n*100)} %`;await new Promise(r=>setTimeout(r))}}
+    const z=m.flush();if(z.length)out.push(new Uint8Array(z));
+    await dl.save({filename:(s.name.replace(/[^\p{L}\p{N} _()-]/gu,'-').trim()||'soitto')+'.mp3',data:new Blob(out,{type:'audio/mpeg'})})}catch(x){list(WHY[x?.code]||`Lataus ei onnistunut (${x?.code||x?.message||'tuntematon syy'}). Soitto on yhä tallessa.`)}
+  b.disabled=false;b.textContent='Lataa äänenä'}
+let et;$('enough').onclick=()=>{dropFingers();$('toast').hidden=true;$('endp').textContent=on?'Ääni hiipuu hiljaa pois. Voit laskea puhelimen kädestä.':'Voit laskea puhelimen kädestä.';$('end').hidden=false;$('again').focus({preventScroll:true});
+  if(ac){const n=ac.currentTime;B.F.gain.setValueAtTime(1,n);B.F.gain.linearRampToValueAtTime(0,n+6);et=setTimeout(()=>{halt();quiet?.pause();ac.suspend().catch(()=>{})},6200)}};
+$('again').onclick=()=>{clearTimeout(et);$('end').hidden=true;if(ac){ac.resume().catch(()=>{});B.F.gain.cancelScheduledValues(0);B.F.gain.setValueAtTime(1,ac.currentTime)}kick()};
+setScale(S.scale);tabs();ui();document.fonts?.ready.then(()=>{bgC={};kick(.1)});
+}
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+</script></body></html>

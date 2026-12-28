@@ -240,6 +240,8 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 .vesi{display:flex;align-items:center;gap:12px;margin:0 0 16px}
 .vesi-nappi{min-height:44px;padding:0 16px;background:var(--kortti);border:2px solid var(--nappi-reuna);border-radius:22px;font:700 0.941rem var(--otsikko)}
 .vesi-maara{font-size:0.882rem;color:var(--toissijainen)}
+.soitto-linkki{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--kortti);border:2px solid var(--nappi-reuna);border-radius:22px;font:700 0.941rem var(--otsikko);color:var(--teksti);text-decoration:none}
+.vesi{flex-wrap:wrap}
 .myrsky-ajatus{margin:16px 0 12px}
 .poistettu-rivi{display:flex;align-items:center;gap:8px;padding-right:8px}
 .poistettu-rivi .sisalto{flex:1;min-width:0;-webkit-user-select:text;user-select:text}
@@ -363,7 +365,7 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni" id="versio">Versio 0.6.4</p>
+    <p class="pieni" id="versio">Versio 0.6.5</p>
   </details>
 
   <details id="poistetut">
@@ -386,6 +388,8 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
     <p class="pieni">Päivittäin katoaville tavaroille koti ja etsintäapu, harvoin tarvituille Stash-laatikot. Pois kytkettynä tiedot pysyvät tallessa.</p>
     <label class="kytkin"><input type="checkbox" id="lisaosa-ruoka"> 🍽️ Mitä syödään?</label>
     <p class="pieni">Ensin jaksaminen, sitten yksi ruokaehdotus kerrallaan. Omat turvaruoat ensin.</p>
+    <label class="kytkin"><input type="checkbox" id="lisaosa-soitto"> 🎶 Soittolauta</label>
+    <p class="pieni">Oloa voi purkaa soittamalla: kielet, kalimba, rummut ja murina. Vääriä säveliä ei ole. Omat soitot pysyvät tässä puhelimessa ja kulkevat Turvakopiossa.</p>
   </details>
 </main>
 
@@ -1805,7 +1809,7 @@ async function siivoaM(){
 /* ===================================================================
    0.6.0: Kuormasää, turvapiste, palaute, Mitä syödään? ja aloitus
    =================================================================== */
-const VERSIO = '0.6.4';
+const VERSIO = '0.6.5';
 const pp2 = n => String(n).padStart(2, '0');
 const pvAvain = (d = new Date()) => `${d.getFullYear()}-${pp2(d.getMonth() + 1)}-${pp2(d.getDate())}`;
 const lueJson = (k, oletus) => { try { return JSON.parse(muisti.lue(k)) ?? oletus; } catch { return oletus; } };
@@ -1879,7 +1883,8 @@ function piirraVesi(){
   const n = vesiTanaan();
   aseta($('vesi'),
     h('button', { type: 'button', class: 'vesi-nappi', onclick: () => kirjaaTeko(VESI) }, h('span', { 'aria-hidden': 'true' }, '💧'), ' Join lasin vettä'),
-    h('span', { class: 'vesi-maara', 'aria-live': 'polite' }, n ? `Tänään ${kpl(n, 'lasi', 'lasia')}` : ''));
+    h('span', { class: 'vesi-maara', 'aria-live': 'polite' }, n ? `Tänään ${kpl(n, 'lasi', 'lasia')}` : ''),
+    soittoPaalla() ? h('a', { class: 'soitto-linkki', href: 'soittolauta.html' }, h('span', { 'aria-hidden': 'true' }, '🎶'), ' Soittolauta') : null);
 }
 function poistaViimeVesi(){
   const viime = ((saaTanaan() || {}).teot || []).filter(x => x.t === VESI).sort((a, b) => b.aika.localeCompare(a.aika))[0];
@@ -1914,6 +1919,7 @@ function piirraMyrsky(){
       h('button', { type: 'button', class: 'siru', 'aria-pressed': String(tehty(nimi)), disabled: nimi !== VESI && tehty(nimi), onclick: () => kirjaaTeko(nimi) }, nimi))),
     ajatusTalteen(),
     ruokaPaalla() ? h('a', { class: 'paluu', href: '#syo', onclick: () => { R.vaiva = 0; R.lampo = null; R.i = 0; R.syoty = null; } }, '🍽️ Mitä söisin? →') : null,
+    soittoPaalla() ? h('a', { class: 'paluu', href: 'soittolauta.html' }, '🎶 Soita hetki →') : null,
     h('p', { class: 'pieni' }, 'Lista odottaa huomiseen. Mitään ei tarvitse muistaa.'),
     h('button', { type: 'button', class: 'linkki', onclick: () => { myrskyOhitus = pvAvain(); piirra().catch(() => {}); } }, 'Näytä lista silti'));
 }
@@ -2032,6 +2038,10 @@ const palauteNappi = nakyma => h('button', { type: 'button', class: 'palaute-nap
    Ensin jaksaminen (0 / 5 / 15 min), sitten lämmin vai kylmä, sitten yksi ehdotus.
    Turvaruoat ⭐ ensin. Oma kanta simon-ruoka.
    =================================================================== */
+/* Lisäosa: Soittolauta (0.6.5). Oma sivu soittolauta.html, sama puhelimen tallennustila. Oletuksena pois. */
+const LISAOSA_S = 'lisaosa.soitto';
+const soittoPaalla = () => muisti.lue(LISAOSA_S) === '1';
+const SOITTO_AVAIMET = ['omat', 'asetus'];
 const LISAOSA_R = 'lisaosa.ruoka';
 const ruokaPaalla = () => muisti.lue(LISAOSA_R) !== '0';
 const KR = teeKanta('simon-ruoka', ['ruoat', 'syonnit']);
@@ -2821,6 +2831,7 @@ const LISAOSAT = [
   ['kesken', LISAOSA, '🎨', 'Keskeneräiset työt', 'Kuva, selite ja vaiheet taululle, puutyölle tai käsityölle, joka jäi kesken.'],
   ['missa', LISAOSA_M, '🔍', 'Missä on?', 'Avaimille ja lompakolle koti ja rauhallinen etsintä. Stash-laatikot harvoin tarvituille.'],
   ['ruoka', LISAOSA_R, '🍽️', 'Mitä syödään?', 'Väsyneenä yksi ruokaehdotus kerrallaan, jaksamisen mukaan.'],
+  ['soitto', LISAOSA_S, '🎶', 'Soittolauta', 'Oloa voi purkaa soittamalla. Vääriä säveliä ei ole.'],
 ];
 async function tarkistaAloitus(){
   if (muisti.lue('aloitus')) return;
@@ -3579,7 +3590,7 @@ async function vieKopio(){
     }
     const missa = await missaKopioon(tiedostot);
     const [ruoat, syonnit, ostokset] = await Promise.all([KR.kaikki('ruoat'), KR.kaikki('syonnit'), KS.kaikki('ostokset')]);
-    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta, missa, ruoka: { ruoat, syonnit }, ostos: { ostokset }, saat: saatKaikki() }, null, 2);
+    const json = JSON.stringify({ sovellus: 'simon', versio: MUOTO, viety: nyt.toISOString(), loki, tyot, pisteet, kuvat: meta, missa, ruoka: { ruoat, syonnit }, ostos: { ostokset }, saat: saatKaikki(), soitto: soitotKopioon() }, null, 2);
     tiedostot.unshift({ nimi: 'simon.json', data: new TextEncoder().encode(json) });
     await jaa(new File([teeZip(tiedostot)], nimi, { type: 'application/zip' }), () => {
       muisti.kirjoita('viety', nyt.toISOString());
@@ -3696,6 +3707,22 @@ async function tuoRuoka(m, tulos){
   await KR.kirjoita(muutokset);
   if (muutokset.ruoat.length) muisti.kirjoita('ruoka.alustettu', '1');
 }
+/* Soittolaudan omat soitot (localStorage soitto-*) Turvakopioon ja takaisin. Tuonti lisää puuttuvat soitot, ei korvaa. */
+function soitotKopioon(){
+  const o = {};
+  for (const k of SOITTO_AVAIMET){ try { const v = localStorage.getItem('soitto-' + k); if (v) o[k] = JSON.parse(v); } catch {} }
+  return o;
+}
+function tuoSoitot(sis, tulos){
+  try {
+    const omat = JSON.parse(localStorage.getItem('soitto-omat') || '[]'), idt = new Set(omat.map(s => s.id));
+    const uudet = (Array.isArray(sis.omat) ? sis.omat : []).filter(s => s && typeof s.id === 'string' && !idt.has(s.id) && Array.isArray(s.layers) && Number(s.len) > 0)
+      .map(s => ({ ...s, name: String(s.name || 'Soitto').slice(0, 40) }));
+    if (uudet.length) localStorage.setItem('soitto-omat', JSON.stringify([...omat, ...uudet]));
+    if (!localStorage.getItem('soitto-asetus') && sis.asetus && typeof sis.asetus === 'object') localStorage.setItem('soitto-asetus', JSON.stringify(sis.asetus));
+    if (uudet.length) tulos.soitot = uudet.length;
+  } catch {}
+}
 function tuoSaat(sis){
   const omat = saatKaikki();
   for (const [pv, x] of Object.entries(sis)){
@@ -3767,6 +3794,7 @@ async function tuoKopio(data, tiedostot){
   if (data.ruoka && typeof data.ruoka === 'object') await tuoRuoka(data.ruoka, tulos);
   if (data.ostos && typeof data.ostos === 'object') await tuoOstos(data.ostos, tulos);
   if (data.saat && typeof data.saat === 'object') tuoSaat(data.saat);
+  if (data.soitto && typeof data.soitto === 'object') tuoSoitot(data.soitto, tulos);
   await talleta(loki);
   return tulos;
 }
@@ -3793,7 +3821,7 @@ $('tiedosto').onchange = async () => {
     pikkuUrl.clear();
     await nayta();
     const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.laatikot && kpl(t.laatikot, 'laatikko', 'laatikkoa'),
-      t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.ostokset && kpl(t.ostokset, 'ostos', 'ostosta'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
+      t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.ostokset && kpl(t.ostokset, 'ostos', 'ostosta'), t.soitot && kpl(t.soitot, 'soitto', 'soittoa'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
     const huom = [t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
     ilmoita((osat.length ? 'Tuotu: ' + osat.join(', ') : 'Kaikki oli jo tallessa') + (huom ? '. ' + huom : ' 🛟'));
   } catch { ilmoita('Tuonti keskeytyi. Kokeile uudestaan: mitään ei kirjoiteta yli.'); }
@@ -3814,6 +3842,12 @@ $('lisaosa-missa').onchange = e => {
   ilmoita(e.target.checked ? 'Missä on? näkyy taas 🔍' : 'Lisäosa piilotettu. Tavarat ja laatikot pysyvät tallessa.');
 };
 
+$('lisaosa-soitto').checked = soittoPaalla();
+$('lisaosa-soitto').onchange = e => {
+  muisti.kirjoita(LISAOSA_S, e.target.checked ? '1' : '0');
+  piirra().catch(() => {});
+  ilmoita(e.target.checked ? 'Soittolauta päällä 🎶 Löytyy vesinapin vierestä.' : 'Soittolauta pois. Omat soitot pysyvät tallessa.');
+};
 $('lisaosa-ruoka').checked = ruokaPaalla();
 $('lisaosa-ruoka').onchange = e => {
   muisti.kirjoita(LISAOSA_R, e.target.checked ? '1' : '0');

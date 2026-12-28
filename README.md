@@ -4,12 +4,17 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.4)
+## Mukana (0.6.5)
 
 - **Nyt**: *Mitä päässä pyörii?* → *Tee vain tämä* → Tehty! / Ei nyt / En pääse alkuun, sekä *Tein tänään*.
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
 - **Turvakopio** (ent. Turvapiste, BETA-016): rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
 - **Palaute tiimille**: tyyppi, teksti ja fiilis puhelimen jakovalikon kautta. Ei palvelinta, ei kirjauksia eikä kuvia.
+- **0.6.5: lisäosa Soittolauta** 🎶 (Lisäosat, oletuksena pois)
+  - Oma sivu `soittolauta.html`: kielet, kalimba, rummut ja murina, Ärhäkkä–Pehmeä, *Toista äskeinen*, Omat soitot ja *Riittää*. Linkki vesinapin vieressä ja myrskykortissa (*Soita hetki*), ← palaa Simoniin.
+  - Omat soitot selaimen `localStorage`ssa (`soitto-omat`, `soitto-asetus`), mukana Turvakopiossa (kenttä `soitto`, tuonti lisää puuttuvat).
+  - *Lataa äänenä*: MP3 puhelimen jakovalikkoon tai lataukseksi. MP3-kooderi `vendor/lamejs` (lamejs 1.2.1, LGPL-3.0, muuttamattomana, ks. `vendor/lamejs/LICENSE`).
+  - Toimii ilman verkkoa: `sw.js` (välimuisti `simon-v2`) tallentaa myös Soittolaudan ja MP3-kooderin. Ei ulkoisia fontteja eikä muita verkkohakuja.
 - **0.6.4: ostoslista paremmaksi ja korjausversio**
   - *Liitä lista* (BETA-029): toisen puhelimen *Jaa lista* -teksti kopioidaan ja liitetään, ja jokaisesta rivistä tulee ostos. Omat säilyvät, mikään ei tuplaannu. Kertakopio, ei synkronointi. Monirivinen liitos lisäyskenttään avaa saman ikkunan.
   - *Muokkaa listaa* (`#kauppa/muokkaa`): järjestys raahaamalla kahvasta ≡ tai ↑ ↓, muokkaus ja poisto. Kauppatilassa napautus = koriin kuten ennen. Kumoa toimii.
