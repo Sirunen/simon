@@ -4,12 +4,18 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.5)
+## Mukana (0.6.6)
 
 - **Nyt**: *Mitä päässä pyörii?* → *Tee vain tämä* → Tehty! / Ei nyt / En pääse alkuun, sekä *Tein tänään*.
 - **Kuormasää**: *Millainen sää tänään?* ☀️ ⛅ 🌧️ ⛈️. Valinta palautuu itsestään huomenna. Sade keventää, Myrsky näyttää vain *Hengissä ✓* ja yhden pienen asian. Sää ja pienet teot lasketaan *Tein tänään* -listaan.
 - **Turvakopio** (ent. Turvapiste, BETA-016): rauhallinen kortti vain, kun edellisestä on viikko ja on tullut uutta. Ei sade- eikä myrskypäivinä, *Ei nyt* siirtää kolmella päivällä.
 - **Palaute tiimille**: tyyppi, teksti ja fiilis puhelimen jakovalikon kautta. Ei palvelinta, ei kirjauksia eikä kuvia.
+- **0.6.6: korjausversio**
+  - Pieni alku ei kuittaa koko asiaa: *Tehty!* kysyy *Jatkan myöhemmin* (alku Tein tänään -listaan, asia jää jonoon) tai *Koko juttu valmis*.
+  - Reseptin *Muokkaa tekstinä* tallentuu kirjoittaessa. *Peru muutokset* palauttaa.
+  - Turvakopiokortti laskee myös soitot, sään ja pienet teot. *Viimeksi poistetut* näyttää myös tallennuspisteet ja syönnit.
+  - Kaupassa näyttö pysyy päällä, vaikka kentässä on tekstiä sovellusta vaihdettaessa.
+  - *maito* ja *maitoa* ovat sama ostos. Kaksi samaa laatikkotunnusta näytetään molemmat, ja tuonti huomauttaa niistä.
 - **0.6.5: lisäosa Soittolauta** 🎶 (Lisäosat, oletuksena pois)
   - Oma sivu `soittolauta.html`: kielet, kalimba, rummut ja murina, Ärhäkkä–Pehmeä, *Toista äskeinen*, Omat soitot ja *Riittää*. Linkki vesinapin vieressä ja myrskykortissa (*Soita hetki*), ← palaa Simoniin.
   - Omat soitot selaimen `localStorage`ssa (`soitto-omat`, `soitto-asetus`), mukana Turvakopiossa (kenttä `soitto`, tuonti lisää puuttuvat).

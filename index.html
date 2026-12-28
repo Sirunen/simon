@@ -240,8 +240,10 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
 .vesi{display:flex;align-items:center;gap:12px;margin:0 0 16px}
 .vesi-nappi{min-height:44px;padding:0 16px;background:var(--kortti);border:2px solid var(--nappi-reuna);border-radius:22px;font:700 0.941rem var(--otsikko)}
 .vesi-maara{font-size:0.882rem;color:var(--toissijainen)}
-.soitto-linkki{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--kortti);border:2px solid var(--nappi-reuna);border-radius:22px;font:700 0.941rem var(--otsikko);color:var(--teksti);text-decoration:none}
-.vesi{flex-wrap:wrap}
+.soitto-linkki{margin-left:auto;display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;background:var(--kortti);border:2px solid var(--nappi-reuna);border-radius:22px;font:700 0.941rem var(--otsikko);color:var(--teksti);text-decoration:none}
+.vesi{flex-wrap:wrap;row-gap:6px}
+.vesi.soitolla .vesi-maara{order:1;flex-basis:100%}
+.vesi.soitolla .vesi-maara:empty{display:none}
 .myrsky-ajatus{margin:16px 0 12px}
 .poistettu-rivi{display:flex;align-items:center;gap:8px;padding-right:8px}
 .poistettu-rivi .sisalto{flex:1;min-width:0;-webkit-user-select:text;user-select:text}
@@ -365,7 +367,7 @@ button.sisalto[aria-expanded]::after{content:'⋯'}
     <input type="file" id="tiedosto" accept=".zip,.json,application/zip,application/json" hidden>
     <p class="pieni" id="edellinen"></p>
     <p class="pieni">Tuo lisää kirjaukset, työt ja tavarat nykyisten joukkoon. Mitään ei kirjoiteta yli vanhemmalla. Myös vanhat .json-kopiot käyvät.</p>
-    <p class="pieni" id="versio">Versio 0.6.5</p>
+    <p class="pieni" id="versio">Versio 0.6.6</p>
   </details>
 
   <details id="poistetut">
@@ -799,7 +801,7 @@ async function piirra(){
   naytaJatkoon(tyot.jatkoon);
   await piirraOstokset(myrsky);
   const kohteet = [
-    ...tehdyt.map(r => ({ aika: aika(r), li: riviEl(r, kelloMuoto.format(new Date(aika(r))), [takaisin(r), ...tyoon(r)]) })),
+    ...tehdyt.map(r => ({ aika: aika(r), li: riviEl(r, kelloMuoto.format(new Date(aika(r))), [...(r.pieniAlku ? [] : [takaisin(r)]), ...tyoon(r)]) })),
     ...tyot.tanaan.map(x => {
       const kello = kelloMuoto.format(new Date(x.aika));
       if (x.valinnat) return { aika: x.aika, li: valintaRivi(x.teksti, kello, x.valinnat) };
@@ -823,7 +825,7 @@ async function piirra(){
   sovellaOsio('odottaa', jono.length - (uusi ? 1 : 0) + myohemmin.length);
   ryhma('aiemmat', 'Aiemmat', vanhat.filter(r => !tehdyt.includes(r)).map(r => {
     const d = new Date(aika(r));
-    const palaa = r.tila === 'muuttui' ? [['Takaisin jonoon', () => tee(r, { tila: 'odottaa', muuttui: undefined, jono: Date.now() }, 'Takaisin jonossa')]] : r.tila === 'tehty' ? [takaisin(r)] : [];
+    const palaa = r.tila === 'muuttui' ? [['Takaisin jonoon', () => tee(r, { tila: 'odottaa', muuttui: undefined, jono: Date.now() }, 'Takaisin jonossa')]] : r.tila === 'tehty' && !r.pieniAlku ? [takaisin(r)] : [];
     return riviEl(r, paivanNimi(d) + ' klo ' + kelloMuoto.format(d) + (r.tila === 'muuttui' ? ' · suunnitelma muuttui' : ''), [...palaa, ...tyoon(r)]);
   }));
   if (myrsky) for (const id of ['odottaa', 'aiemmat']) $(id).hidden = true;
@@ -832,10 +834,38 @@ async function piirra(){
   paivitaKopiot();
 }
 
+/* 0.6.6: kun kortilla on pieni alku, Tehty! ei kuittaa koko asiaa kysymättä */
+const alkuKortilla = r => r.alku || (saaTaso() === 'sade' ? ALUT[2] : '');
+function alkuTehty(r){
+  const alkuNyt = alkuKortilla(r);
+  const valinta = (ikoni, nimi, kuvaus, f) => h('button', { type: 'button', onclick: () => { suljeArkki(); nollaaOhitukset(); f(); } },
+    h('span', { class: 'ikoni', 'aria-hidden': 'true' }, ikoni), h('span', { class: 'nimi' }, nimi), h('span', { class: 'kuvaus' }, kuvaus));
+  avaaArkki('Alku tehty! 🎉',
+    h('p', {}, `Miten jatketaan: ${r.teksti}?`),
+    h('div', { class: 'valinnat' },
+      valinta('👣', 'Jatkan myöhemmin', 'Alku lasketaan, ja asia jää listalle', () => jatkanMyohemmin(r, alkuNyt)),
+      valinta('✅', 'Koko juttu valmis', 'Asia on tehty', () => tee(r, { tila: 'tehty', tehty: nytISO() }, 'Tehty! 🎉'))));
+}
+async function jatkanMyohemmin(r, alkuNyt){
+  const nyt = nytISO(), a = { id: crypto.randomUUID(), teksti: ALUT.includes(alkuNyt) ? `Pieni alku: ${r.teksti}` : `${alkuNyt} (alku: ${r.teksti})`,
+    tila: 'tehty', tehty: nyt, pieniAlku: true, jono: Date.now(), luotu: nyt, muokattu: nyt, poistettu: false };
+  try {
+    const jonot = (await kaikki()).filter(x => !x.poistettu && x.tila === 'odottaa').map(x => x.jono);
+    await talleta([a, { ...r, alku: undefined, jono: Math.max(...jonot, r.jono) + 1, muokattu: nyt }]);
+    await piirra();
+    ilmoita('Alku tehty 🎉 Loput odottavat listalla.', async () => {
+      const t = nytISO();
+      await talleta([{ ...a, poistettu: true, muokattu: t }, { ...r, muokattu: t }]);
+      await piirra();
+    });
+  } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
+}
+
 /* Nyt-kortti */
 $('tehty').onclick = async () => {
   const r = vuorossa;
   if (!r) return;
+  if (alkuKortilla(r)) return alkuTehty(r);
   vuorossa = null; // kaksoisnapautus ei saa kuitata seuraavaa
   nollaaOhitukset();
   await tee(r, { tila: 'tehty', tehty: nytISO() }, 'Tehty! 🎉');
@@ -926,7 +956,7 @@ function pyydaPysyva(){ navigator.storage?.persist?.().catch(() => {}); }
 const POISTETUT_PV = 7;
 async function poistetut(){
   const raja = new Date(Date.now() - POISTETUT_PV * 864e5).toISOString(), pois = r => r.poistettu && (r.muokattu || '') > raja;
-  const [loki, os, rr, mm, tt] = await Promise.all([kaikki(), KS.kaikki('ostokset'), KR.tilannekuva(['ruoat']), KM.tilannekuva(['tavarat', 'laatikot', 'stash']), KT.tilannekuva(['tyot'])]);
+  const [loki, os, rr, mm, tt] = await Promise.all([kaikki(), KS.kaikki('ostokset'), KR.tilannekuva(['ruoat', 'syonnit']), KM.tilannekuva(['tavarat', 'laatikot', 'stash']), KT.tilannekuva(['tyot', 'pisteet'])]);
   const laatikot = new Map(mm.laatikot.map(l => [l.id, l])), lista = [];
   const lisaa = (r, ikoni, nimi, palauta) => { if ((nimi || '').trim()) lista.push({ aika: r.muokattu, ikoni, nimi: nimi.trim(), palauta }); };
   for (const r of loki.filter(pois)) lisaa(r, '📝', r.teksti, () => talleta([{ ...r, poistettu: false, muokattu: nytISO() }]));
@@ -944,6 +974,12 @@ async function poistetut(){
     lisaa(r, '📦', `${r.nimi} (${l.tunnus})`, () => KM.kirjoita({ stash: [{ ...r, poistettu: false, muokattu: nytISO() }] }));
   }
   for (const r of tt.tyot.filter(pois)) lisaa(r, '🎨', r.nimi || 'Nimetön työ', () => kirjoitaK({ tyot: [{ ...r, poistettu: false, muokattu: nytISO() }] }));
+  const tyot = new Map(tt.tyot.map(t => [t.id, t]));
+  for (const r of tt.pisteet.filter(p => pois(p) && (p.kuva || (p.teksti || '').trim()))){
+    const t = tyot.get(r.tyo);
+    if (t && !t.poistettu) lisaa(r, '💾', `${(r.teksti || '').trim() || 'Tallennuspiste'} (${nimiK(t)})`, () => kirjoitaK({ pisteet: [{ ...r, poistettu: false, muokattu: nytISO() }] }));
+  }
+  for (const r of rr.syonnit.filter(x => pois(x) && !x.teko)) lisaa(r, '🍽️', `Söin: ${r.nimi}`, () => KR.kirjoita({ syonnit: [{ ...r, poistettu: false, muokattu: nytISO() }] }));
   return lista.sort((a, b) => b.aika.localeCompare(a.aika)).slice(0, 40);
 }
 async function piirraPoistetut(){
@@ -1271,7 +1307,7 @@ function etsintaPaikat(t){
 const kasaEhdotus = t => loytopaikat(t).find(p => p.kerrat >= 3 && avain(p.paikka) !== avain(t.koti) && !(t.ohitetut || []).includes(avain(p.paikka)));
 const laatikonTavarat = id => elossa(M.stash).filter(s => s.laatikko === id).sort((a, b) => a.nimi.localeCompare(b.nimi, 'fi'));
 const laatikko = id => M.laatikot.find(l => l.id === id && !l.poistettu);
-const tunnusLaatikko = tunnus => elossa(M.laatikot).find(l => avain(l.tunnus) === avain(tunnus));
+const tunnusLaatikot = tunnus => elossa(M.laatikot).filter(l => avain(l.tunnus) === avain(tunnus));
 function seuraavaTunnus(){
   const n = Math.max(0, ...elossa(M.laatikot).map(l => Number(/^B(\d+)$/i.exec(l.tunnus.trim())?.[1] || 0)));
   return 'B' + String(n + 1).padStart(3, '0');
@@ -1280,7 +1316,9 @@ const laatikkoPaikat = () => uniikit(elossa(M.laatikot).sort((a, b) => b.muokatt
 /* "Missä se on?" -teksti, jossa mainitaan laatikko (B001): laatikon nykyinen paikka */
 function laatikkoViitteet(teksti){
   if (!missaPaalla() || !teksti) return [];
-  return uniikit(teksti.match(/\bB\d{3,}\b/gi) || []).map(tunnusLaatikko).filter(Boolean).map(l => `📦 ${l.tunnus} on nyt: ${l.paikka || 'paikka puuttuu'}`);
+  return uniikit(teksti.match(/\bB\d{3,}\b/gi) || []).map(tunnusLaatikot).filter(ls => ls.length).map(ls => ls.length === 1
+    ? `📦 ${ls[0].tunnus} on nyt: ${ls[0].paikka || 'paikka puuttuu'}`
+    : `📦 ${ls[0].tunnus} on ${ls.length} laatikolla: ${luetteloksi(ls.map(l => `${l.nimi || 'nimetön'} (${l.paikka || 'paikka puuttuu'})`))}`);
 }
 const nayttoonM = (...lapset) => aseta($('missa-nakyma'), ...lapset);
 const paluuLinkki = (hash, teksti) => h('a', { class: 'paluu', href: hash, onclick: e => { e.preventDefault(); takaisin(hash); } }, teksti);
@@ -1809,7 +1847,7 @@ async function siivoaM(){
 /* ===================================================================
    0.6.0: Kuormasää, turvapiste, palaute, Mitä syödään? ja aloitus
    =================================================================== */
-const VERSIO = '0.6.5';
+const VERSIO = '0.6.6';
 const pp2 = n => String(n).padStart(2, '0');
 const pvAvain = (d = new Date()) => `${d.getFullYear()}-${pp2(d.getMonth() + 1)}-${pp2(d.getDate())}`;
 const lueJson = (k, oletus) => { try { return JSON.parse(muisti.lue(k)) ?? oletus; } catch { return oletus; } };
@@ -1881,10 +1919,11 @@ function kirjaaTeko(t){
 const vesiTanaan = () => ((saaTanaan() || {}).teot || []).filter(x => x.t === VESI).length;
 function piirraVesi(){
   const n = vesiTanaan();
+  $('vesi').classList.toggle('soitolla', soittoPaalla()); // määrä omalle rivilleen, jotta napit pysyvät paikallaan
   aseta($('vesi'),
     h('button', { type: 'button', class: 'vesi-nappi', onclick: () => kirjaaTeko(VESI) }, h('span', { 'aria-hidden': 'true' }, '💧'), ' Join lasin vettä'),
     h('span', { class: 'vesi-maara', 'aria-live': 'polite' }, n ? `Tänään ${kpl(n, 'lasi', 'lasia')}` : ''),
-    soittoPaalla() ? h('a', { class: 'soitto-linkki', href: 'soittolauta.html' }, h('span', { 'aria-hidden': 'true' }, '🎶'), ' Soittolauta') : null);
+    soittoPaalla() ? h('a', { class: 'soitto-linkki', href: 'soittolauta.html' }, h('span', { 'aria-hidden': 'true' }, '🎶'), 'Soittolauta') : null);
 }
 function poistaViimeVesi(){
   const viime = ((saaTanaan() || {}).teot || []).filter(x => x.t === VESI).sort((a, b) => b.aika.localeCompare(a.aika))[0];
@@ -1967,8 +2006,11 @@ async function turvaTila(){
   const n = { kirjaukset: loki.filter(uusi).length, tyot: [...tt.tyot, ...tt.pisteet].filter(uusi).length,
     tavarat: [...mm.tavarat, ...mm.havainnot, ...mm.laatikot, ...mm.stash].filter(uusi).length, ruoka: [...rr.ruoat, ...rr.syonnit].filter(uusi).length,
     ostokset: os.filter(uusi).length, kuvat: [...tt.kuvat, ...mm.kuvat].filter(k => (k.luotu || '') > raja).length };
+  const rajaMs = viety ? Date.parse(viety) : 0; // soiton tunnus on 's' + tallennusaika
+  n.soitot = (soitotKopioon().omat || []).filter(x => Number(String(x?.id).slice(1)) > rajaMs).length;
+  n.saat = Object.values(saatKaikki()).filter(x => (x?.taso && (x.aika || '') > raja) || (x?.teot || []).some(t => (t.aika || '') > raja)).length;
   const osat = [n.kirjaukset && kpl(n.kirjaukset, 'kirjaus', 'kirjausta'), n.tyot && kpl(n.tyot, 'työmerkintä', 'työmerkintää'), n.tavarat && kpl(n.tavarat, 'tavaramerkintä', 'tavaramerkintää'),
-    n.ruoka && kpl(n.ruoka, 'ruokamerkintä', 'ruokamerkintää'), n.ostokset && kpl(n.ostokset, 'ostos', 'ostosta'), n.kuvat && kpl(n.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
+    n.ruoka && kpl(n.ruoka, 'ruokamerkintä', 'ruokamerkintää'), n.ostokset && kpl(n.ostokset, 'ostos', 'ostosta'), n.saat && `${n.saat} päivän sää ja pienet teot`, n.soitot && kpl(n.soitot, 'soitto', 'soittoa'), n.kuvat && kpl(n.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
   return osat.length ? { osat, eka: !viety } : null;
 }
 async function piirraTurva(){
@@ -2351,21 +2393,34 @@ async function nakymaKokkaaMuokkaa(r){
   const vaiheet = h('textarea', { id: 'ko-vaiheet', placeholder: 'Ruskista jauheliha pannulla\nLisää mausteet ja vähän vettä\nLämmitä tortillat\nKokoa ja rullaa', autocomplete: 'off' });
   ainekset.value = riveiksi(r.ainekset).join('\n');
   vaiheet.value = riveiksi(r.vaiheet).join('\n');
-  const tallenna = async () => {
-    try {
-      await KR.kirjoita({ ruoat: [{ ...r, ainekset: ainekset.value.trim(), vaiheet: vaiheet.value.trim(), muokattu: nytISO() }] });
-      ohjeTekstina = false;
-      await nayta();
-      scrollTo(0, 0);
-      ilmoita('Tallessa 🛟');
-    } catch { ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.'); }
+  // Tallentuu sitä mukaa kun kirjoitat (0.6.6), kuten muutkin lomakkeet
+  const alussa = { ainekset: ainekset.value, vaiheet: vaiheet.value }, m = muokattava(r, x => KR.kirjoita({ ruoat: [x] }));
+  ainekset.oninput = () => m.muuta('ainekset', ainekset.value);
+  vaiheet.oninput = () => m.muuta('vaiheet', vaiheet.value);
+  const kerro = () => {
+    if (ainekset.value === alussa.ainekset && vaiheet.value === alussa.vaiheet) return;
+    ilmoita('Tallessa 🛟', async () => { await KR.kirjoita({ ruoat: [{ ...r, muokattu: nytISO() }] }); await nayta(); });
+  };
+  muokkain = { flush: m.flush, async lopeta(){ ohjeTekstina = false; await m.flush(); kerro(); } };
+  const valmis = async () => {
+    try { await m.flush(); } catch { return ilmoita('Tallennus ei onnistunut. Teksti on yhä kentässä.'); }
+    ohjeTekstina = false;
+    await nayta();
+    scrollTo(0, 0);
+    kerro();
+  };
+  const peru = async () => {
+    try { await m.flush(); if (m.rec !== r && m.rec.muokattu !== r.muokattu) await KR.kirjoita({ ruoat: [{ ...r, muokattu: nytISO() }] }); }
+    catch { return ilmoita('Ei onnistunut. Kokeile uudestaan.'); }
+    vaihda();
   };
   nayttoonR(yla,
     h('p', { class: 'pieni' }, 'Yksi asia per rivi. Tähän voi myös liittää valmiin listan.'),
     h('div', { class: 'kenttarivi' }, h('label', { for: 'ko-ainekset' }, 'Ainekset'), ainekset),
     h('div', { class: 'kenttarivi' }, h('label', { for: 'ko-vaiheet' }, 'Vaiheet'), vaiheet),
-    h('button', { type: 'button', class: 'paa', onclick: tallenna }, 'Tallenna'),
-    h('div', { class: 'rivi', style: 'margin-top:12px' }, h('button', { type: 'button', onclick: vaihda }, 'Peru, takaisin riveihin')));
+    h('button', { type: 'button', class: 'paa', onclick: valmis }, 'Valmis ✓'),
+    h('p', { class: 'pieni', style: 'margin-top:10px' }, 'Tallentuu sitä mukaa kun kirjoitat.'),
+    h('div', { class: 'rivi', style: 'margin-top:12px' }, h('button', { type: 'button', onclick: peru }, 'Peru muutokset')));
 }
 
 /* ===================================================================
@@ -2491,15 +2546,18 @@ const ostoksiksi = teksti => teksti.replace(/(\d),(?=\d)/g, '$1\u0001').split(/[
 function uusiOstos(nimi, lahde = '', aika = nytISO(), n = 0){
   return { id: crypto.randomUUID(), nimi, lahde, korissa: false, ostettu: null, jarjestys: Date.parse(aika) + n / 1000, luotu: aika, muokattu: aika, poistettu: false };
 }
+/* maito = maitoa, leipä = leipää, voi = voita: tavallisin partitiivi pois vertailusta (0.6.6). Nimi näkyy yhä niin kuin se kirjoitettiin. */
+const ostosAvain = s => avain(s).split(/\s+/).map(w => w.replace(/([aeiouyäö]{2})t[aä]$|([aeiouyäö])[aä]$/, '$1$2')).join(' ');
+const uniikitOstokset = lista => { const n = new Set(); return uniikit(lista).filter(x => !n.has(ostosAvain(x)) && n.add(ostosAvain(x))); };
 /* Lisää ostoslistalle. Sama asia ei tule kahdesti, jos se on jo listalla ostamatta. */
 async function lisaaOstoksiin(nimet, lahde = '', { hiljaa = false } = {}){
   await lataaOs();
-  const jo = new Set(avoimet().map(o => avain(o.nimi)));
-  const uudet = uniikit(nimet).filter(n => !jo.has(avain(n))).map((n, i) => uusiOstos(n, lahde, nytISO(), i));
+  const jo = new Set(avoimet().map(o => ostosAvain(o.nimi)));
+  const uudet = uniikitOstokset(nimet).filter(n => !jo.has(ostosAvain(n))).map((n, i) => uusiOstos(n, lahde, nytISO(), i));
   if (uudet.length) await KS.kirjoita({ ostokset: uudet });
   pyydaPysyva();
   const kumoa = async () => { await KS.kirjoita({ ostokset: uudet.map(u => ({ ...u, poistettu: true, muokattu: nytISO() })) }); await nayta(); };
-  const olivat = uniikit(nimet).length - uudet.length;
+  const olivat = uniikitOstokset(nimet).length - uudet.length;
   if (!hiljaa) ilmoita(uudet.length && olivat ? `${uudet.length} lisätty 🛒 ${olivat} oli jo listalla.` : !uudet.length && nimet.length > 1 ? 'Kaikki ovat jo ostoslistalla 🛒' : !uudet.length ? `${nimet[0]} on jo ostoslistalla 🛒` : uudet.length > 1 ? `${uudet.length} ostettavaa ostoslistalla 🛒` : `Ostoslistalla: ${uudet[0].nimi} 🛒`,
     uudet.length ? kumoa : undefined);
   return { uudet, kumoa };
@@ -2641,7 +2699,7 @@ function listaTekstista(teksti){
     .replace(/^\s*(?:[-*•·–—☐☑✓✔]\s*|\[[ xX]?\]\s*|\d+[.)]\s+)+/u, '')
     .replace(/^(?:🛒\s*(?:osta[:\s]\s*)?|osta[:\s]\s*)/iu, '').trim())
     .filter(r => r && !/^(?:ostoslista|kauppalista|shopping list):?$/i.test(r));
-  return uniikit(rivit.length === 1 ? ostoksiksi(rivit[0]) : rivit);
+  return uniikitOstokset(rivit.length === 1 ? ostoksiksi(rivit[0]) : rivit);
 }
 function avaaLiita(alku = ''){
   const kentta = h('textarea', { id: 'liita-teksti', placeholder: '• maito\n• leipä', 'aria-label': 'Liitettävä lista', value: alku });
@@ -2781,19 +2839,19 @@ const OE = { auki: false, paivat: new Set(), poistaa: false, naytetaan: 7 };
 function ostitEnnen(){
   const ostetut = OS.lista.filter(o => o.ostettu && !o.eiEhdota).sort((a, b) => b.ostettu.localeCompare(a.ostettu) || paikka(a) - paikka(b));
   if (!ostetut.length) return null;
-  const jo = new Set(avoimet().map(o => avain(o.nimi)));
+  const jo = new Set(avoimet().map(o => ostosAvain(o.nimi)));
   const paivat = new Map(), tuotteet = new Map();
   for (const o of ostetut){
-    const pv = new Date(o.ostettu).toDateString(), a = avain(o.nimi);
+    const pv = new Date(o.ostettu).toDateString(), a = ostosAvain(o.nimi);
     if (!paivat.has(pv)) paivat.set(pv, []);
-    if (!paivat.get(pv).some(x => avain(x) === a)) paivat.get(pv).push(o.nimi);
+    if (!paivat.get(pv).some(x => ostosAvain(x) === a)) paivat.get(pv).push(o.nimi);
     if (!tuotteet.has(a)) tuotteet.set(a, { nimi: o.nimi, pvt: new Set() });
     tuotteet.get(a).pvt.add(pv);
   }
   const usein = [...tuotteet.values()].filter(t => t.pvt.size > 1).sort((a, b) => b.pvt.size - a.pvt.size).slice(0, 12);
   const lisaa = async nimet => { try { await lisaaOstoksiin(nimet); await nayta(); } catch { ilmoita('Ei onnistunut. Kokeile uudestaan.'); } };
   const piilota = async nimi => {
-    const rivit = ostetut.filter(o => avain(o.nimi) === avain(nimi));
+    const rivit = ostetut.filter(o => ostosAvain(o.nimi) === ostosAvain(nimi));
     try {
       await KS.kirjoita({ ostokset: rivit.map(o => ({ ...o, eiEhdota: true, muokattu: nytISO() })) });
       await nayta();
@@ -2801,13 +2859,13 @@ function ostitEnnen(){
     } catch { ilmoita('Ei onnistunut. Kaikki on yhä tallessa.'); }
   };
   const siru = nimi => {
-    const on = jo.has(avain(nimi));
+    const on = jo.has(ostosAvain(nimi));
     if (OE.poistaa) return h('button', { type: 'button', class: 'siru', 'aria-label': `Poista ehdotuksista: ${nimi}`, onclick: () => piilota(nimi) }, `✕ ${nimi}`);
     return h('button', { type: 'button', class: 'siru', 'aria-disabled': String(on), 'aria-label': on ? `${nimi}, jo listalla` : `Lisää listalle: ${nimi}`,
       onclick: () => on ? ilmoita(`${nimi} on jo ostoslistalla 🛒`) : lisaa([nimi]) }, `${on ? '✓' : '+'} ${nimi}`);
   };
   const paiva = ([pv, nimet]) => {
-    const puuttuu = nimet.filter(n => !jo.has(avain(n)));
+    const puuttuu = nimet.filter(n => !jo.has(ostosAvain(n)));
     const d = h('details', { open: OE.paivat.has(pv) }, h('summary', {}, `${paivanNimi(new Date(pv))} · ${kpl(nimet.length, 'ostos', 'ostosta')}`),
       h('div', { class: 'sirut' }, nimet.map(siru)),
       !OE.poistaa && puuttuu.length > 1 ? h('button', { type: 'button', class: 'toinen', onclick: () => lisaa(nimet) }, puuttuu.length === nimet.length ? 'Lisää kaikki' : `Lisää loput ${puuttuu.length}`) : null);
@@ -3766,7 +3824,7 @@ async function tuoKopio(data, tiedostot){
       ...(['odottaa', 'tehty', 'muuttui'].includes(r.tila) ? { tila: r.tila, jono: Number.isFinite(r.jono) ? r.jono : Date.parse(r.luotu) } : {}),
       ...(typeof r.alku === 'string' ? { alku: r.alku } : {}), ...(kelpoAika(r.tehty) ? { tehty: isoAika(r.tehty) } : {}),
       ...(kelpoAika(r.muuttui) ? { muuttui: isoAika(r.muuttui) } : {}), ...(kelpoAika(r.siirto) ? { siirto: isoAika(r.siirto) } : {}),
-      ...(typeof r.tyo === 'string' ? { tyo: r.tyo } : {}) }))
+      ...(typeof r.tyo === 'string' ? { tyo: r.tyo } : {}), ...(r.pieniAlku === true ? { pieniAlku: true } : {}) }))
     .filter(r => uudempi(nykyiset, r));
   const tulos = { loki: loki.length, tyot: 0, kuvat: 0, rikki, kuvatta: 0, laatikot: 0, tavarat: 0, ostokset: 0 };
   if (Array.isArray(data.tyot) || Array.isArray(data.pisteet)){
@@ -3822,7 +3880,9 @@ $('tiedosto').onchange = async () => {
     await nayta();
     const osat = [t.loki && kpl(t.loki, 'kirjaus', 'kirjausta'), t.tyot && kpl(t.tyot, 'työ', 'työtä'), t.laatikot && kpl(t.laatikot, 'laatikko', 'laatikkoa'),
       t.tavarat && kpl(t.tavarat, 'tavara', 'tavaraa'), t.ostokset && kpl(t.ostokset, 'ostos', 'ostosta'), t.soitot && kpl(t.soitot, 'soitto', 'soittoa'), t.kuvat && kpl(t.kuvat, 'kuva', 'kuvaa')].filter(Boolean);
-    const huom = [t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
+    const tunnukset = t.laatikot ? elossa(await KM.kaikki('laatikot')).map(l => l.tunnus.trim().toUpperCase()) : [];
+    const tuplat = uniikit(tunnukset.filter((x, i) => tunnukset.indexOf(x) !== i));
+    const huom = [tuplat.length && `Sama tunnus usealla laatikolla: ${tuplat.join(', ')}. Vaihda toisen tunnus ja tarra.`, t.rikki && `Lukematta jäi ${t.rikki}.`, t.kuvatta && `${kpl(t.kuvatta, 'kuva', 'kuvaa')} puuttui kopiosta.`].filter(Boolean).join(' ');
     ilmoita((osat.length ? 'Tuotu: ' + osat.join(', ') : 'Kaikki oli jo tallessa') + (huom ? '. ' + huom : ' 🛟'));
   } catch { ilmoita('Tuonti keskeytyi. Kokeile uudestaan: mitään ei kirjoiteta yli.'); }
 };
@@ -3916,7 +3976,7 @@ window.addEventListener('hashchange', () => { siirtoja++; nayta().catch(() => {}
 const keskenKirjoitus = () => [...document.querySelectorAll('input[type=text], textarea')].some(k => k.id !== 'teksti' && k.offsetParent !== null && k.value.trim() && k.value !== k.defaultValue);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ muokkain?.flush().catch(() => {}); return; }
-  if (keskenKirjoitus()) return; // kesken oleva teksti säilyy, näkymä päivittyy seuraavasta napautuksesta
+  if (keskenKirjoitus()){ if (naytetty === 'kauppa') pidaNaytto(); return; } // näyttö pysyy päällä myös silloin (0.6.6); kesken oleva teksti säilyy, näkymä päivittyy seuraavasta napautuksesta
   if (naytetty === '' || naytetty === 'kesken' || naytetty === 'missa' || naytetty === 'syo' || naytetty === 'kauppa' || /^syo\/kokkaa\/[^/]+$/.test(naytetty)) nayta().catch(() => {});
 });
 if (!muisti.lue('ensikaytto')) muisti.kirjoita('ensikaytto', nytISO());
