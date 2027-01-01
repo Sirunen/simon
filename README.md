@@ -4,7 +4,14 @@ Arjen apuri neurokirjon kotiin. Kotinäytölle lisättävä verkkosovellus, joka
 
 Julkaistu osoitteessa https://sirunen.github.io/simon/ (haara `main`, kansio root). Julkaisuun kysytään aina Kukan lupa.
 
-## Mukana (0.6.8)
+## Mukana (0.6.9)
+
+- **0.6.9: Soittolauta paremmaksi** (BETA-040, -041, -042)
+  - *Riittää*-näkymässä *← Takaisin Simoniin*.
+  - Murinan äänet: *Synthwave* Lohikäärmeen tilalle (vanhat Lohikäärme-soitot soivat Synthwavena), *Tuuli* hiljaisempi ja lähes ilman surinaa, uusi *Enkelikuoro* (kuusi laulajaa, syntyy suodattimilla ilman äänitteitä).
+  - *↺ Nollaa* tyhjentää laudan heti, *Kumoa* näkyy 10 s (tai kunnes uusi kerros lisätään).
+  - Säädöt: *Korkeus* soittimittain (Matala / Keski / Korkea), *Rumpujen äänet* (Akustinen, 80-luku, Puu), murinan *sävelrajat* viivoina. Korkeus ja rumpusarja tallentuvat soittoon (kentät `o` ja `k`) ja MP3:een, vanhat soitot soivat ennallaan.
+  - Korjaus: murinan efektit tallentuvat soittoon myös, kun sormi liikkuu.
 
 - **0.6.8: korjausversio**
   - Missä on? -näkymän Stash-laatikot venyivät kapeiksi sarakkeiksi (0.6.7:n päivän laatikoiden tyyli osui samannimiseen listaan). Korjattu omilla nimillä.
